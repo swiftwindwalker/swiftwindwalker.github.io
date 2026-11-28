@@ -56,7 +56,7 @@ document.getElementById('year').textContent=new Date().getFullYear();
 
 const copyEmail = document.getElementById('copy-email');
 copyEmail.addEventListener('click', async () => {
- try { await navigator.clipboard.writeText('ravzzyytube+koinmi@gmail.com'); document.getElementById('copy-status').textContent = 'Email address copied.'; }
+ try { await navigator.clipboard.writeText('hello@ravzzy.com'); document.getElementById('copy-status').textContent = 'Email address copied.'; }
  catch { document.getElementById('copy-status').textContent = 'Please copy the email address shown above.'; }
 });
 
