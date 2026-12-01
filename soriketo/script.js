@@ -73,12 +73,3 @@ function openPolicyLink() {
 
 openPolicyLink();
 window.addEventListener("hashchange", openPolicyLink);
-
-// Supply the public product URL after the app launches.
-const APP_STORE_URL = "";
-if (APP_STORE_URL.startsWith("https://apps.apple.com/")) {
-  const storeLink = document.querySelector("#store-link");
-  storeLink.href = APP_STORE_URL;
-  storeLink.hidden = false;
-  document.querySelector("#launch-status").hidden = true;
-}

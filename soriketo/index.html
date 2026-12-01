@@ -3,20 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="apple-itunes-app" content="app-id=6836763438">
   <meta name="theme-color" content="#071c17">
-  <meta name="description" content="Soriketo is a personal reading magazine for iPhone and iPad. Follow your curiosity, save the stories that stay with you, and read free and ad-free for life.">
+  <meta name="description" content="Soriketo is a personal reading magazine for iPhone and iPad. Follow your curiosity, save the stories that stay with you, and read free and ad-free for life. Available on the App Store.">
   <link rel="canonical" href="https://www.ravzzy.com/soriketo/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.ravzzy.com/soriketo/">
   <meta property="og:title" content="Soriketo — Free for life. Ad-free for life.">
-  <meta property="og:description" content="A personal magazine for curious readers. Follow your interests and discover stories worth keeping.">
+  <meta property="og:description" content="A personal magazine for curious readers. Follow your interests and discover stories worth keeping. Available for iPhone and iPad on the App Store.">
   <meta property="og:image" content="https://www.ravzzy.com/soriketo/assets/social.webp">
   <meta property="og:image:alt" content="Soriketo in light and dark mode with the message Free for life. Ad-free for life.">
   <meta name="twitter:card" content="summary_large_image">
   <title>Soriketo — Free for Life. Ad-Free for Life. | Ravzzy</title>
   <link rel="icon" href="assets/soriketo-icon.png">
-  <link rel="stylesheet" href="styles.css?v=2">
-  <script src="script.js?v=2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script src="script.js?v=3" defer></script>
 </head>
 <body id="top">
   <a href="#main" class="skip">Skip to content</a>
@@ -29,7 +30,7 @@
         <a href="#support">FAQ &amp; Support</a>
         <a href="https://www.ravzzy.com/">Ravzzy</a>
       </div>
-      <a class="pill nav-cta" href="#availability">iPhone &amp; iPad</a>
+      <a class="pill nav-cta" href="https://apps.apple.com/us/app/soriketo/id6836763438">App Store</a>
     </nav>
   </header>
   <main id="main" tabindex="-1">
@@ -38,7 +39,7 @@
         <p class="eyebrow">From the Digital Garage</p>
         <h1 id="hero-title">Free for life.<br><em>Ad-free for life.</em></h1>
         <p class="hero-copy">A personal magazine for the wonderfully curious. Discover stories that surprise you and save the ones that stay with you.</p>
-        <a class="pill" href="#features">Explore Soriketo</a>
+        <a class="pill" href="https://apps.apple.com/us/app/soriketo/id6836763438">Download on the App Store</a>
         <div class="hero-stage">
           <figure class="device hero-left">
             <img src="assets/screens/saved-light.webp" width="600" height="1228" alt="Soriketo’s Saved Stories magazine in light mode" decoding="async">
@@ -95,8 +96,7 @@
           <img src="assets/soriketo-icon.png" width="76" height="76" alt="">
           <h3>Soriketo</h3>
           <p>Designed for iPhone and iPad.</p>
-          <p class="launch-status" id="launch-status">In development for the App Store</p>
-          <a class="pill" id="store-link" hidden>View on the App Store</a>
+          <a class="pill" href="https://apps.apple.com/us/app/soriketo/id6836763438">Download on the App Store</a>
         </div>
       </div>
     </section>
@@ -147,7 +147,7 @@
             </details>
             <details>
               <summary>Why does the first Edition take longer?</summary>
-              <p>On first use, Soriketo prepares stories and images from the topics you chose. If a matching Edition was prepared by a successful background or manual refresh in the last 12 hours, the app can reuse it on launch without starting another automatic refresh. iOS decides when background refresh runs, so you can always pull down to check for more.</p>
+              <p>On first use, Soriketo fetches stories from the topics you chose. Story cards can appear while their images are still loading. If a matching Edition was prepared by a successful background or manual refresh in the last 12 hours, the app can reuse it on launch without starting another automatic refresh. iOS decides when background refresh runs, so you can always pull down to check for more.</p>
             </details>
             <details>
               <summary>Where did a story go after I opened it?</summary>
@@ -155,7 +155,7 @@
             </details>
             <details>
               <summary>Can I read offline or copy a passage?</summary>
-              <p>Previously prepared articles can be read offline while their content is cached on your device. New stories and publisher websites need a connection. In the native reader, tap the copy icon and choose <strong>Select Text</strong> for a passage or <strong>Copy Entire Article</strong> for the full text.</p>
+              <p>If an article has an offline copy on your device, Smart Reader opens that copy first. Stories without a local copy and publisher websites need a connection. In the native reader, tap the copy icon and choose <strong>Select Text</strong> for a passage or <strong>Copy Entire Article</strong> for the full text.</p>
             </details>
           </section>
           <section class="faq-group" id="faq-sources" aria-labelledby="faq-sources-title">
@@ -188,11 +188,15 @@
             </details>
             <details>
               <summary>Why is a source missing or showing no articles?</summary>
-              <p>Check that the feed URL is public, uses HTTPS, and opens without signing in. Make sure the source is enabled and its topic is followed. If the feed only publishes summaries or provides links to stories Soriketo can’t prepare in its reader, turn off <strong>In-App Reading Only</strong> to include eligible publisher stories. Pull to refresh after checking.</p>
+              <p>Check that the feed URL is public, uses HTTPS, and opens without signing in. Make sure the source is enabled and its topic is followed. If the feed only publishes summaries or provides links to stories Soriketo can’t prepare in its reader, turn off <strong>In-App Reading Only</strong> to include eligible publisher stories. Pull to refresh after checking. This also retries article downloads that failed earlier.</p>
             </details>
           </section>
           <section class="faq-group" id="faq-settings" aria-labelledby="faq-settings-title">
             <h3 id="faq-settings-title">Reading Settings</h3>
+            <details>
+              <summary>What does Smart Reader do?</summary>
+              <p>Smart Reader brings supported articles into Soriketo’s reading layout. It can open short articles and show public information for supported podcast episodes, with a link to listen on the publisher’s site. Publisher subscriptions still apply.</p>
+            </details>
             <details>
               <summary>What does In-App Reading Only do?</summary>
               <p>When it’s on, Edition includes stories Soriketo can present in its native reader. Turn it off to also include eligible articles that open in the publisher’s web view. Publisher subscriptions and paywalls still apply on the publisher’s site.</p>
@@ -207,7 +211,7 @@
             </details>
             <details>
               <summary>How do Reading Reminders work?</summary>
-              <p>Reading Reminder is on by default, with delivery subject to iOS notification permission. Choose a time in Settings. Soriketo sends one reminder at the next occurrence of that time after at least 72 hours away. Opening the app resets the wait. Tap the reminder to open Edition, or use <strong>Send Test Notification</strong> to check delivery in about five seconds. You can turn reminders off at any time.</p>
+              <p>Reading Reminder is on by default, with delivery subject to iOS notification permission. Choose a time in Settings. Soriketo sends one reminder at the next occurrence of that time after at least 72 hours away. Opening the app resets the wait. Tap the reminder to open Edition, or use <strong>Send Test Notification</strong> to preview one of Soriketo’s playful reminder messages. You can turn reminders off at any time.</p>
             </details>
             <details>
               <summary>How do I change my profile name or photo?</summary>
@@ -256,7 +260,7 @@
     <div class="wrap">
       <a class="brand" href="#top"><img src="assets/soriketo-icon.png" width="32" height="32" alt="">Soriketo<span aria-hidden="true">.</span></a>
       <a href="https://www.ravzzy.com/">Made by Ravzzy</a>
-      <div><a href="#privacy-policy">Privacy</a><a href="#support">FAQ &amp; Support</a></div>
+      <div><a href="https://apps.apple.com/us/app/soriketo/id6836763438">App Store</a><a href="#privacy-policy">Privacy</a><a href="#support">FAQ &amp; Support</a></div>
     </div>
   </footer>
 </body>

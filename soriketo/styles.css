@@ -123,7 +123,6 @@ h3 { font-weight: 800; line-height: 1.2; }
 .availability img { margin: 0 auto 1rem; border-radius: 19px; }
 .availability h3 { font-size: 1.6rem; margin-bottom: .25rem; }
 .availability p { color: var(--muted); }
-.availability .launch-status { color: var(--lime); font-size: .875rem; }
 .availability .pill { margin-top: .8rem; }
 
 details { border-top: 1px solid var(--line); }
