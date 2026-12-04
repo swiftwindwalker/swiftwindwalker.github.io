@@ -1,0 +1,25 @@
+.shared-page { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; }
+.shared-header, .shared-footer { padding-block: 1.4rem; }
+.shared-main { display: grid; place-items: center; padding-block: 2rem; }
+.shared-card {
+  width: min(100%, 42rem);
+  padding: clamp(1.5rem, 6vw, 4rem);
+  background: linear-gradient(145deg, #18352a, #0b211a 72%);
+  border: 1px solid #365045;
+  border-radius: 1.5rem;
+}
+.shared-card h1 {
+  max-width: 12ch;
+  font-size: clamp(2.75rem, 8vw, 5rem);
+  line-height: 1;
+  letter-spacing: -.065em;
+}
+.shared-card h1 em { color: var(--lime); }
+.shared-intro { margin-block: 1.4rem; font-size: 1.125rem; }
+.shared-publisher, .shared-hint { color: var(--muted); overflow-wrap: anywhere; }
+.shared-publisher { margin-block: 1rem; }
+.shared-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-block: 1.5rem; }
+.shared-original { color: inherit; text-underline-offset: .2em; }
+.shared-hint { margin-top: 1rem; font-size: .875rem; }
+.shared-footer { display: flex; gap: 1.25rem; }
+.shared-footer a { color: var(--muted); }

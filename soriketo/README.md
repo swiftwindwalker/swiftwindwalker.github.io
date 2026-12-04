@@ -9,3 +9,6 @@ The public [App Store listing](https://apps.apple.com/us/app/soriketo/id68367634
 The four gallery choices each have a light and dark screenshot. The eight images are optimized WebP exports from the supplied iPhone captures with the status bar cropped. The app logo and the social sharing image are included.
 
 The FAQ lives at `#support` and retains the in-app support link. Its answers follow the Settings labels in the current Soriketo build.
+
+The `read/` directory is the shared article fallback. See
+`UNIVERSAL-LINKS.md` at the archive root for the association file and deployment checks.
