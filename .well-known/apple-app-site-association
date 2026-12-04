@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["52P9KY2FXM.com.soriketo.preview"],
+        "components": [
+          { "/": "/soriketo/read/", "comment": "Open a shared article in Soriketo." }
+        ]
+      }
+    ]
+  }
+}
