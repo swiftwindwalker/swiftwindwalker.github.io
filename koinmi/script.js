@@ -17,15 +17,17 @@ addEventListener('scroll',()=>{if(!scheduled){scheduled=true;requestAnimationFra
 addEventListener('resize',updateScroll);updateScroll();
 const screens = {
  overview: {src:'assets/screenshots/overview-light.webp', alt:'Koinmi Overview in light grey with unified balances and account page controls', title:'Overview'},
- activity: {src:'assets/screenshots/activity-light.webp', alt:'Koinmi Activity transaction calendar and matching daily transactions', title:'Activity'},
- plan: {src:'assets/screenshots/plan-light.webp', alt:'Koinmi Plan with daily budget perspective, monthly budget and category limits', title:'Plan'},
+ activity: {src:'assets/screenshots/activity-dark.webp', alt:'Koinmi Activity transaction calendar, search and recent transactions', title:'Activity', mode:'Dark'},
+ plan: {src:'assets/screenshots/plan-dark.webp', alt:'Koinmi Plan with daily budget perspective, monthly budget and category limits', title:'Plan', mode:'Dark'},
  insights: {src:'assets/screenshots/insights-light.webp', alt:'Koinmi Insights donut chart and spending categories', title:'Insights'},
  settings: {src:'assets/screenshots/settings-light.webp', alt:'Koinmi Settings with organised collapsible categories', title:'Settings'}
 };
 const appearances = {
- light: {src:'assets/screenshots/overview-light.webp', title:'Light Grey'},
- grey: {src:'assets/screenshots/overview-dark-grey.webp', title:'Dark Grey'},
- lilac: {src:'assets/screenshots/overview-dark-lilac.webp', title:'Dark Lilac'}
+ light: {src:'assets/screenshots/overview-light.webp', title:'Light Grey · Light'},
+ naturalLight: {src:'assets/screenshots/overview-light-natural.webp', title:'Natural · Light'},
+ naturalDark: {src:'assets/screenshots/overview-dark-natural.webp', title:'Natural · Dark'},
+ lilacLight: {src:'assets/screenshots/overview-light-lilac.webp', title:'Lilac · Light'},
+ lilacDark: {src:'assets/screenshots/overview-dark-lilac.webp', title:'Lilac · Dark'}
 };
 const tabs=[...document.querySelectorAll('.feature-list [role="tab"]')];
 const appearanceButtons=[...document.querySelectorAll('[data-appearance]')];
@@ -40,7 +42,7 @@ function renderScreen(){
  image.src=overview ? appearance.src : screen.src;
  image.alt=overview ? `Koinmi Overview in ${appearance.title}, showing account balances, income, transfers and expenses` : screen.alt;
  document.querySelector('.appearance-modes').hidden=!overview;
- document.getElementById('feature-caption').textContent=`${screen.title} · ${overview ? appearance.title : 'Light Mode'}`;
+ document.getElementById('feature-caption').textContent=`${screen.title} · ${overview ? appearance.title : (screen.mode || 'Light')}`;
  appearanceButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.appearance===selectedAppearance)));
  if(!reducedMotion && image.animate) image.animate([{opacity:0.4,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,easing:'ease-out'});
 }
@@ -73,7 +75,7 @@ if (APP_STORE_URL) {
     link.querySelector('[data-store-caption]').textContent = 'Available on';
    });
    const status = document.querySelector('.launch-status');
-   if (status) status.innerHTML = '<span class="status-dot"></span> Available for iPhone';
+   if (status) status.innerHTML = '<span class="status-dot"></span> Available for iPhone and iPad';
    const availabilityNote = document.querySelector('#availability > .fine-print');
    if (availabilityNote) availabilityNote.textContent = 'Discover Koinmi on the App Store.';
   }

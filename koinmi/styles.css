@@ -2212,3 +2212,20 @@ button:focus-visible,a:focus-visible,[role=tabpanel]:focus-visible { outline:2px
 }
 @media(prefers-reduced-motion:reduce) { .feature-phone { transform:none; } }
 @media print { .feature-screen-wrap { position:static; } .pro-feature,.everyday-details article { break-inside:avoid; } }
+
+.account-theme-grid figure { margin:0; min-width:0; }
+.account-theme-grid .phone { width:min(100%, 225px); margin:0 auto; }
+.account-theme-grid video { display:block; width:100%; height:auto; border-radius:24px; background:#171717; }
+.account-theme-grid figcaption { color:var(--muted); font-size:.875rem; line-height:1.6; margin-top:16px; text-align:center; }
+.account-theme-grid .phone { box-shadow:0 12px 30px #0003,0 0 0 1px #a4b3a04a; }
+
+#financial-disclaimer {
+	border-top:1px solid var(--line);
+	padding-block:clamp(40px, 6vw, 72px);
+	scroll-margin-top:110px;
+}
+.disclaimer-copy { max-width:70ch; }
+.disclaimer-copy h2 { font-size:clamp(1.65rem, 3vw, 2.5rem); margin:0 0 1rem; }
+.disclaimer-copy p { color:var(--muted); font-size:1rem; line-height:1.75; }
+.disclaimer-copy p:last-child { margin-bottom:0; }
+footer>div { flex-wrap:wrap; }
