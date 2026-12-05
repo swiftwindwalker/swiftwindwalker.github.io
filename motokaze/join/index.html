@@ -14,16 +14,19 @@
 <link rel="icon" href="../assets/icon.png">
 <script src="join.js" defer></script>
 </head>
-<body>
+<body class="invite-page">
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="../"><img src="../assets/icon.png" width="37" height="37" alt="">MotoKaze</a><nav aria-label="Primary"><a href="../#privacy-policy">Privacy</a><a href="../#support">Help & Support</a><a href="../#terms">Terms</a></nav></div></header>
-<main id="main" class="wrap document">
+<main id="main" class="wrap invite-stage">
+<div class="invite-panel"><p class="eyebrow">MotoKaze ride invitation</p>
 <h1>Join the ride.</h1>
 <p>Open MotoKaze to ask the organizer to join the ride. If you install the app first, return to the original invitation or copy the code into <strong>Explore → Join a Ride</strong>.</p>
 <div class="actions"><a id="open" class="button button-primary" hidden>Open MotoKaze</a><a id="install" class="button" href="https://apps.apple.com/us/search?term=MotoKaze">Find MotoKaze on the App Store</a></div>
 <p id="invalid">A complete invitation is needed to open a ride.</p>
 <label id="label" for="code" hidden>Invitation code</label><input id="code" readonly hidden>
 <button id="copy" type="button" hidden>Copy Join Code</button><p id="status" role="status" hidden></p>
+</div>
+<div class="invite-preview device phone"><img src="../assets/screens/join.webp" alt="MotoKaze Join a Ride screen" width="760" height="1652"></div>
 </main>
 <footer><div class="wrap"><span>A ride companion by <a href="https://www.ravzzy.com/">Ravzzy</a></span><a href="mailto:hello@ravzzy.com">Contact MotoKaze</a></div></footer>
 </body>

@@ -24,37 +24,70 @@ if ("IntersectionObserver" in window && !reduceMotion.matches) {
   }
 }
 
-function updateGalleryButtons() {
-  previous.disabled = gallery.scrollLeft <= 2;
-  next.disabled = gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 2;
+const labels = {
+  explore: "Start in Explore to plan a route, start a solo ride or meet up with your crew.",
+  planner: "Add an origin and destination, then compare directions and save the route.",
+  routes: "Reopen a saved route or expand the map to search for a place.",
+  live: "See turns and route progress. While stopped, open destination search to change your route.",
+  session: "Minimize to Explore for speed, elapsed time and recording controls.",
+  record: "Start your own recording from the group ride details.",
+  create: "Set a departure, choose a vehicle and decide whether to include a route.",
+  join: "Open an invitation or paste the join code, then request to join.",
+  details: "Review stops and the route before heading out.",
+  organize: "Manage the ride and invite riders from the organizer controls.",
+  rides: "Find active and completed rides in one place.",
+  garage: "Add vehicles and see milestones in Profile.",
+  analytics: "Open a vehicle’s statistics to see distance trends and the ride calendar.",
+  "ride-card": "Preview a route card before sharing it with your crew."
+};
+
+const stepList = document.getElementById("walkthrough-steps");
+let chapter = "plan";
+let index = 0;
+
+function showStep() {
+  const steps = shots.filter(shot => shot.dataset.group === chapter);
+  const current = steps[index];
+  const title = current.querySelector("figcaption").textContent;
+  const image = current.querySelector("img");
+  const key = image.getAttribute("src").split("/").pop().replace(".webp", "");
+  shots.forEach(shot => { shot.hidden = shot !== current; });
+  image.loading = "eager";
+  for (const button of filters) button.setAttribute("aria-pressed", String(button.dataset.filter === chapter));
+  document.getElementById("walkthrough-title").textContent = title;
+  document.getElementById("walkthrough-note").textContent = labels[key];
+  document.getElementById("walkthrough-count").textContent = `Step ${index + 1} of ${steps.length}`;
+  status.textContent = `${title}, step ${index + 1} of ${steps.length}`;
+  previous.disabled = index === 0;
+  next.disabled = index === steps.length - 1;
+  for (const [position, button] of Array.from(stepList.children).entries()) {
+    button.setAttribute("aria-current", position === index ? "step" : "false");
+  }
+  if (!reduceMotion.matches && typeof image.animate === "function") {
+    image.getAnimations().forEach(animation => animation.cancel());
+    image.animate([{opacity: .55}, {opacity: 1}], {duration: 240});
+  }
 }
 
-for (const filter of filters) {
-  filter.addEventListener("click", () => {
-    const group = filter.dataset.filter;
-    for (const button of filters) button.setAttribute("aria-pressed", String(button === filter));
-    for (const shot of shots) shot.hidden = group !== "all" && shot.dataset.group !== group;
-    gallery.scrollLeft = 0;
-    if (!reduceMotion.matches) {
-      gallery.classList.remove("gallery-entry");
-      requestAnimationFrame(() => requestAnimationFrame(() => gallery.classList.add("gallery-entry")));
-    }
-    const count = shots.filter((shot) => !shot.hidden).length;
-    status.textContent = `${count} screenshots shown`;
-    updateGalleryButtons();
-  });
+function openChapter(group) {
+  chapter = group;
+  index = 0;
+  const steps = shots.filter(shot => shot.dataset.group === chapter);
+  stepList.replaceChildren(...steps.map((shot, position) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = shot.querySelector("figcaption").textContent;
+    button.addEventListener("click", () => { index = position; showStep(); });
+    return button;
+  }));
+  showStep();
 }
 
-for (const button of [previous, next]) {
-  button.addEventListener("click", () => {
-    gallery.scrollBy({
-      left: Number(button.dataset.galleryMove) * gallery.clientWidth * 0.8,
-      behavior: reduceMotion.matches ? "instant" : "smooth",
-    });
-  });
-}
-gallery.addEventListener("scroll", updateGalleryButtons, { passive: true });
-new ResizeObserver(updateGalleryButtons).observe(gallery);
+for (const button of filters) button.addEventListener("click", () => openChapter(button.dataset.filter));
+previous.addEventListener("click", () => { index -= 1; showStep(); });
+next.addEventListener("click", () => { index += 1; showStep(); });
+gallery.closest(".feature-chapter").classList.add("walkthrough");
+openChapter(chapter);
 
 let frame = 0;
 function scheduleProgress() {
@@ -72,5 +105,4 @@ window.addEventListener("scroll", scheduleProgress, { passive: true });
 window.addEventListener("resize", scheduleProgress);
 reduceMotion.addEventListener("change", scheduleProgress);
 controls.hidden = false;
-updateGalleryButtons();
 scheduleProgress();

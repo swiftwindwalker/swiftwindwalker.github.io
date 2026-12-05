@@ -261,3 +261,26 @@ html:has(.editorial) { scroll-padding-top: 100px; }
   .device::after { top: calc(6px + 1%); }
   .editorial .opener::before { background-position: center, 62% 42%; }
 }
+
+.walkthrough { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .8fr); gap: 1.5rem 3rem; }
+.walkthrough .chapter-heading { grid-column: 1 / -1; }
+.walkthrough .screen-controls { display: block; align-self: center; }
+.walkthrough-copy { display: block !important; padding-top: 2rem; }
+.walkthrough-copy h3 { font-size: clamp(2.1rem, 4vw, 4rem); margin-block: .4rem 1rem; }
+#walkthrough-steps { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: 1.1rem; }
+#walkthrough-steps [aria-current="step"] { border-color: var(--accent); color: var(--accent); }
+.walkthrough .gallery-nav { display: flex; gap: .6rem; padding-top: .7rem; }
+.walkthrough .screens { display: grid; grid-auto-flow: row; grid-template-columns: minmax(0, 250px); justify-content: center; align-content: center; overflow: visible; border-radius: 24px; background: radial-gradient(ellipse, #91ec4d27, transparent 72%), var(--panel); padding: 22px; }
+.walkthrough .shot figcaption { text-align: center; }
+.invite-page { background: linear-gradient(90deg,#0a0c0bf5,#0a0c0b75), url("rider.jpg") center / cover; }
+.invite-page header, .invite-page footer { background: #0c0e0dd9; }
+.invite-stage { min-height: min(720px, 80vh); display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, .52fr); gap: clamp(1rem, 5vw, 4rem); align-items: center; padding-block: 3rem; }
+.invite-panel { padding: clamp(1rem, 4vw, 2.75rem); border: 1px solid var(--line); border-radius: 24px; background: #101611df; backdrop-filter: blur(18px); }
+.invite-panel h1 { font-size: clamp(3rem, 7vw, 6rem); }
+.invite-panel .actions { margin-bottom: 1rem; }
+.invite-preview { width: min(100%, 230px); justify-self: center; transform: rotate(7deg); }
+@media (max-width: 700px) {
+  .walkthrough, .invite-stage { grid-template-columns: 1fr; }
+  .walkthrough .screens { grid-template-columns: minmax(0, 210px); }
+  .invite-preview { transform: none; }
+}

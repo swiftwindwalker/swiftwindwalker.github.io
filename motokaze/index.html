@@ -51,16 +51,21 @@
       <p>Find a destination, join a breakfast ride, or see how much road you’ve put under each bike. Explore real screens from the app.</p>
     </div>
     <div id="screen-controls" class="screen-controls" hidden>
-      <div role="group" aria-label="Filter app screenshots">
-        <button type="button" data-filter="all" aria-pressed="true">All Screens</button>
-        <button type="button" data-filter="plan" aria-pressed="false">Plan</button>
-        <button type="button" data-filter="ride" aria-pressed="false">Ride</button>
-        <button type="button" data-filter="crew" aria-pressed="false">Crew</button>
-        <button type="button" data-filter="review" aria-pressed="false">Review</button>
+      <div role="group" aria-label="Choose a walkthrough">
+        <button type="button" data-filter="plan" aria-pressed="true">Plan the route</button>
+        <button type="button" data-filter="ride" aria-pressed="false">On the road</button>
+        <button type="button" data-filter="crew" aria-pressed="false">Ride together</button>
+        <button type="button" data-filter="review" aria-pressed="false">After the ride</button>
       </div>
-      <div class="gallery-nav">
-        <button type="button" data-gallery-move="-1" aria-label="Previous screenshots">←</button>
-        <button type="button" data-gallery-move="1" aria-label="Next screenshots">→</button>
+      <div class="walkthrough-copy">
+        <p id="walkthrough-count" class="eyebrow"></p>
+        <h3 id="walkthrough-title"></h3>
+        <p id="walkthrough-note"></p>
+        <div id="walkthrough-steps" role="group" aria-label="Jump to a step"></div>
+        <div class="gallery-nav" role="group" aria-label="Walkthrough controls">
+          <button type="button" data-gallery-move="-1">Previous</button>
+          <button type="button" data-gallery-move="1">Next step →</button>
+        </div>
       </div>
     </div>
     <div id="screens" class="screens" tabindex="0" role="region" aria-label="MotoKaze app screenshots">
@@ -98,6 +103,13 @@
       <details><summary>Who can see my location?</summary><p>Your ride recording stays on your device. When you choose to share your live location on a group ride, approved riders in that group can see it. You can stop sharing during the session.</p></details>
       <details><summary>Why did my invitation open in a browser?</summary><p>If you haven’t installed MotoKaze, the invite page points you to the App Store. After installing, return to the original invite. You can also copy its code into Explore → Join a Ride. The organizer may need to approve your request.</p></details>
       <details><summary>How do I back up or delete my data?</summary><p>Use Backup &amp; Restore to save a copy to Files. To delete your account, use Profile → Settings → Data &amp; Account. See the <a href="#privacy-policy">Privacy Policy</a> for details about copies, reports and retention.</p></details>
+      <details><summary>How do I start a solo ride?</summary><p>Open Explore → Start Solo Ride. Choose Free Ride to start without directions, Ride To for a destination, or Follow Route for a saved route. When finished, stop the session and choose End &amp; Save.</p></details>
+      <details><summary>How do I add a bike or another vehicle?</summary><p>Open Profile → Garage. Tap the add control, choose the vehicle type, enter its details and save. You can select a saved vehicle when setting up a ride.</p></details>
+      <details><summary>How do I create a group ride?</summary><p>Sign in with Apple, then open Explore → Create Ride. Enter the departure details, pick a route if you want one, and create the ride. Open the ride details to invite your crew or share an invitation.</p></details>
+      <details><summary>How do I join a group ride?</summary><p>Tap the original invitation or paste its code into Explore → Join a Ride. Sign in, then request to join. The organizer may need to approve your request.</p></details>
+      <details><summary>How do I plan and save a route?</summary><p>Choose Plan a Route in Explore or Routes. Add your start, destination and any stops, compare available directions, name the route and save it.</p></details>
+      <details><summary>How do I save a destination?</summary><p>In Routes, tap Add Destination, find or pin a place, and save it. Later, tap the search bar on the expanded Routes map or in Ride To to see your saved destinations.</p></details>
+      <details><summary>How do I report a camera or police presence?</summary><p>When safely stopped, open Routes → Report or use the report button on the live map. Choose the matching category, check the location and submit. Follow local laws on reporting and alerts.</p></details>
     </div>
   </section>
 
