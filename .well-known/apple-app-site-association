@@ -2,9 +2,24 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["52P9KY2FXM.com.soriketo.preview"],
+        "appIDs": [
+          "52P9KY2FXM.com.soriketo.preview"
+        ],
         "components": [
-          { "/": "/soriketo/read/", "comment": "Open a shared article in Soriketo." }
+          {
+            "/": "/soriketo/read/",
+            "comment": "Open a shared article in Soriketo."
+          }
+        ]
+      },
+      {
+        "appIDs": [
+          "52P9KY2FXM.com.ravzzy.motokaze"
+        ],
+        "components": [
+          {
+            "/": "/motokaze/join/"
+          }
         ]
       }
     ]
