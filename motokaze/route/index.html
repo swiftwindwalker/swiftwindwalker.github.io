@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101110">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Shared Route · MotoKaze</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; color: #f5f7f3; background: #101110; }
+    body { min-height: 100svh; margin: 0; display: grid; place-items: center; }
+    main { width: min(32rem, calc(100% - 3rem)); margin-block: 2rem; }
+    header a { color: #bbfc9e; text-decoration: none; display: inline-flex; align-items: center; gap: .65rem; font: 700 .85rem ui-monospace, monospace; letter-spacing: .14em; }
+    header img { border-radius: 10px; }
+    article { margin-top: 1.25rem; padding: clamp(1.25rem, 5vw, 2.4rem); border: 1px solid #343a33; border-radius: 1.65rem; background: linear-gradient(155deg, #1a2418, #171917 52%); }
+    h1 { margin: 0; font-size: clamp(2rem, 8vw, 3.4rem); line-height: .98; letter-spacing: -.055em; }
+    p { color: #c2c8bf; line-height: 1.55; overflow-wrap: anywhere; }
+    nav { display: grid; gap: .6rem; margin-top: 1.5rem; }
+    nav[hidden] { display: none; }
+    nav a { padding: .8rem 1rem; border: 1px solid #495044; border-radius: .75rem; color: inherit; font-weight: 650; text-decoration: none; }
+    nav a:first-child { background: #bbfc9e; border-color: #bbfc9e; color: #172013; }
+    a:focus-visible { outline: 2px solid #bbfc9e; outline-offset: 4px; }
+  </style>
+  <script src="route.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><a href="../"><img src="../assets/icon.png" width="38" height="38" alt="">MotoKaze</a></header>
+    <article>
+      <h1>Shared Route</h1>
+      <p id="message">Open this route in MotoKaze to preview it, save it to My Routes, or start navigation.</p>
+      <nav id="actions" aria-label="Open shared route">
+        <a id="motokaze" hidden>Open MotoKaze</a>
+        <a id="install" href="https://apps.apple.com/us/search?term=MotoKaze">Find MotoKaze on the App Store</a>
+      </nav>
+      <noscript><p>Enable JavaScript to open this route in MotoKaze.</p></noscript>
+    </article>
+  </main>
+</body>
+</html>
