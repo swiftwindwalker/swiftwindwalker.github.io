@@ -39,36 +39,42 @@
     </div>
     <p class="muted" id="stats-time">Select Refresh Statistics to load the dashboard.</p>
     <label>Reporting month (UTC) <select id="month"></select></label>
-    <div id="stats" class="stats"></div>
-    <div class="table-scroll"><table id="tiers"><caption>Current rider activity and selected-month group activity</caption></table></div>
-    <h3>Registered riders this month</h3>
-    <p class="muted">UTC. Signup dates grouped by each rider’s current tier. The opening balance is shown at the left.</p>
-    <canvas id="chart" role="img" aria-label="Registered riders this month by current tier"></canvas>
-    <p id="chart-key" class="chart-key"><span>Free</span><span>Pro</span><span>Pro Pass</span></p>
-    <p id="pass-breakdown" class="muted"></p>
-    <div class="table-scroll"><table id="redemptions"><caption>Latest verified Pro Pass redemptions (up to 200)</caption></table></div>
-    <label>Production Pro Pass codes created this month <input id="pass-created" type="number" min="0" step="1" placeholder="Enter count from App Store Connect"></label>
-    <p class="muted">A code can have several redemption seats. Redeemed counts verified subscriptions. Code creation is entered manually for this tab.</p>
-  </section>
-  <section class="card">
-    <h2>Supabase Free capacity</h2>
-    <p class="muted">Database size is live. Enter other values from <a href="https://supabase.com/dashboard/org/_/usage">Supabase Usage</a> for the current billing period. Entries stay in this browser tab. Amber begins at 60% and red above 80%.</p>
-    <div class="table-scroll"><table id="capacity"><caption>Capacity and quotas</caption></table></div>
-    <p class="muted">Free projects can pause after one week of inactivity. Check the Supabase dashboard for your current plan limits and any service notices.</p>
+    <details class="dashboard-section" open>
+      <summary>Rider activity</summary>
+      <div id="stats" class="stats"></div>
+      <div class="table-scroll"><table id="tiers"><caption>Current rider activity and selected-month group activity</caption></table></div>
+    </details>
+    <details class="dashboard-section" open>
+      <summary>Registered riders</summary>
+      <p class="muted">Daily running totals for the selected UTC month, grouped by current membership tier.</p>
+      <canvas id="chart" role="img" aria-label="Daily registered riders by current tier"></canvas>
+      <p class="chart-key"><span>Free</span><span>Pro</span><span>Pro Pass</span></p>
+    </details>
+    <details class="dashboard-section" open>
+      <summary>Top 10 riders by group usage</summary>
+      <p class="muted">Group rides created plus charged group participations in the selected month.</p>
+      <div class="table-scroll"><table id="top-riders"><caption>Monthly group activity by username</caption></table></div>
+    </details>
+    <dialog id="rider-detail" aria-labelledby="rider-title">
+      <div class="title"><h2 id="rider-title">Riders</h2><form method="dialog"><button class="quiet">Close</button></form></div>
+      <p id="rider-status" role="status"></p>
+      <div class="table-scroll"><table id="rider-rows"><caption>Matching usernames</caption></table></div>
+      <button type="button" id="rider-next" class="quiet" hidden>Next 50</button>
+    </dialog>
   </section>
   <form id="settings">
-    <section class="card">
-      <h2>Group ride availability</h2>
+    <details class="card dashboard-section" open>
+      <summary>Group ride availability</summary>
       <p>Restrict entry to new cloud rides. Existing sessions can continue until they end or expire.</p>
       <div class="switches" id="switches"></div>
       <p class="muted">Pro Pass redemption controls whether the button appears in MotoKaze. Apple controls code validity. Ads apply to eligible Free and guest riders when browsing My Rides, Routes and Profile. Pro and Pro Pass are ad-free.</p>
       <label>Next Supabase billing reset <input type="datetime-local" name="billingReset"></label>
       <p class="muted" id="restriction"></p>
-    </section>
-    <section class="card">
-      <h2>Rider allowances</h2>
+    </details>
+    <details class="card dashboard-section" open>
+      <summary>Rider allowances</summary>
       <div class="allowances" id="allowances"></div>
-    </section>
+    </details>
     <p id="draft" role="status"></p>
     <div class="controls">
       <button id="reload-policy" type="button" class="quiet">Reload Published Policy</button>

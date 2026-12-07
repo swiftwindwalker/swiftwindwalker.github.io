@@ -239,23 +239,40 @@ form.addEventListener("submit", (event) => {
 
 const tierName = {free:"Free",pro:"Pro",pass:"Pro Pass"};
 const number = new Intl.NumberFormat();
-const gauges = [
-  ["Database size","MB",500],["File storage","GB",1],["Egress","GB",5],["Cached egress","GB",5],
-  ["Auth monthly active users","users",50000],["Edge invocations","calls",500000],
-  ["Realtime messages","messages",2000000],["Realtime peak connections","connections",200],
-  ["Log ingestion","GB",1],["Log query","GB",100],
-];
 const formatter = new Intl.DateTimeFormat(undefined, {month:"short",day:"numeric",timeZone:"UTC"});
 const published = new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"});
-function inputKey(label) { return "motokaze.ops:" + base + ":" + (label === "pass-created" ? report?.month : currentMonth) + ":" + label; }
-function entered(label) {
-  const v = sessionStorage.getItem(inputKey(label));
-  return v === null || v === "" ? null : Number(v);
+let topRiders = [];
+let selectedMetric, selectedOffset;
+const usageEndpoint = "/rest/v1/rpc/sb_v1_usage_riders";
+function usageRequest(metric, offset = 0) {
+  return request(usageEndpoint, {p_metric:metric,p_month:get("month").value+"-01",p_offset:offset});
 }
-function writeInput(label, value) {
-  if (value === "") sessionStorage.removeItem(inputKey(label));
-  else sessionStorage.setItem(inputKey(label),value);
+function showRiders(metric, label) {
+  selectedMetric = metric;
+  selectedOffset = 0;
+  get("rider-title").textContent = label;
+  get("rider-detail").showModal();
+  return renderRiders();
 }
+async function renderRiders() {
+  const dialog = get("rider-detail");
+  const metric = selectedMetric, offset = selectedOffset;
+  get("rider-status").textContent = "Loading usernames…";
+  get("rider-next").hidden = true;
+  get("rider-rows").hidden = true;
+  try {
+    const result = await usageRequest(metric,offset);
+    if (!dialog.open || selectedMetric !== metric) return;
+    renderTable("rider-rows",["Username","Count"],result.rows.map(r=>[r.username ? "@"+r.username : "No username",r.events]));
+    get("rider-rows").hidden = result.rows.length===0;
+    get("rider-status").textContent = result.total===0 ? "No matching riders." :
+      (offset+1)+"–"+(offset+result.rows.length)+" of "+result.total;
+    get("rider-next").hidden = offset+result.rows.length>=result.total;
+  } catch (error) {
+    get("rider-status").textContent = error.message;
+  }
+}
+get("rider-next").onclick = () => { selectedOffset+=50; renderRiders(); };
 function renderTable(id, labels, rows) {
   const table = get(id);
   const head = table.createTHead();
@@ -275,32 +292,6 @@ function renderTable(id, labels, rows) {
     });
   });
 }
-function status(used, limit, element) {
-  const ratio = used === null ? null : used / limit * 100;
-  element.className = "chip " + (ratio === null ? "" : ratio > 80 ? "red" : ratio >= 60 ? "amber" : "green");
-  element.textContent = ratio === null ? "Enter usage" : (ratio > 80 ? "Red" : ratio >= 60 ? "Amber" : "Green") + " · " + ratio.toFixed(1) + "%";
-}
-function renderCapacity() {
-  renderTable("capacity",["Metric","Usage","Free limit","Status"],gauges.map(([label, unit, limit], i) => {
-    const chip = document.createElement("span");
-    const used = i === 0 ? report.databaseBytes / 1e6 : entered(label);
-    let value = used === null ? "—" : used.toFixed(2);
-    if (i !== 0) {
-      const control = document.createElement("input");
-      control.type = "number"; control.min = "0"; control.step = "any";
-      control.setAttribute("aria-label",label + " in " + unit);
-      control.value = used ?? "";
-      control.addEventListener("change",() => {
-        if (!control.validity.valid) return;
-        writeInput(label,control.value);
-        status(entered(label),limit,chip);
-      });
-      value = control;
-    }
-    status(used,limit,chip);
-    return [label,value,number.format(limit)+" "+unit,chip];
-  }));
-}
 function drawChart() {
   if (!report) return;
   const canvas = get("chart");
@@ -309,6 +300,7 @@ function drawChart() {
   canvas.width = bounds.width * dpi; canvas.height = bounds.height * dpi;
   ctx.scale(dpi,dpi);
   const width = bounds.width, height = bounds.height;
+  if (width < 100 || height < 80) return;
   const items = [report.opening,...(report.daily ?? [])];
   const peak = Math.max(1, ...items.flatMap(d => [d.free,d.pro,d.pass]));
   const left=48, right=width-26, bottom=height-36, top=22;
@@ -320,7 +312,7 @@ function drawChart() {
   }
   const keys = [["free","#b9c9bf"],["pro","#a8ff65"],["pass","#79cfff"]];
   keys.forEach(([key,color]) => {
-    ctx.strokeStyle=color; ctx.lineWidth=2; ctx.beginPath();
+    ctx.strokeStyle=color; ctx.lineWidth=2.5; ctx.lineJoin="round"; ctx.beginPath();
     items.forEach((point,i) => {
       const x=left+(right-left)*i/Math.max(1,items.length-1);
       const y=bottom-(bottom-top)*point[key]/peak;
@@ -328,12 +320,20 @@ function drawChart() {
     });
     ctx.stroke();
   });
-  ctx.textAlign="left"; ctx.fillText("Opening",left,height-12);
-  const last = report.daily?.at(-1);
-  if(last) { ctx.textAlign="right"; ctx.fillText(formatter.format(new Date(last.day+"T00:00:00Z")),right,height-12); }
+  ctx.textAlign="center";
+  ctx.fillStyle="#aebfb0";
+  ctx.fillText("Opening",left,height-12);
+  const days = report.daily ?? [];
+  const step = Math.max(1, Math.ceil(days.length / (width < 500 ? 4 : 7)));
+  days.forEach((point,index) => {
+    if (index !== days.length - 1 && (index % step !== 0 || index < step || days.length - index <= step / 2)) return;
+    const x=left+(right-left)*(index+1)/Math.max(1,days.length);
+    const label=formatter.format(new Date(point.day+"T00:00:00Z"));
+    ctx.fillText(label,x,height-12);
+    ctx.fillRect(x,bottom+1,1,5);
+  });
 }
 const utc = new Date();
-const currentMonth = new Date(Date.UTC(utc.getUTCFullYear(),utc.getUTCMonth(),1)).toISOString().slice(0,7);
 for (let previous=0; previous<=3; previous++) {
   const start = new Date(Date.UTC(utc.getUTCFullYear(),utc.getUTCMonth()-previous,1));
   const option = document.createElement("option");
@@ -347,54 +347,46 @@ async function refreshStatistics() {
   try {
     report = await request("/rest/v1/rpc/sb_v2_membership_statistics", {p_month:get("month").value + "-01"});
   } catch (error) {
-    get("stats-time").textContent = "Could not load statistics. If the function is missing, apply migrations 040 and 041 in the linked Supabase project, then refresh.";
+    get("stats-time").textContent = "Could not load statistics. If the function is missing, apply migrations 040 through 042 in the linked Supabase project, then refresh.";
     throw error;
   }
   const totals = (field) => report.tiers.reduce((sum,row)=>sum+row[field],0);
   get("stats-time").textContent = "Updated " + published.format(new Date(report.asOf)) +
     " · Live uses 150-second signed-in activity and 5-minute active group positions. Guests and background-only solo riders are unavailable.";
   const metrics = [
-    ["Registered Accounts",totals("registered")],["Online Now",totals("online")],["Solo Now",totals("solo")],
-    ["Group Riders Now",totals("group")],["Expired Groups Pending Cleanup",report.staleGroupRides],
-    ["Group Rides Created",totals("created")],["Verified Pass Redemptions",report.passRedeemed],
+    ["registered","Registered Accounts",totals("registered")],["online","Online Now",totals("online")],
+    ["solo","Solo Now",totals("solo")],["group","Group Riders Now",totals("group")],
+    ["stale","Expired Groups Pending Cleanup",report.staleGroupRides],["created","Group Rides Created",totals("created")],
   ];
-  get("stats").replaceChildren(...metrics.map(([label,value]) => {
-    const card=document.createElement("div"), num=document.createElement("strong"), text=document.createElement("span");
-    card.className="card"; num.textContent=number.format(value); text.textContent=label; card.append(num,text); return card;
+  get("stats").replaceChildren(...metrics.map(([metric,label,value]) => {
+    const card=document.createElement("button"), num=document.createElement("strong"), detail=document.createElement("span");
+    card.className="card"; card.type="button";
+    num.textContent=number.format(value); detail.textContent=label; card.append(num,detail);
+    card.onclick=()=>showRiders(metric,label);
+    return card;
   }));
   renderTable("tiers",["Tier","Registered","Online","Solo","Group","Created","Avg. riders / group"],
     report.tiers.map(r=>[tierName[r.tier],r.registered,r.online,r.solo,r.group,r.created,r.average]));
-  const totalsByEnvironment = report.redemptionCounts;
-  get("pass-breakdown").textContent = totalsByEnvironment
-    ? "Sandbox " + number.format(totalsByEnvironment.sandbox) +
-      " · Production " + number.format(totalsByEnvironment.production) +
-      " · Unlabelled " + number.format(totalsByEnvironment.unknown) : "";
-  renderTable("redemptions",["Redeemed","Apple environment","Offer reference","Verified via"],
-    (report.redemptions ?? []).map(r=>[published.format(new Date(r.redeemed)),
-      r.environment ?? "Unknown (earlier build)",r.offer_reference,
-      ({app:"App sync",notification:"Apple notification"})[r.verified_via] ?? "Unknown"]));
-  get("pass-created").value=entered("pass-created") ?? "";
-  renderCapacity();
   drawChart();
+  topRiders = [];
+  renderTable("top-riders",["Rank","Username","Usage events"],[]);
+  const ranking = await usageRequest("top");
+  topRiders = ranking.rows;
+  renderTable("top-riders",["Rank","Username","Usage events"],
+    topRiders.map((r,index)=>[index+1,r.username ? "@"+r.username : "No username",r.events]));
 }
-get("pass-created").addEventListener("change", (event) => {
-  if (event.target.validity.valid) writeInput("pass-created",event.target.value);
-});
+get("chart").closest("details").addEventListener("toggle",drawChart);
 window.addEventListener("resize",drawChart);
 get("csv").onclick=() => {
   if (!report) return;
   const lines=[
     ["Generated UTC",report.asOf],["Month UTC",report.month],["Expired group rides",report.staleGroupRides],
-    ["Verified pass redemptions",report.passRedeemed],["Production codes created (manual)",entered("pass-created")],
     [],["Tier","Registered","Online","Solo","Group","Created","Avg riders / group"],
     ...report.tiers.map(r=>[tierName[r.tier],r.registered,r.online,r.solo,r.group,r.created,r.average]),
-    ...Object.entries(report.redemptionCounts ?? {}).map(([environment,count])=>["Verified passes ("+environment+")",count]),
-    [],["Pass redeemed","Apple environment","Offer reference","Verified via"],
-    ...(report.redemptions ?? []).map(r=>[r.redeemed,r.environment,r.offer_reference,r.verified_via]),
     [],["UTC day","Free","Pro","Pro Pass"],["Opening",report.opening.free,report.opening.pro,report.opening.pass],
     ...(report.daily ?? []).map(r=>[r.day,r.free,r.pro,r.pass]),
-    [],["Capacity metric","Usage","Limit","Unit","Source"],
-    ...gauges.map(([label,unit,max],i)=>[label,i===0?report.databaseBytes/1e6:entered(label),max,unit,i===0?"Database":"Manual"]),
+    [],["Rank","Username","Usage events"],
+    ...topRiders.map((r,index)=>[index+1,r.username,r.events]),
   ];
   const csv=lines.map(line=>line.map(value=>{
     const raw=String(value??"");

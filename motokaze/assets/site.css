@@ -384,3 +384,17 @@ html:has(.editorial) { scroll-padding-top: 100px; }
   .faq-list summary:hover { color:var(--accent); }
   .membership-next .button:hover { border-color:var(--accent); }
 }
+
+/* Distinct photographs for the plan overview and the detailed comparison. */
+#membership .plan-banner {
+  min-height:clamp(19rem,43vw,34rem);
+  background:linear-gradient(100deg,#071113ef 2%,#07111390 48%,#0711130d),url("membership-coast.webp") 70% 58% / cover;
+}
+.membership-details .plan-banner.plan-comparison {
+  min-height:clamp(19rem,43vw,34rem);
+  background:linear-gradient(100deg,#0b100ff0 2%,#0b100faa 40%,#0b100f12),url("membership-switchback.webp") 69% 55% / cover;
+}
+.membership-details .plan-comparison h1,#membership .plan-banner h2 { text-wrap:balance; max-width:12ch; }
+@media (max-width:520px) {
+  #membership .plan-banner,.membership-details .plan-banner.plan-comparison { padding-bottom:1.7rem; }
+}
