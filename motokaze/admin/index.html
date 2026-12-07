@@ -37,13 +37,16 @@
     <div class="title"><div><p class="eyebrow">OPERATIONS</p><h2>Usage Dashboard</h2></div>
       <div class="controls"><button id="reload" type="button" class="quiet">Refresh Statistics</button><button id="csv" type="button">Download CSV</button></div>
     </div>
-    <p class="muted" id="stats-time">Waiting for statistics.</p>
+    <p class="muted" id="stats-time">Select Refresh Statistics to load the dashboard.</p>
+    <label>Reporting month (UTC) <select id="month"></select></label>
     <div id="stats" class="stats"></div>
-    <div class="table-scroll"><table id="tiers"><caption>Registered riders and recorded activity</caption></table></div>
+    <div class="table-scroll"><table id="tiers"><caption>Current rider activity and selected-month group activity</caption></table></div>
     <h3>Registered riders this month</h3>
     <p class="muted">UTC. Signup dates grouped by each rider’s current tier. The opening balance is shown at the left.</p>
     <canvas id="chart" role="img" aria-label="Registered riders this month by current tier"></canvas>
     <p id="chart-key" class="chart-key"><span>Free</span><span>Pro</span><span>Pro Pass</span></p>
+    <p id="pass-breakdown" class="muted"></p>
+    <div class="table-scroll"><table id="redemptions"><caption>Latest verified Pro Pass redemptions (up to 200)</caption></table></div>
     <label>Production Pro Pass codes created this month <input id="pass-created" type="number" min="0" step="1" placeholder="Enter count from App Store Connect"></label>
     <p class="muted">A code can have several redemption seats. Redeemed counts verified subscriptions. Code creation is entered manually for this tab.</p>
   </section>
@@ -58,7 +61,7 @@
       <h2>Group ride availability</h2>
       <p>Restrict entry to new cloud rides. Existing sessions can continue until they end or expire.</p>
       <div class="switches" id="switches"></div>
-      <p class="muted">Pro Pass redemption controls whether the button appears in MotoKaze. Apple controls code validity. Ads apply to eligible signed-in Free riders when browsing My Rides, Routes and Profile. Pro and Pro Pass are ad-free.</p>
+      <p class="muted">Pro Pass redemption controls whether the button appears in MotoKaze. Apple controls code validity. Ads apply to eligible Free and guest riders when browsing My Rides, Routes and Profile. Pro and Pro Pass are ad-free.</p>
       <label>Next Supabase billing reset <input type="datetime-local" name="billingReset"></label>
       <p class="muted" id="restriction"></p>
     </section>
@@ -66,6 +69,7 @@
       <h2>Rider allowances</h2>
       <div class="allowances" id="allowances"></div>
     </section>
+    <p id="draft" role="status"></p>
     <div class="controls">
       <button id="reload-policy" type="button" class="quiet">Reload Published Policy</button>
       <button id="reset" type="button" class="quiet">Reset to Defaults</button>
