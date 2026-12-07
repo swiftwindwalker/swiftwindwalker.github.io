@@ -34,4 +34,4 @@ The package contains the Soriketo landing page, the new browser fallback at
 
 The publisher URL is carried in the link fragment. The fallback decodes it
 locally for the optional publisher button. A recipient who installs the app
-from the fallback needs to tap the original shared link again.
+from the fallback needs to tap the original shared link again
