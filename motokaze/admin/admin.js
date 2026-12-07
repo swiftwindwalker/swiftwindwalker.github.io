@@ -9,13 +9,13 @@ const switchLabels = {
   adsEnabled: "Allow eligible ad placements",
 };
 const rows = [
-  ["Group rides per month", "Rides", 1, 1000],
+  ["Group rides per cycle", "Rides", 1, 1000],
   ["Location interval (seconds)", "Seconds", 30, 240],
   ["Places per route", "Stops", 2, 15],
   ["Garage vehicles", "Vehicles", 1, 1000],
   ["Saved routes", "Routes", 1, 1000],
   ["Saved destinations", "Destinations", 1, 1000],
-  ["GPX imports per month on this iPhone", "GPX", 1, 1000],
+  ["GPX imports per cycle on this iPhone", "GPX", 1, 1000],
 ];
 function label(text, control) {
   const item = document.createElement("label");
