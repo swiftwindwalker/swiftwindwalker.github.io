@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://*.supabase.co">
+<link rel="stylesheet" href="admin.css">
+<script defer src="admin.js"></script>
+<title>MotoKaze Admin</title>
+</head>
+<body>
+<main>
+<header><a href="../" class="brand">MotoKaze</a><span>Administration</span></header>
+<form id="login" class="card">
+  <h1>Membership controls</h1>
+  <label>Supabase project URL <input name="url" type="url" required placeholder="https://project.supabase.co"></label>
+  <label>Supabase publishable key <input name="key" required autocomplete="off" placeholder="sb_publishable_…"></label>
+  <label>Email <input name="email" type="email" required autocomplete="username"></label>
+  <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+  <button type="submit">Sign In</button>
+</form>
+<form id="mfa" class="card" hidden>
+  <h1>Verify your sign-in</h1>
+  <div id="enrollment" hidden>
+    <p>Add a time-based account named MotoKaze in your authenticator and paste the setup key below. Keep the key private.</p>
+    <label>Setup key <input id="setup-key" type="text" readonly autocomplete="off"></label>
+  </div>
+  <label>Authenticator code <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required></label>
+  <button type="submit">Verify</button><button type="button" class="quiet" id="back">Back</button>
+</form>
+<p id="notice" role="status" aria-live="polite"></p>
+<section id="console" hidden>
+  <div class="title"><div><p class="muted" id="version"></p><h1>Membership controls</h1></div><button class="quiet" id="logout">Sign Out</button></div>
+  <div id="stats" class="stats"></div>
+  <form id="settings">
+    <section class="card">
+      <h2>Group ride availability</h2>
+      <p>Restrict entry to new cloud rides. Existing sessions can continue until they end or expire.</p>
+      <div class="switches" id="switches"></div>
+      <label>Next Supabase billing reset <input type="datetime-local" name="billingReset"></label>
+      <p class="muted" id="restriction"></p>
+    </section>
+    <section class="card">
+      <h2>Rider allowances</h2>
+      <div class="allowances" id="allowances"></div>
+    </section>
+    <div class="controls">
+      <button id="reload" type="button" class="quiet">Reload Usage</button>
+      <button id="reset" type="button" class="quiet">Reset to Defaults</button>
+      <button id="save" type="submit">Publish Changes</button>
+    </div>
+  </form>
+</section>
+</main>
+</body>
+</html>

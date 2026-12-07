@@ -284,3 +284,35 @@ html:has(.editorial) { scroll-padding-top: 100px; }
   .walkthrough .screens { grid-template-columns: minmax(0, 210px); }
   .invite-preview { transform: none; }
 }
+
+.membership-chapter, .membership-details { padding-block: clamp(3rem, 8vw, 7rem); }
+.membership-heading { max-width: 43rem; margin-bottom: clamp(1.5rem, 4vw, 3rem); }
+.membership-heading h2, .membership-heading h1 { font-size: clamp(2.75rem, 7vw, 5.5rem); max-width: none; margin-bottom: .9rem; }
+.membership-heading p:last-child { font-size: clamp(1rem, 2vw, 1.15rem); margin-bottom: 0; }
+.membership-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.9rem, 2vw, 1.5rem); }
+.membership-card {
+  border: 1px solid var(--line); border-radius: 24px; padding: clamp(1.25rem, 4vw, 2.6rem);
+  background: linear-gradient(150deg, #20231e, #111310 80%);
+}
+.membership-card h3 { font-size: clamp(2.1rem, 5vw, 3.65rem); margin-bottom: .6rem; }
+.membership-card ul { list-style: none; border-top: 1px solid var(--line); padding: 1rem 0 0; margin: 1.25rem 0 0; }
+.membership-card li { display: flex; gap: .8rem; align-items: baseline; color: var(--ink); margin: .45rem 0; }
+.membership-card li::before { content: ""; flex: 0 0 .38rem; height: .38rem; border-radius: 50%; background: var(--muted); }
+.membership-pro { border-color: #648845; background: radial-gradient(ellipse at top right, #314821, transparent 72%), #171f14; }
+.membership-pro h3 { color: var(--accent); }
+.membership-pro li::before { background: var(--accent); }
+.membership-next { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.4rem; margin: 1.5rem 0 .75rem; }
+.membership-next p, .membership-pass { margin: 0; }
+.membership-pass { font-size: .93rem; }
+.membership-table { border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--panel); }
+.membership-table table { width: 100%; border-spacing: 0; }
+.membership-table caption { text-align: left; padding: 1rem clamp(.65rem, 3vw, 1.5rem); color: var(--muted); }
+.membership-table th, .membership-table td { text-align: left; padding: .75rem clamp(.55rem, 2.5vw, 1.5rem); border-top: 1px solid var(--line); }
+.membership-table tbody th { font-weight: 550; }
+.membership-table td { font-variant-numeric: tabular-nums; }
+.membership-table th:last-child:not([scope="row"]), .membership-table td:last-child { background: #212e19; color: var(--accent); }
+.membership-footnote { max-width: 47rem; margin-top: 1.5rem; }
+@media (max-width: 580px) {
+  .membership-grid { grid-template-columns: 1fr; }
+  .membership-table { font-size: .87rem; }
+}
