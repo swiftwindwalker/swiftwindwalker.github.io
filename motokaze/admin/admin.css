@@ -32,3 +32,33 @@ button:disabled { opacity:.45; cursor:wait; }
 .allowances > .wide { grid-column:2 / -1; }
 .controls { justify-content:flex-end; }
 [hidden] { display:none !important; }
+
+main { width:min(1150px,calc(100% - 32px)); }
+body { background:radial-gradient(ellipse at 82% -5%,#254034,transparent 36%),#0b0f0d; }
+header { height:75px; }
+.eyebrow { color:var(--accent); letter-spacing:.19em; font:700 .73rem/1.4 ui-monospace,monospace; margin:0 0 10px; }
+#login,#mfa { margin:clamp(2rem,8vw,7rem) auto 2rem; width:min(100%,540px); border-color:#46614e; background:linear-gradient(145deg,#1d2b23,#111916 75%); box-shadow:0 24px 80px #0007; }
+#login h1,#mfa h1 { font-size:clamp(2.3rem,7vw,4.6rem); }
+.dashboard { background:linear-gradient(135deg,#1b2a20,#111916 60%); }
+.dashboard h2 { font-size:clamp(1.65rem,4vw,3.3rem); letter-spacing:-.055em; margin:0; }
+.dashboard .stats { margin-block:24px; }
+.stats { grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr)); }
+.stats div { background:#0c1410; min-height:94px; }
+.stats strong { font-size:clamp(1.45rem,3.4vw,2.35rem); letter-spacing:-.04em; }
+.table-scroll { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+caption { text-align:left; padding:.7rem 0; color:var(--muted); }
+th,td { padding:.65rem .55rem; border-bottom:1px solid var(--border); text-align:left; }
+th { font-size:.85rem; }
+td input { max-width:9rem; }
+.chip { display:inline-block; white-space:nowrap; font:600 .74rem/1.2 ui-monospace,monospace; border:1px solid currentColor; border-radius:2rem; padding:5px 8px; }
+.chip.green { color:#b4f582; }.chip.amber { color:#ffd782; }.chip.red { color:#ffa193; }
+#chart { width:100%; height:220px; display:block; background:#101a14; border-radius:16px; }
+.chart-key { display:flex; flex-wrap:wrap; gap:16px; font:.8rem ui-monospace,monospace; }
+.chart-key span:nth-child(1) { color:#b9c9bf; }.chart-key span:nth-child(2) { color:#a8ff65; }.chart-key span:nth-child(3) { color:#79cfff; }
+a { color:var(--accent); }
+@media (prefers-reduced-motion:no-preference) {
+  #login:not([hidden]),#mfa:not([hidden]),#console:not([hidden]) { animation:enter .42s cubic-bezier(.22,.65,.38,1) both; }
+  @keyframes enter { from { opacity:0; transform:translateY(9px); } to { opacity:1; transform:none; } }
+  button, input { transition:border-color .18s, background-color .18s; }
+}

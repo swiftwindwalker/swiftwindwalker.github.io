@@ -1,7 +1,26 @@
 "use strict";
 const get = (id) => document.getElementById(id);
 const login = get("login"), mfa = get("mfa"), consolePanel = get("console"), form = get("settings");
-let base, key, token, factor, current;
+let base, key, token, refreshToken, expiryAt, factor, current, report;
+const sessionKey = "motokaze.admin.session";
+function saveSession(session) {
+  token = session.access_token;
+  refreshToken = session.refresh_token;
+  expiryAt = Date.now() + (session.expires_in ?? 3600) * 1000;
+  sessionStorage.setItem(sessionKey, JSON.stringify({ base, key, token, refreshToken, expiryAt }));
+}
+async function renewIfNeeded() {
+  if (!refreshToken || Date.now() < expiryAt - 45_000) return;
+  const response = await fetch(base + "/auth/v1/token?grant_type=refresh_token", {
+    method:"POST", headers:{apikey:key,"Content-Type":"application/json"}, body:JSON.stringify({refresh_token:refreshToken}),
+  });
+  if (response.status === 400 || response.status === 401 || response.status === 403) {
+    clearSession();
+    throw new Error("Session expired. Sign in again.");
+  }
+  if (!response.ok) throw new Error("Could not renew your session. Try refreshing again.");
+  saveSession(await response.json());
+}
 const switchLabels = {
   restrictFree: "Restrict new Free rides",
   restrictPass: "Restrict new Pro Pass rides",
@@ -61,6 +80,7 @@ expiryLabel.textContent = "Live ride expiry (hours)";
 get("allowances").append(expiryLabel, expiry);
 
 async function request(path, body) {
+  await renewIfNeeded();
   const headers = { apikey: key, "Content-Type": "application/json" };
   if (token) headers.Authorization = "Bearer " + token;
   const response = await fetch(base + path, {
@@ -84,7 +104,11 @@ async function run(action) {
   finally { buttons.forEach((button) => { button.disabled = false; }); }
 }
 function clearSession() {
+  sessionStorage.removeItem(sessionKey);
   token = undefined;
+  refreshToken = undefined;
+  expiryAt = undefined;
+  report = undefined;
   factor = undefined;
   current = undefined;
   get("setup-key").value = "";
@@ -113,18 +137,6 @@ function render(snapshot) {
     form.elements.restrictPass.checked = false;
   }
   get("version").textContent = "Policy " + snapshot.version + " · Updated " + new Date(snapshot.updated).toLocaleString();
-  const formatter = new Intl.NumberFormat();
-  const stats = [["Paid Pro", snapshot.paid], ["Pro Passes", snapshot.passes],
-    ["Live Rides", snapshot.activeRides], ["Participations This Month", snapshot.participations],
-    ["Database Size", (snapshot.databaseBytes / 1_000_000).toFixed(1) + " MB"]];
-  get("stats").replaceChildren(...stats.map(([title, amount]) => {
-    const card = document.createElement("div"), value = document.createElement("strong"), detail = document.createElement("span");
-    card.className = "card";
-    value.textContent = typeof amount === "number" ? formatter.format(amount) : amount;
-    detail.textContent = title;
-    card.append(value, detail);
-    return card;
-  }));
   show(consolePanel);
 }
 
@@ -183,13 +195,19 @@ mfa.addEventListener("submit", (event) => {
     get("enrollment").hidden = true;
     token = session.access_token;
     render(await request(endpoint, {}));
+    saveSession(session);
+    await refreshStatistics();
   });
 });
 get("back").onclick = clearSession;
 get("logout").onclick = () => run(async () => {
   try { await request("/auth/v1/logout?scope=local", {}); } finally { clearSession(); }
 });
-get("reload").onclick = () => run(async () => render(await request(endpoint, {})));
+get("reload-policy").onclick = () => run(async () => {
+  if (!confirm("Replace any unsaved policy edits with the published settings?")) return;
+  render(await request(endpoint, {}));
+});
+get("reload").onclick = () => run(refreshStatistics);
 get("reset").onclick = () => {
   if (!current) return;
   populate(current.defaults);
@@ -212,3 +230,152 @@ form.addEventListener("submit", (event) => {
     get("notice").textContent = "Policy published.";
   });
 });
+
+const tierName = {free:"Free",pro:"Pro",pass:"Pro Pass"};
+const number = new Intl.NumberFormat();
+const gauges = [
+  ["Database size","MB",500],["File storage","GB",1],["Egress","GB",5],["Cached egress","GB",5],
+  ["Auth monthly active users","users",50000],["Edge invocations","calls",500000],
+  ["Realtime messages","messages",2000000],["Realtime peak connections","connections",200],
+  ["Log ingestion","GB",1],["Log query","GB",100],
+];
+const formatter = new Intl.DateTimeFormat(undefined, {month:"short",day:"numeric",timeZone:"UTC"});
+const published = new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"});
+function inputKey(label) { return "motokaze.ops:" + base + ":" + (report?.month ?? "") + ":" + label; }
+function entered(label) {
+  const v = sessionStorage.getItem(inputKey(label));
+  return v === null || v === "" ? null : Number(v);
+}
+function writeInput(label, value) {
+  if (value === "") sessionStorage.removeItem(inputKey(label));
+  else sessionStorage.setItem(inputKey(label),value);
+}
+function renderTable(id, labels, rows) {
+  const table = get(id);
+  const head = table.createTHead();
+  head.replaceChildren();
+  const row = head.insertRow();
+  labels.forEach(label => {
+    const th = document.createElement("th"); th.scope = "col"; th.textContent = label; row.append(th);
+  });
+  table.tBodies[0]?.remove();
+  const body = table.createTBody();
+  rows.forEach(values => {
+    const row = body.insertRow();
+    values.forEach(value => {
+      const cell = row.insertCell();
+      if (value instanceof HTMLElement) cell.append(value);
+      else cell.textContent = value ?? "—";
+    });
+  });
+}
+function status(used, limit, element) {
+  const ratio = used === null ? null : used / limit * 100;
+  element.className = "chip " + (ratio === null ? "" : ratio > 80 ? "red" : ratio >= 60 ? "amber" : "green");
+  element.textContent = ratio === null ? "Enter usage" : (ratio > 80 ? "Red" : ratio >= 60 ? "Amber" : "Green") + " · " + ratio.toFixed(1) + "%";
+}
+function renderCapacity() {
+  renderTable("capacity",["Metric","Usage","Free limit","Status"],gauges.map(([label, unit, limit], i) => {
+    const chip = document.createElement("span");
+    const used = i === 0 ? report.databaseBytes / 1e6 : entered(label);
+    let value = used === null ? "—" : used.toFixed(2);
+    if (i !== 0) {
+      const control = document.createElement("input");
+      control.type = "number"; control.min = "0"; control.step = "any";
+      control.setAttribute("aria-label",label + " in " + unit);
+      control.value = used ?? "";
+      control.addEventListener("change",() => {
+        if (!control.validity.valid) return;
+        writeInput(label,control.value);
+        status(entered(label),limit,chip);
+      });
+      value = control;
+    }
+    status(used,limit,chip);
+    return [label,value,number.format(limit)+" "+unit,chip];
+  }));
+}
+function drawChart() {
+  if (!report) return;
+  const canvas = get("chart");
+  const ctx = canvas.getContext("2d");
+  const bounds = canvas.getBoundingClientRect(), dpi = window.devicePixelRatio || 1;
+  canvas.width = bounds.width * dpi; canvas.height = bounds.height * dpi;
+  ctx.scale(dpi,dpi);
+  const width = bounds.width, height = bounds.height;
+  const items = [report.opening,...(report.daily ?? [])];
+  const peak = Math.max(1, ...items.flatMap(d => [d.free,d.pro,d.pass]));
+  const left=48, right=width-26, bottom=height-36, top=22;
+  for (let n=0;n<=4;n++) {
+    const y=bottom-(bottom-top)*n/4;
+    ctx.strokeStyle="#334137"; ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(right,y); ctx.stroke();
+    ctx.fillStyle="#b8c8b9"; ctx.font="11px system-ui";
+    ctx.fillText(number.format(Math.round(peak*n/4)),4,y+3);
+  }
+  const keys = [["free","#b9c9bf"],["pro","#a8ff65"],["pass","#79cfff"]];
+  keys.forEach(([key,color]) => {
+    ctx.strokeStyle=color; ctx.lineWidth=2; ctx.beginPath();
+    items.forEach((point,i) => {
+      const x=left+(right-left)*i/Math.max(1,items.length-1);
+      const y=bottom-(bottom-top)*point[key]/peak;
+      if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+  });
+  ctx.textAlign="left"; ctx.fillText("Opening",left,height-12);
+  const last = report.daily?.at(-1);
+  if(last) { ctx.textAlign="right"; ctx.fillText(formatter.format(new Date(last.day+"T00:00:00Z")),right,height-12); }
+}
+async function refreshStatistics() {
+  report = await request("/rest/v1/rpc/sb_v1_membership_statistics", {});
+  const totals = (field) => report.tiers.reduce((sum,row)=>sum+row[field],0);
+  get("stats-time").textContent = "Updated " + published.format(new Date(report.asOf)) +
+    " · Live uses 150-second signed-in activity and 5-minute active group positions. Guests and background-only solo riders are unavailable.";
+  const metrics = [
+    ["Registered Accounts",totals("registered")],["Online Now",totals("online")],["Solo Now",totals("solo")],
+    ["Group Riders Now",totals("group")],["Expired Groups Pending Cleanup",report.staleGroupRides],
+    ["Group Rides Created",totals("created")],["Verified Pass Redemptions",report.passRedeemed],
+  ];
+  get("stats").replaceChildren(...metrics.map(([label,value]) => {
+    const card=document.createElement("div"), num=document.createElement("strong"), text=document.createElement("span");
+    card.className="card"; num.textContent=number.format(value); text.textContent=label; card.append(num,text); return card;
+  }));
+  renderTable("tiers",["Tier","Registered","Online","Solo","Group","Created","Avg. riders / group"],
+    report.tiers.map(r=>[tierName[r.tier],r.registered,r.online,r.solo,r.group,r.created,r.average]));
+  get("pass-created").value=entered("pass-created") ?? "";
+  renderCapacity();
+  drawChart();
+}
+get("pass-created").addEventListener("change", (event) => {
+  if (event.target.validity.valid) writeInput("pass-created",event.target.value);
+});
+window.addEventListener("resize",drawChart);
+get("csv").onclick=() => {
+  if (!report) return;
+  const lines=[
+    ["Generated UTC",report.asOf],["Month UTC",report.month],["Expired group rides",report.staleGroupRides],
+    ["Verified pass redemptions",report.passRedeemed],["Production codes created (manual)",entered("pass-created")],
+    [],["Tier","Registered","Online","Solo","Group","Created","Avg riders / group"],
+    ...report.tiers.map(r=>[tierName[r.tier],r.registered,r.online,r.solo,r.group,r.created,r.average]),
+    [],["UTC day","Free","Pro","Pro Pass"],["Opening",report.opening.free,report.opening.pro,report.opening.pass],
+    ...(report.daily ?? []).map(r=>[r.day,r.free,r.pro,r.pass]),
+    [],["Capacity metric","Usage","Limit","Unit","Source"],
+    ...gauges.map(([label,unit,max],i)=>[label,i===0?report.databaseBytes/1e6:entered(label),max,unit,i===0?"Database":"Manual"]),
+  ];
+  const csv=lines.map(line=>line.map(value=>'"'+String(value??"").replaceAll('"','""')+'"').join(",")).join("\r\n");
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  const download=document.createElement("a"); download.href=url; download.download="motokaze-operations.csv"; download.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+(async () => {
+  try {
+    const saved=JSON.parse(sessionStorage.getItem(sessionKey));
+    if (!saved) return;
+    if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(saved.base)) return clearSession();
+    ({base,key,token,refreshToken,expiryAt}=saved);
+    render(await request(endpoint,{}));
+    await run(refreshStatistics);
+  } catch (error) {
+    get("notice").textContent=error.message;
+  }
+})();

@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://*.supabase.co">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://*.supabase.co">
 <link rel="stylesheet" href="admin.css">
 <script defer src="admin.js"></script>
 <title>MotoKaze Admin</title>
 </head>
 <body>
 <main>
-<header><a href="../" class="brand">MotoKaze</a><span>Administration</span></header>
+<header><a href="../" class="brand">MotoKaze</a><span>Operations</span></header>
 <form id="login" class="card">
-  <h1>Membership controls</h1>
+  <p class="eyebrow">MOTOKAZE OPERATIONS</p><h1>Rider operations.</h1>
   <label>Supabase project URL <input name="url" type="url" required placeholder="https://project.supabase.co"></label>
   <label>Supabase publishable key <input name="key" required autocomplete="off" placeholder="sb_publishable_…"></label>
   <label>Email <input name="email" type="email" required autocomplete="username"></label>
@@ -33,12 +33,32 @@
 <p id="notice" role="status" aria-live="polite"></p>
 <section id="console" hidden>
   <div class="title"><div><p class="muted" id="version"></p><h1>Membership controls</h1></div><button class="quiet" id="logout">Sign Out</button></div>
-  <div id="stats" class="stats"></div>
+  <section class="card dashboard">
+    <div class="title"><div><p class="eyebrow">OPERATIONS</p><h2>Usage Dashboard</h2></div>
+      <div class="controls"><button id="reload" type="button" class="quiet">Refresh Statistics</button><button id="csv" type="button">Download CSV</button></div>
+    </div>
+    <p class="muted" id="stats-time">Waiting for statistics.</p>
+    <div id="stats" class="stats"></div>
+    <div class="table-scroll"><table id="tiers"><caption>Registered riders and recorded activity</caption></table></div>
+    <h3>Registered riders this month</h3>
+    <p class="muted">UTC. Signup dates grouped by each rider’s current tier. The opening balance is shown at the left.</p>
+    <canvas id="chart" role="img" aria-label="Registered riders this month by current tier"></canvas>
+    <p id="chart-key" class="chart-key"><span>Free</span><span>Pro</span><span>Pro Pass</span></p>
+    <label>Production Pro Pass codes created this month <input id="pass-created" type="number" min="0" step="1" placeholder="Enter count from App Store Connect"></label>
+    <p class="muted">A code can have several redemption seats. Redeemed counts verified subscriptions. Code creation is entered manually for this tab.</p>
+  </section>
+  <section class="card">
+    <h2>Supabase Free capacity</h2>
+    <p class="muted">Database size is live. Enter other values from <a href="https://supabase.com/dashboard/org/_/usage">Supabase Usage</a> for the current billing period. Entries stay in this browser tab. Amber begins at 60% and red above 80%.</p>
+    <div class="table-scroll"><table id="capacity"><caption>Capacity and quotas</caption></table></div>
+    <p class="muted">Free projects can pause after one week of inactivity. Check the Supabase dashboard for your current plan limits and any service notices.</p>
+  </section>
   <form id="settings">
     <section class="card">
       <h2>Group ride availability</h2>
       <p>Restrict entry to new cloud rides. Existing sessions can continue until they end or expire.</p>
       <div class="switches" id="switches"></div>
+      <p class="muted">Pro Pass redemption controls whether the button appears in MotoKaze. Apple controls code validity. Ads apply to eligible signed-in Free riders when browsing My Rides, Routes and Profile. Pro and Pro Pass are ad-free.</p>
       <label>Next Supabase billing reset <input type="datetime-local" name="billingReset"></label>
       <p class="muted" id="restriction"></p>
     </section>
@@ -47,7 +67,7 @@
       <div class="allowances" id="allowances"></div>
     </section>
     <div class="controls">
-      <button id="reload" type="button" class="quiet">Reload Usage</button>
+      <button id="reload-policy" type="button" class="quiet">Reload Published Policy</button>
       <button id="reset" type="button" class="quiet">Reset to Defaults</button>
       <button id="save" type="submit">Publish Changes</button>
     </div>

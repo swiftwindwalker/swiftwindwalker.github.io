@@ -345,3 +345,42 @@ html:has(.editorial) { scroll-padding-top: 100px; }
   .section-enter { animation: section-enter .52s ease-out both; }
   @keyframes section-enter { from { transform: translateY(.55rem); opacity: .72; } to { transform: none; opacity: 1; } }
 }
+
+/* Membership surfaces share the site’s road photography and restrained green accent. */
+.membership-heading.plan-banner {
+  position:relative;
+  overflow:hidden;
+  min-height:clamp(17rem,36vw,32rem);
+  background:
+    linear-gradient(105deg,#0c140ff5 10%,#0e1812b5 54%,#132b1b55),
+    url("road.jpg") center 56% / cover;
+}
+.plan-banner .eyebrow::before {
+  content:"";
+  display:inline-block;
+  width:1.55em;
+  height:1px;
+  margin-right:.65em;
+  vertical-align:middle;
+  background:currentColor;
+}
+.membership-card {
+  padding:clamp(1.35rem,4.5vw,3.5rem);
+  background:linear-gradient(145deg,#202622,#151a17);
+  box-shadow:0 12px 28px #0002;
+}
+.membership-card.membership-pro {
+  background:radial-gradient(ellipse at 86% 6%,#38532a,transparent 70%),#152018;
+}
+.membership-card .plan-tagline { color:#bfcabb; }
+.membership-pro .plan-tagline { color:var(--accent); }
+.membership-table tbody tr:nth-child(even) { background:#ffffff05; }
+.membership-table thead { background:#233229; }
+.faq-page .faq-heading h2 { font-size:clamp(2.5rem,5vw,4.7rem); }
+.faq-list details[open] { background:linear-gradient(115deg,#1c3022,#181e1a); }
+.faq-list details[open] summary { color:var(--accent); }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .faq-list summary, .membership-next .button { transition:color .2s, border-color .2s; }
+  .faq-list summary:hover { color:var(--accent); }
+  .membership-next .button:hover { border-color:var(--accent); }
+}
