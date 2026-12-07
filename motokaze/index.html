@@ -95,14 +95,14 @@
   </section>
 
   <section class="wrap membership-chapter" id="membership" aria-labelledby="membership-title">
-    <div class="membership-heading">
+    <div class="membership-heading plan-banner" data-section-reveal>
       <p class="eyebrow">Membership</p>
       <h2 id="membership-title">Your ride. Your plan.</h2>
       <p>Both plans include unlimited solo rides, detailed ride history, and road alerts. Pro gives you more room to ride with your crew and plan what’s next.</p>
     </div>
     <div class="membership-grid">
-      <article class="membership-card">
-        <h3>Free</h3>
+      <article class="membership-card" data-section-reveal>
+        <h3>Free</h3><span class="plan-tagline">For everyday riding</span>
         <p>Record every solo ride and join your crew within the monthly group ride allowance.</p>
         <ul>
           <li>Unlimited solo recording and detailed history</li>
@@ -110,8 +110,8 @@
           <li>Monthly group ride allowance</li>
         </ul>
       </article>
-      <article class="membership-card membership-pro">
-        <h3>Pro</h3>
+      <article class="membership-card membership-pro" data-section-reveal>
+        <h3>Pro</h3><span class="plan-tagline">For the long way round</span>
         <p>For riders who organise more meetups, plan longer itineraries, and want more frequent group updates.</p>
         <ul>
           <li>More group rides each month</li>
@@ -124,13 +124,13 @@
       <a class="button" href="membership/">Compare Plans in Detail <span class="arrow-up" aria-hidden="true"></span></a>
       <p>See current pricing and availability in <strong>Profile → Membership</strong>.</p>
     </div>
-    <p class="membership-pass">For Pro Pass details, contact <a href="mailto:hello@ravzzy.com">hello@ravzzy.com</a>.</p>
+    <p class="membership-pass"><a href="pro-pass/">Pro Pass details <span aria-hidden="true">↗</span></a></p>
   </section>
   <section id="faq" class="wrap faq-chapter" aria-labelledby="faq-title">
-    <div class="faq-heading"><p class="eyebrow">Before you ride</p><h2 id="faq-title">Good to know.</h2><p>For a ride, an invite, or a little peace of mind.</p></div>
-    <div class="faq-list">
+    <div class="faq-heading"><p class="eyebrow">Before you ride</p><h2 id="faq-title">Good to know.</h2><p>Answers for your first ride and the ones after it.</p><a class="button ghost" href="faq/">Browse all FAQs <span aria-hidden="true">↗</span></a></div>
+    <div class="faq-list" data-section-reveal>
       <details><summary>Does removing a group ride give me a ride back?</summary><p>Removing an entry clears it from My Rides on your iPhone. A ride you've already joined still counts toward your monthly allowance. Plans cancelled before departure do not count.</p></details>
-      <details><summary>Where can I learn about Pro Pass?</summary><p>Email <a href="mailto:hello@ravzzy.com">hello@ravzzy.com</a> for details.</p></details>
+      <details><summary>Where can I learn about Pro Pass?</summary><p>Email <!--email_off--><a href="mailto:hello@ravzzy.com">hello@ravzzy.com</a><!--/email_off--> for details.</p></details>
       <details><summary>Do I need an account to ride solo?</summary><p>You can plan and record solo rides without an account. Sign in with Apple to create or join group rides and use Crew features.</p></details>
       <details><summary>Can I change where I’m going mid-ride?</summary><p>When safely stopped, use Find a Destination or Change Destination on the live map. Pick a route from your current position and confirm it. Your recording continues, and your choice applies to your own navigation.</p></details>
       <details><summary>What can I do without a connection?</summary><p>With location access, you can record a ride and open saved rides and places on your device. Destination searches, fresh directions and live group updates need a connection.</p></details>
@@ -151,7 +151,7 @@
     <nav class="reference-nav" aria-label="MotoKaze information"><a href="#privacy-policy">Privacy Policy</a><a href="#support">Help &amp; Support</a><a href="#terms">Safety &amp; Terms</a></nav>
     <div class="reference-copy"><article class="document" id="privacy-policy">
 <h2>Privacy Policy</h2>
-<p>Ravzzy operates MotoKaze. Contact <a href="mailto:hello@ravzzy.com">hello@ravzzy.com</a> for privacy requests or questions.</p>
+<p>Ravzzy operates MotoKaze. Contact <!--email_off--><a href="mailto:hello@ravzzy.com">hello@ravzzy.com</a><!--/email_off--> for privacy requests or questions.</p>
 <h3>Your device</h3><p>Personal ride recordings, saved routes and places, garage data, device preferences, emergency contacts and medical details are kept on your device. When you explicitly share a pin, export a ride, or send an SOS draft, the information you choose is handed to the relevant app or share destination. SOS details are not uploaded to our ride service. A manual backup to Files or iCloud Drive may contain route history, and remains wherever you save it until you remove it.</p>
 <h3>Accounts and group rides</h3><p>Sign in with Apple supplies your account identity, and Supabase hosts the account and group ride service. It processes profile and optional photo data, ride invitations and membership, device tokens for notifications, and the location you choose to share. Approved participants can see the location you share during a group session. The latest shared position can be shown while sharing is active. A last-updated time and stale indicator help riders judge how recent it is. Temporary group itineraries are eligible for cleanup after 24 hours once a ride ends or is cancelled. Copies already saved or shared by participants can remain on their devices.</p>
 <h3>Crew, reports and service providers</h3><p>Control who can find your profile and see optional Crew details in the app. Public road reports show the approximate reported location, category and confidence. Reporter identity stays private, and reports or their moderation records may remain where needed for safety, abuse prevention or legal obligations. Apple provides map, routing, weather, notification, and purchase services. Apple processes purchases and offer redemptions. Supabase stores verified membership status, expiry, transaction identifiers and group participation counts to manage your access and restore eligible purchases. MotoKaze does not receive your payment card details.</p>
@@ -159,7 +159,7 @@
 <h3>Access, correction and deletion</h3><p>Use <strong>Profile → Settings → Data &amp; Account</strong> to delete your MotoKaze account. You can also request access, correction or deletion by email. Exported files, recipient copies and records retained for lawful purposes follow their own retention. You can manage iOS permissions at any time and stop group location sharing from a ride session.</p>
 </article><article class="document" id="support">
 <h2>Help &amp; Support</h2>
-<p>Email <a href="mailto:hello@ravzzy.com?subject=MotoKaze%20Support">hello@ravzzy.com</a>. Include your MotoKaze version, iOS version, device model and what happened. Keep private invitation codes and personal records out of screenshots or logs you send.</p>
+<p>Email <!--email_off--><a href="mailto:hello@ravzzy.com?subject=MotoKaze%20Support">hello@ravzzy.com</a><!--/email_off-->. Include your MotoKaze version, iOS version, device model and what happened. Keep private invitation codes and personal records out of screenshots or logs you send.</p>
 <h3>Join a group ride</h3><p>Tap the original invitation from Messages or Mail. If it opens in a browser, choose <strong>Open MotoKaze</strong> or copy the code into <strong>Explore → Join a Ride</strong>. After installing, return to the original link. The organizer may need to approve you, and expired links need to be replaced.</p>
 <h3>Navigation and road alerts</h3><p>Check Location Services, Precise Location, notification permissions, audio output and Focus settings. Recorded rides can continue in the background when location access and iOS permit. Route searches need a connection. Reports are community supplied and not available everywhere.</p>
 <h3>Membership and group rides</h3><p>A group ride counts when you start group recording or enable live location sharing and the service admits you. Opening the map alone uses no allowance. Planning and cancelling before departure do not use an allowance. Removing a ride from your history does not refund it. Free group ride allowances reset at the start of the UTC calendar month. Pro allowances reset with each verified Apple billing period. Closed or expired live rides cannot be restarted. Create a new ride to head out again.</p><h3>Restore or delete data</h3><p>Use the in-app Backup &amp; Restore settings to create or restore a file. To delete an account, use <strong>Profile → Settings → Data &amp; Account</strong>. See the <a href="#privacy-policy">Privacy Policy</a> for what stays on the device and what is shared.</p>
@@ -169,12 +169,13 @@
 <h3>Use on the road</h3><p>Set up your ride and operate MotoKaze only when safely stopped. Obey traffic signs and the laws where you ride, including restrictions on device use and road-camera alerts. Routes, traffic information and community alerts can be incomplete, late or wrong. Verify road access and conditions independently. Never rely on MotoKaze to decide whether it is safe or legal to proceed.</p>
 <h3>Emergencies</h3><p>MotoKaze can prepare a message for you to send. It is not an emergency dispatch or monitoring service, and it cannot confirm that a message or location was received. Contact local emergency services directly.</p>
 <h3>Content and availability</h3><p>Share only information you have permission to share. Do not publish personal information about others, submit false reports or misuse invitations. We may moderate reports to protect riders. App features depend on permissions, device, coverage and third-party service availability.</p>
-<h3>Platform conduct</h3><p>Ravzzy may restrict, suspend, or permanently ban access to MotoKaze’s online services for platform misuse, fraud or attempted fraud, harassment, threats, impersonation, or other conduct that endangers riders or undermines the service. To request a review of an account restriction, contact <a href="mailto:hello@ravzzy.com">hello@ravzzy.com</a>.</p>
+<h3>Platform conduct</h3><p>Ravzzy may restrict, suspend, or permanently ban access to MotoKaze’s online services for platform misuse, fraud or attempted fraud, harassment, threats, impersonation, or other conduct that endangers riders or undermines the service. To request a review of an account restriction, contact <!--email_off--><a href="mailto:hello@ravzzy.com">hello@ravzzy.com</a><!--/email_off-->.</p>
 <h3>Purchases and costs</h3><p>Pro is an optional monthly subscription billed by Apple. It renews unless cancelled. Review the storefront price and terms before purchasing. Manage or cancel it in your Apple Account subscriptions, or use Membership in the app. Group ride access is subject to your allowance and service availability. Your carrier may charge for data or messages. MotoKaze does not collect tolls or fuel payments and does not verify or reimburse trip costs. Contact Apple for billing or refund requests.</p>
-<h3>Your rights</h3><p>To the extent permitted by law, MotoKaze is provided as available and Ravzzy does not promise uninterrupted or accurate service. Nothing here excludes or limits rights, remedies or liability that applicable law does not allow us to exclude or limit. Questions can be sent to <a href="mailto:hello@ravzzy.com">hello@ravzzy.com</a>.</p>
+<h3>Your rights</h3><p>To the extent permitted by law, MotoKaze is provided as available and Ravzzy does not promise uninterrupted or accurate service. Nothing here excludes or limits rights, remedies or liability that applicable law does not allow us to exclude or limit. Questions can be sent to <!--email_off--><a href="mailto:hello@ravzzy.com">hello@ravzzy.com</a><!--/email_off-->.</p>
 </article></div>
   </section>
 </main>
-<footer><div class="wrap"><span>Built by <a href="https://www.ravzzy.com/">Ravzzy</a></span><nav aria-label="Footer"><a href="#privacy-policy">Privacy</a><a href="#support">Support</a><a href="#terms">Terms</a><a href="mailto:hello@ravzzy.com">Contact <span class="arrow-up" aria-hidden="true"></span></a></nav></div></footer>
+<footer><div class="wrap"><span>Built by <a href="https://www.ravzzy.com/">Ravzzy</a></span><nav aria-label="Footer"><a href="#privacy-policy">Privacy</a><a href="#support">Support</a><a href="#terms">Terms</a><!--email_off--><a href="mailto:hello@ravzzy.com">Contact <span class="arrow-up" aria-hidden="true"></span></a><!--/email_off--></nav></div></footer>
+<script src="assets/sections.js" defer></script>
 </body>
 </html>

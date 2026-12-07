@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0c0e0d">
 <meta name="description" content="Compare MotoKaze Free and Pro ride, route, and garage features.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="canonical" href="https://www.ravzzy.com/motokaze/membership/">
 <link rel="icon" href="../assets/icon.png">
 <link rel="stylesheet" href="../assets/site.css">
@@ -19,12 +19,12 @@
   <nav aria-label="Main"><a href="../#membership">Membership Overview</a><a href="../#support">Support</a></nav>
 </div></header>
 <main class="wrap membership-details" id="main">
-  <div class="membership-heading">
+  <div class="membership-heading plan-banner" data-section-reveal>
     <p class="eyebrow">Membership</p>
     <h1>Free vs Pro.</h1>
     <p>Compare what’s included, from solo recording and group rides to your saved routes and garage.</p>
   </div>
-  <div class="membership-table">
+  <div class="membership-table" data-section-reveal>
     <table aria-describedby="plan-note">
       <caption>Current default allowances</caption>
       <thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
@@ -33,10 +33,10 @@
         <tr><th scope="row">SOS and road alerts</th><td>Included</td><td>Included</td></tr>
         <tr><th scope="row">Group rides per cycle</th><td>3</td><td>20</td></tr>
         <tr><th scope="row">Group location update interval</th><td>180 sec</td><td>60 sec</td></tr>
-        <tr><th scope="row">Places per route, including start and finish</th><td>10</td><td>15</td></tr>
+        <tr><th scope="row">Places per route, including start and finish</th><td>5</td><td>15</td></tr>
         <tr><th scope="row">Garage vehicles</th><td>2</td><td>20</td></tr>
-        <tr><th scope="row">Saved routes</th><td>10</td><td>200</td></tr>
-        <tr><th scope="row">Saved destinations</th><td>20</td><td>500</td></tr>
+        <tr><th scope="row">Saved routes</th><td>7</td><td>200</td></tr>
+        <tr><th scope="row">Saved destinations</th><td>7</td><td>500</td></tr>
         <tr><th scope="row">GPX imports per device per cycle</th><td>5</td><td>50</td></tr>
       </tbody>
     </table>
@@ -45,9 +45,10 @@
     <p>Free allowances reset on the first of each month in UTC. Pro allowances follow your Apple billing cycle.</p>
     <p>Apple Maps supports up to 14 stops after the starting point, including the destination and any turn pins. This comparison shows selected features. Features and allowances may change as MotoKaze adds features and updates its plans.</p>
     <p>For current pricing, availability, and the limits that apply to your account, open <strong>Profile → Membership</strong> in the app.</p>
-    <p>For Pro Pass details, contact <a href="mailto:hello@ravzzy.com">hello@ravzzy.com</a>.</p>
+    <p>See <a href="../pro-pass/">Pro Pass details</a> or browse <a href="../faq/">FAQs</a>.</p>
   </div>
 </main>
 <footer><div class="wrap"><a href="../#membership">Back to Membership</a><nav aria-label="Footer"><a href="../#privacy-policy">Privacy</a><a href="../#terms">Terms</a></nav></div></footer>
+<script src="../assets/sections.js" defer></script>
 </body>
 </html>
