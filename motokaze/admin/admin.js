@@ -292,46 +292,57 @@ function renderTable(id, labels, rows) {
     });
   });
 }
-function drawChart() {
-  if (!report) return;
-  const canvas = get("chart");
-  const ctx = canvas.getContext("2d");
+let activity = [];
+const activityKeys = [["online","#a8ff65"],["group","#79cfff"],["created","#f8bf77"],["solo","#eea0d7"]];
+function drawSeries(canvas, items, keys, opening = false) {
   const bounds = canvas.getBoundingClientRect(), dpi = window.devicePixelRatio || 1;
-  canvas.width = bounds.width * dpi; canvas.height = bounds.height * dpi;
-  ctx.scale(dpi,dpi);
   const width = bounds.width, height = bounds.height;
   if (width < 100 || height < 80) return;
-  const items = [report.opening,...(report.daily ?? [])];
-  const peak = Math.max(1, ...items.flatMap(d => [d.free,d.pro,d.pass]));
+  canvas.width = width * dpi; canvas.height = height * dpi;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpi,dpi);
+  const peak = Math.max(4, ...items.flatMap(point => keys.map(([key])=>point[key] ?? 0)));
+  const max = Math.ceil(peak/4)*4;
   const left=48, right=width-26, bottom=height-36, top=22;
+  const x = (i) => left+(right-left)*i/Math.max(1,items.length-1);
   for (let n=0;n<=4;n++) {
     const y=bottom-(bottom-top)*n/4;
     ctx.strokeStyle="#334137"; ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(right,y); ctx.stroke();
     ctx.fillStyle="#b8c8b9"; ctx.font="11px system-ui";
-    ctx.fillText(number.format(Math.round(peak*n/4)),4,y+3);
+    ctx.fillText(number.format(max*n/4),4,y+3);
   }
-  const keys = [["free","#b9c9bf"],["pro","#a8ff65"],["pass","#79cfff"]];
   keys.forEach(([key,color]) => {
     ctx.strokeStyle=color; ctx.lineWidth=2.5; ctx.lineJoin="round"; ctx.beginPath();
+    let connected=false;
     items.forEach((point,i) => {
-      const x=left+(right-left)*i/Math.max(1,items.length-1);
-      const y=bottom-(bottom-top)*point[key]/peak;
-      if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      if (point[key] == null) { connected=false; return; }
+      const y=bottom-(bottom-top)*point[key]/max;
+      if (connected) ctx.lineTo(x(i),y); else ctx.moveTo(x(i),y);
+      connected=true;
     });
     ctx.stroke();
+    ctx.fillStyle=color;
+    items.forEach((point,i)=>{
+      if (point[key] == null) return;
+      const y=bottom-(bottom-top)*point[key]/max;
+      ctx.beginPath(); ctx.arc(x(i),y,2,0,Math.PI*2); ctx.fill();
+    });
   });
-  ctx.textAlign="center";
-  ctx.fillStyle="#aebfb0";
-  ctx.fillText("Opening",left,height-12);
-  const days = report.daily ?? [];
-  const step = Math.max(1, Math.ceil(days.length / (width < 500 ? 4 : 7)));
-  days.forEach((point,index) => {
-    if (index !== days.length - 1 && (index % step !== 0 || index < step || days.length - index <= step / 2)) return;
-    const x=left+(right-left)*(index+1)/Math.max(1,days.length);
-    const label=formatter.format(new Date(point.day+"T00:00:00Z"));
-    ctx.fillText(label,x,height-12);
-    ctx.fillRect(x,bottom+1,1,5);
+  ctx.textAlign="center"; ctx.fillStyle="#aebfb0";
+  const step=Math.max(1,Math.ceil(items.length/(width<500?4:7)));
+  items.forEach((point,i)=>{
+    const last=items.length-1;
+    if (i!==last && (i%step!==0 || last-i<step/2)) return;
+    const label=point.day ? formatter.format(new Date(point.day+"T00:00:00Z")) : opening ? "Opening" : "";
+    ctx.fillText(label,x(i),height-12);
+    ctx.fillRect(x(i),bottom+1,1,5);
   });
+}
+function drawChart() {
+  if (!report) return;
+  drawSeries(get("chart"),[report.opening,...(report.daily ?? [])],
+    [["free","#b9c9bf"],["pro","#a8ff65"],["pass","#79cfff"]], true);
+  drawSeries(get("activity-chart"),activity,activityKeys);
 }
 const utc = new Date();
 for (let previous=0; previous<=3; previous++) {
@@ -347,7 +358,7 @@ async function refreshStatistics() {
   try {
     report = await request("/rest/v1/rpc/sb_v2_membership_statistics", {p_month:get("month").value + "-01"});
   } catch (error) {
-    get("stats-time").textContent = "Could not load statistics. If the function is missing, apply migrations 040 through 042 in the linked Supabase project, then refresh.";
+    get("stats-time").textContent = "Could not load statistics. If the function is missing, apply migrations 040 through 043 in the linked Supabase project, then refresh.";
     throw error;
   }
   const totals = (field) => report.tiers.reduce((sum,row)=>sum+row[field],0);
@@ -367,6 +378,16 @@ async function refreshStatistics() {
   }));
   renderTable("tiers",["Tier","Registered","Online","Solo","Group","Created","Avg. riders / group"],
     report.tiers.map(r=>[tierName[r.tier],r.registered,r.online,r.solo,r.group,r.created,r.average]));
+  activity = [];
+  get("activity-status").textContent = "Loading monthly activity…";
+  drawChart();
+  try {
+    activity = await request("/rest/v1/rpc/sb_v1_usage_activity",{p_month:get("month").value+"-01"});
+    get("activity-status").textContent = activity.some(day=>day.online !== null) ? "" :
+      "No live activity samples yet. Group creation history is shown where available.";
+  } catch (error) {
+    get("activity-status").textContent = "Could not load monthly activity. Apply migration 043 and check the activity sampling job.";
+  }
   drawChart();
   topRiders = [];
   renderTable("top-riders",["Rank","Username","Usage events"],[]);
@@ -376,6 +397,7 @@ async function refreshStatistics() {
     topRiders.map((r,index)=>[index+1,r.username ? "@"+r.username : "No username",r.events]));
 }
 get("chart").closest("details").addEventListener("toggle",drawChart);
+get("activity-chart").closest("details").addEventListener("toggle",drawChart);
 window.addEventListener("resize",drawChart);
 get("csv").onclick=() => {
   if (!report) return;
@@ -385,6 +407,8 @@ get("csv").onclick=() => {
     ...report.tiers.map(r=>[tierName[r.tier],r.registered,r.online,r.solo,r.group,r.created,r.average]),
     [],["UTC day","Free","Pro","Pro Pass"],["Opening",report.opening.free,report.opening.pro,report.opening.pass],
     ...(report.daily ?? []).map(r=>[r.day,r.free,r.pro,r.pass]),
+    [],["UTC day","Online peak","Group rider peak","Group rides created","Solo rider peak"],
+    ...activity.map(row=>[row.day,row.online,row.group,row.created,row.solo]),
     [],["Rank","Username","Usage events"],
     ...topRiders.map((r,index)=>[index+1,r.username,r.events]),
   ];

@@ -51,6 +51,13 @@
       <p class="chart-key"><span>Free</span><span>Pro</span><span>Pro Pass</span></p>
     </details>
     <details class="dashboard-section" open>
+      <summary>Monthly activity</summary>
+      <p class="muted">UTC day. Online, group and solo show daily peaks from 5-minute samples. Group rides created is a daily total. Blank sections have no recorded sample.</p>
+      <p id="activity-status" role="status"></p>
+      <canvas id="activity-chart" role="img" aria-label="Daily online, group and solo rider peaks and group rides created"></canvas>
+      <p class="chart-key activity-key"><span>Online users</span><span>Group riders</span><span>Group rides created</span><span>Solo riders</span></p>
+    </details>
+    <details class="dashboard-section" open>
       <summary>Top 10 riders by group usage</summary>
       <p class="muted">Group rides created plus charged group participations in the selected month.</p>
       <div class="table-scroll"><table id="top-riders"><caption>Monthly group activity by username</caption></table></div>
