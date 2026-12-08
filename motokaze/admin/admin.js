@@ -88,12 +88,16 @@ async function request(path, body) {
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const result = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(result?.message || result?.msg || "Request failed. Sign in again if your session expired.");
+  if (!response.ok) {
+    const error = new Error(result?.message || result?.msg || "Request failed. Sign in again if your session expired.");
+    error.status = response.status;
+    throw error;
+  }
   return result;
 }
 const endpoint = "/rest/v1/rpc/sb_v1_membership_admin";
 function show(target) {
-  for (const panel of [login, mfa, consolePanel]) panel.hidden = panel !== target;
+  for (const panel of [get("boot-panel"), login, mfa, consolePanel]) panel.hidden = panel !== target;
 }
 async function run(action) {
   get("notice").textContent = "";
@@ -421,15 +425,26 @@ get("csv").onclick=() => {
   const download=document.createElement("a"); download.href=url; download.download="motokaze-operations.csv"; download.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
-(async () => {
+async function restoreAdminSession() {
+  const retry = get("boot-retry");
+  retry.hidden = true;
+  get("boot-status").textContent = "Checking your session…";
   try {
     const saved=JSON.parse(sessionStorage.getItem(sessionKey));
-    if (!saved) return;
+    if (!saved) return show(login);
     if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(saved.base)) return clearSession();
     ({base,key,token,refreshToken,expiryAt}=saved);
     render(await request(endpoint,{}));
     await run(refreshStatistics);
   } catch (error) {
-    get("notice").textContent=error.message;
+    if (error instanceof SyntaxError || [401,403].includes(error.status) || !sessionStorage.getItem(sessionKey)) {
+      clearSession();
+      get("notice").textContent=error.message;
+    } else {
+      get("boot-status").textContent="Could not check your session. Try again when Supabase is reachable.";
+      retry.hidden = false;
+    }
   }
-})();
+}
+get("boot-retry").onclick = restoreAdminSession;
+restoreAdminSession();
