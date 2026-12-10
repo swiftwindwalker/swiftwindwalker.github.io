@@ -89,3 +89,5 @@ select {font:inherit;color:inherit;background:#0c120f;border:1px solid #465646;b
 .push-preview strong { font-size: 1.1rem; }
 .operations-results { display: grid; gap: .5rem; padding-inline-start: 1.25rem; overflow-wrap: anywhere; }
 #campaign-usernames[hidden], #deleted-next[hidden] { display: none; }
+
+#campaign[hidden] { display: none; }

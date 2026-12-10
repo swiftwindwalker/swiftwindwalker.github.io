@@ -77,8 +77,9 @@
   <section class="card dashboard">
     <details class="dashboard-section">
       <summary>Service Notifications</summary>
+      <button id="compose-message" type="button">Send a Message</button>
       <p class="muted">Riders need a registered device with notifications enabled. Offers and announcements also require in-app opt-in.</p>
-      <form id="campaign" class="operations-form">
+      <form id="campaign" class="operations-form" hidden>
         <div class="operations-fields">
           <label>Category <select name="category">
             <option value="maintenance">Planned Maintenance</option><option value="offer">Offer</option>

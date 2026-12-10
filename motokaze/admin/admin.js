@@ -251,6 +251,10 @@ const published = new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyl
 let topRiders = [];
 const ops = "/rest/v1/rpc/sb_v1_admin_";
 const campaign = get("campaign");
+get("compose-message").onclick = () => {
+  campaign.hidden = false;
+  campaign.elements.title.focus();
+};
 let campaignDraft;
 function campaignPayload() {
   const data = new FormData(campaign);
