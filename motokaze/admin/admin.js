@@ -25,6 +25,7 @@ const switchLabels = {
   restrictAll: "Pause new group rides for everyone",
   restrictFree: "Restrict new Free rides",
   restrictPass: "Restrict new Pro Pass rides",
+  proSales: "Pro Sales",
   passRedemption: "Show Pro Pass redemption",
   adsEnabled: "Allow eligible ad placements",
 };
@@ -115,6 +116,8 @@ function clearSession() {
   report = undefined;
   factor = undefined;
   current = undefined;
+  if (get("deleted-detail").open) get("deleted-detail").close();
+  get("deleted-list").replaceChildren();
   get("setup-key").value = "";
   get("enrollment").hidden = true;
   show(login);
@@ -129,7 +132,7 @@ function populate(settings) {
 }
 function render(snapshot) {
   current = snapshot;
-  populate(snapshot.settings);
+  populate({proSales:true,...snapshot.settings});
   const reset = snapshot.billingReset && new Date(snapshot.billingReset);
   form.elements.billingReset.value = reset ?
     new Date(reset.getTime() - reset.getTimezoneOffset() * 60_000).toISOString().slice(0, 16) : "";
@@ -152,7 +155,7 @@ login.addEventListener("submit", (event) => {
     const data = new FormData(login);
     const url = new URL(data.get("url"));
     if (url.protocol !== "https:" || !/^[a-z0-9]+\.supabase\.co$/.test(url.hostname) ||
-        url.origin !== url.href.replace(/\/$/, "")) throw new Error("Enter the HTTPS Supabase project URL.");
+        url.origin !== url.href.replace(/\/$/, "")) throw new Error("Enter the HTTPS service project URL.");
     base = url.origin;
     key = String(data.get("key")).trim();
     const jwtRole = key.split(".").length === 3 ? (() => {
@@ -220,7 +223,7 @@ form.addEventListener("input", () => {
 });
 get("reset").onclick = () => {
   if (!current) return;
-  populate(current.defaults);
+  populate({proSales:true,...current.defaults});
   form.elements.billingReset.value = "";
   get("notice").textContent = "Defaults are loaded. Publish Changes to apply them.";
 };
@@ -246,6 +249,93 @@ const number = new Intl.NumberFormat();
 const formatter = new Intl.DateTimeFormat(undefined, {month:"short",day:"numeric",timeZone:"UTC"});
 const published = new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"});
 let topRiders = [];
+const ops = "/rest/v1/rpc/sb_v1_admin_";
+const campaign = get("campaign");
+let campaignDraft;
+function campaignPayload() {
+  const data = new FormData(campaign);
+  const schedule = data.get("sendAt");
+  return {
+    p_category: data.get("category"), p_audience: data.get("audience"),
+    p_usernames: [...new Set(data.get("usernames").toLowerCase().split(/[\s,]+/).map(value => value.replace(/^@/, "")).filter(Boolean))],
+    p_title: data.get("title").trim(), p_body: data.get("body").trim(),
+    p_send_at: schedule ? new Date(schedule).toISOString() : null,
+  };
+}
+function updateCampaignPreview() {
+  const data = new FormData(campaign);
+  get("campaign-usernames").hidden = data.get("audience") !== "specific";
+  get("preview-title").textContent = data.get("title").trim() || "Your notification title";
+  get("preview-body").textContent = data.get("body").trim() || "Your message will appear here.";
+}
+campaign.addEventListener("input", () => {
+  campaignDraft = undefined;
+  updateCampaignPreview();
+});
+campaign.addEventListener("submit", event => {
+  event.preventDefault();
+  run(async () => {
+    const payload = campaignPayload();
+    const status = get("campaign-status");
+    const preview = await request(ops + "campaign", payload);
+    status.textContent = `${preview.riders} matching riders · ${preview.devices} eligible devices.`;
+    if (preview.devices === 0) return;
+    const action = payload.p_send_at ? "Schedule" : "Queue";
+    if (!confirm(`${action} “${payload.p_title}” for ${preview.riders} riders across ${preview.devices} devices?`)) return;
+    campaignDraft ??= crypto.randomUUID();
+    const sent = await request(ops + "campaign", {...payload, p_id:campaignDraft});
+    status.textContent = `Queued for ${sent.riders} riders across ${sent.devices} devices.`;
+    campaign.reset();
+    campaignDraft = undefined;
+    updateCampaignPreview();
+  });
+});
+get("campaign-refresh").onclick = () => run(async () => {
+  const rows = await request(ops + "campaign_history", {});
+  const list = get("campaign-history");
+  list.replaceChildren();
+  for (const row of rows) {
+    const item = document.createElement("li");
+    item.textContent = `${row.title} · ${new Date(row.send_at).toLocaleString()} · APNs accepted ${row.accepted} · Pending ${row.pending} · Failed ${row.failed}`;
+    list.append(item);
+  }
+  if (!rows.length) list.textContent = "No notifications have been queued.";
+});
+get("private-pro").addEventListener("submit", event => {
+  event.preventDefault();
+  run(async () => {
+    const data = new FormData(event.currentTarget || get("private-pro"));
+    const name = data.get("username").trim();
+    const term = data.get("term");
+    const choice = term === "annual" ? "Grant one year of Pro to" : term === "lifetime" ? "Grant Lifetime Pro to" : "Revoke the private Pro grant for";
+    if (!name || !confirm(`${choice} ${name}?`)) return;
+    const result = await request(ops + "private_pro", {p_username:name,p_term:term});
+    get("private-pro-status").textContent = `Updated ${name} · Current tier ${tierName[result.tier] ?? result.tier}.`;
+  });
+});
+let deletedOffset = 0;
+async function loadDeleted() {
+  const result = await request(ops + "deleted_accounts", {p_offset:deletedOffset});
+  get("deleted-count").textContent = `${result.total} recorded deletions in the past year.`;
+  const rows = get("deleted-list");
+  if (deletedOffset === 0) rows.replaceChildren();
+  for (const row of result.rows) {
+    const item = document.createElement("li");
+    item.textContent = [new Date(row.deleted_at).toLocaleString(), row.username ? "@" + row.username : "",
+      row.email || (row.username ? "" : "Identifiers unavailable")].filter(Boolean).join(" · ");
+    rows.append(item);
+  }
+  deletedOffset += result.rows.length;
+  get("deleted-next").hidden = deletedOffset >= result.total || result.rows.length < 50;
+}
+get("deleted-open").onclick = () => run(async () => {
+  deletedOffset = 0;
+  await loadDeleted();
+  get("deleted-detail").showModal();
+});
+get("deleted-next").onclick = () => run(loadDeleted);
+get("deleted-detail").addEventListener("close", () => get("deleted-list").replaceChildren());
+
 let selectedMetric, selectedOffset;
 const usageEndpoint = "/rest/v1/rpc/sb_v1_usage_riders";
 function usageRequest(metric, offset = 0) {

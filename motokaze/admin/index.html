@@ -20,8 +20,8 @@
 </section>
 <form id="login" class="card" hidden>
   <p class="eyebrow">MOTOKAZE OPERATIONS</p><h1>Rider operations.</h1>
-  <label>Supabase project URL <input name="url" type="url" required placeholder="https://project.supabase.co"></label>
-  <label>Supabase publishable key <input name="key" required autocomplete="off" placeholder="sb_publishable_…"></label>
+  <label>Service project URL <input name="url" type="url" required placeholder="https://your-project.example"></label>
+  <label>Service publishable key <input name="key" required autocomplete="off" placeholder="sb_publishable_…"></label>
   <label>Email <input name="email" type="email" required autocomplete="username"></label>
   <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
   <button type="submit">Sign In</button>
@@ -74,13 +74,65 @@
       <button type="button" id="rider-next" class="quiet" hidden>Next 50</button>
     </dialog>
   </section>
+  <section class="card dashboard">
+    <details class="dashboard-section">
+      <summary>Service Notifications</summary>
+      <p class="muted">Riders need a registered device with notifications enabled. Offers and announcements also require in-app opt-in.</p>
+      <form id="campaign" class="operations-form">
+        <div class="operations-fields">
+          <label>Category <select name="category">
+            <option value="maintenance">Planned Maintenance</option><option value="offer">Offer</option>
+            <option value="announcement">Announcement</option><option value="service">Important Service Update</option>
+          </select></label>
+          <label>Audience <select name="audience">
+            <option value="all">All eligible riders</option><option value="free">Free members</option>
+            <option value="pro">Pro and Pro Pass members</option><option value="expired">Expired Pro members</option>
+            <option value="specific">Specific riders</option>
+          </select></label>
+        </div>
+        <label id="campaign-usernames" hidden>Rider usernames <input name="usernames" placeholder="@username, @username"></label>
+        <label>Title <input name="title" maxlength="60" required></label>
+        <label>Message <textarea name="body" rows="3" maxlength="240" required></textarea></label>
+        <label>Schedule in your local time (optional) <input name="sendAt" type="datetime-local"></label>
+        <div class="push-preview" aria-label="Notification preview">
+          <span class="eyebrow">MOTOKAZE · NOTIFICATION PREVIEW</span>
+          <strong id="preview-title">Your notification title</strong>
+          <span id="preview-body">Your message will appear here.</span>
+        </div>
+        <div class="controls"><button type="submit">Review Audience</button><button id="campaign-refresh" type="button" class="quiet">Delivery History</button></div>
+      </form>
+      <p id="campaign-status" role="status"></p>
+      <ul id="campaign-history" class="operations-results"></ul>
+    </details>
+    <details class="dashboard-section">
+      <summary>Private Pro Access</summary>
+      <p class="muted">Grant access to a specific rider without creating an App Store subscription or showing another purchase option.</p>
+      <form id="private-pro" class="operations-form">
+        <label>Rider username <input name="username" required autocomplete="off"></label>
+        <label>Access <select name="term"><option value="annual">One year</option><option value="lifetime">Lifetime</option><option value="revoke">Revoke grant</option></select></label>
+        <button type="submit">Review Grant</button>
+      </form>
+      <p id="private-pro-status" role="status"></p>
+    </details>
+    <details class="dashboard-section">
+      <summary>Deleted Accounts</summary>
+      <p class="muted">Shows deletions recorded since this control was enabled. Identifiers are available to administrators for 30 days.</p>
+      <div class="controls"><button id="deleted-open" type="button" class="quiet">View Deleted Accounts</button></div>
+    </details>
+    <dialog id="deleted-detail" aria-labelledby="deleted-title">
+      <div class="title"><h2 id="deleted-title">Deleted Accounts</h2><form method="dialog"><button class="quiet">Close</button></form></div>
+      <p id="deleted-count" role="status"></p>
+      <ul id="deleted-list" class="operations-results"></ul>
+      <button id="deleted-next" type="button" class="quiet" hidden>Next 50</button>
+    </dialog>
+  </section>
   <form id="settings">
     <details class="card dashboard-section" open>
       <summary>Group ride availability</summary>
       <p>Restrict entry to new cloud rides. Existing sessions can continue until they end or expire.</p>
       <div class="switches" id="switches"></div>
-      <p class="muted">Pro Pass redemption controls whether the button appears in MotoKaze. Apple controls code validity. Ads apply to eligible Free and guest riders when browsing My Rides, Routes and Profile. Pro and Pro Pass are ad-free.</p>
-      <label>Next Supabase billing reset <input type="datetime-local" name="billingReset"></label>
+      <p class="muted">Pro Sales controls the in-app Upgrade to Pro button. Apple manages existing subscriptions and renewals. Pro Pass redemption controls whether the button appears in MotoKaze. Apple controls code validity. Ads apply to eligible Free and guest riders when browsing My Rides, Routes and Profile. Pro and Pro Pass are ad-free.</p>
+      <label>Next service billing reset <input type="datetime-local" name="billingReset"></label>
       <p class="muted" id="restriction"></p>
     </details>
     <details class="card dashboard-section" open>
