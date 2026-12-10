@@ -91,3 +91,25 @@ select {font:inherit;color:inherit;background:#0c120f;border:1px solid #465646;b
 #campaign-usernames[hidden], #deleted-next[hidden] { display: none; }
 
 #campaign[hidden] { display: none; }
+
+/* Operations workspace */
+:root { --accent:#c1fb84; --border:#344337; --muted:#acb9ae; }
+body { background: radial-gradient(ellipse at 86% -10%,#2c4434 0%,transparent 44%),#0b100e; }
+main { width:min(1240px,calc(100% - 32px)); }
+.operations-hero { display:flex; align-items:start; justify-content:space-between; gap:16px; padding:clamp(18px,4vw,42px); overflow:hidden; isolation:isolate; position:relative; border:1px solid #4a5c4b; border-radius:28px; background:linear-gradient(125deg,#19281e,#112019 52%,#273a2b); }
+.operations-hero::before { content:""; position:absolute; inset:0; z-index:-1; background:repeating-linear-gradient(125deg,transparent 0 28px,#d9ffca0a 29px 30px); mask-image:linear-gradient(90deg,transparent 25%,#000); pointer-events:none; }
+.operations-hero h1 { font-size:clamp(2.6rem,8vw,6rem); margin:.1em 0; }
+.operations-hero #version { margin:12px 0 0; }
+.operations-nav { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:14px 0 24px; }
+.operations-nav a { text-decoration:none; color:#e3ebe3; font-weight:650; padding:.62rem .95rem; border-radius:999px; border:1px solid #425145; background:#141d17; }
+.operations-nav a:hover,.operations-nav a[aria-current] { background:var(--accent); color:#142016; border-color:var(--accent); }
+#usage-dashboard,#notification-panel,#rider-operations,#settings { scroll-margin-top:18px; }
+#notification-panel summary,#rider-operations summary { margin-bottom:12px; }
+.dashboard-section[open] > summary { color:var(--accent); }
+.composer-footer,.composer-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.composer-footer { justify-content:space-between; }
+#campaign .push-preview { position:relative; border-left:3px solid var(--accent); box-shadow:0 7px 26px #02060345; }
+button:not(:disabled),.operations-nav a { transition:background-color 140ms,border-color 140ms,color 140ms; }
+button.quiet:hover { background:#223628; border-color:#9ab49b; }
+@media(max-width:520px) { .operations-hero { padding:18px; } .operations-hero button { padding-inline:12px; } }
+@media(prefers-reduced-motion:reduce) { button,.operations-nav a { transition:none !important; } }

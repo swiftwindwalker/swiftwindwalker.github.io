@@ -254,7 +254,16 @@ const campaign = get("campaign");
 get("compose-message").onclick = () => {
   campaign.hidden = false;
   campaign.elements.title.focus();
+  updateCampaignPreview();
 };
+document.querySelectorAll(".operations-nav a").forEach(link => {
+  link.addEventListener("click", () => {
+    const section = document.getElementById(link.hash.slice(1));
+    if (section?.tagName === "DETAILS") section.open = true;
+    document.querySelectorAll(".operations-nav a").forEach(item => item.removeAttribute("aria-current"));
+    link.setAttribute("aria-current", "location");
+  });
+});
 let campaignDraft;
 function campaignPayload() {
   const data = new FormData(campaign);
@@ -271,21 +280,27 @@ function updateCampaignPreview() {
   get("campaign-usernames").hidden = data.get("audience") !== "specific";
   get("preview-title").textContent = data.get("title").trim() || "Your notification title";
   get("preview-body").textContent = data.get("body").trim() || "Your message will appear here.";
+  get("message-length").textContent = `${data.get("body").length} / 240`;
 }
 campaign.addEventListener("input", () => {
   campaignDraft = undefined;
+  get("campaign-status").textContent = "";
   updateCampaignPreview();
 });
 campaign.addEventListener("submit", event => {
   event.preventDefault();
+  const send = event.submitter?.value === "send";
   run(async () => {
     const payload = campaignPayload();
     const status = get("campaign-status");
-    const preview = await request(ops + "campaign", payload);
-    status.textContent = `${preview.riders} matching riders · ${preview.devices} eligible devices.`;
-    if (preview.devices === 0) return;
-    const action = payload.p_send_at ? "Schedule" : "Queue";
-    if (!confirm(`${action} “${payload.p_title}” for ${preview.riders} riders across ${preview.devices} devices?`)) return;
+    if (!send) {
+      const preview = await request(ops + "campaign", payload);
+      status.textContent = `${preview.riders} matching riders · ${preview.devices} eligible devices.`;
+      return;
+    }
+    const action = payload.p_send_at ? "Schedule" : "Send";
+    const audience = campaign.elements.audience.selectedOptions[0].textContent.trim();
+    if (!confirm(`${action} “${payload.p_title}” to ${audience.toLowerCase()}?`)) return;
     campaignDraft ??= crypto.randomUUID();
     const sent = await request(ops + "campaign", {...payload, p_id:campaignDraft});
     status.textContent = `Queued for ${sent.riders} riders across ${sent.devices} devices.`;

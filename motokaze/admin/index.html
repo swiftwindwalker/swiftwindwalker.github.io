@@ -37,8 +37,15 @@
 </form>
 <p id="notice" role="status" aria-live="polite"></p>
 <section id="console" hidden>
-  <div class="title"><div><p class="muted" id="version"></p><h1>Membership controls</h1></div><button class="quiet" id="logout">Sign Out</button></div>
-  <section class="card dashboard">
+  <div class="operations-hero">
+    <div><p class="eyebrow">MotoKaze Admin</p><h1>Operations</h1><p class="muted" id="version"></p></div>
+    <button class="quiet" id="logout">Sign Out</button>
+  </div>
+  <nav class="operations-nav" aria-label="Admin sections">
+    <a href="#usage-dashboard">Usage</a><a href="#notification-panel">Messages</a>
+    <a href="#rider-operations">Rider Access</a><a href="#settings">Policy</a>
+  </nav>
+  <section class="card dashboard" id="usage-dashboard">
     <div class="title"><div><p class="eyebrow">OPERATIONS</p><h2>Usage Dashboard</h2></div>
       <div class="controls"><button id="reload" type="button" class="quiet">Refresh Statistics</button><button id="csv" type="button">Download CSV</button></div>
     </div>
@@ -75,7 +82,7 @@
     </dialog>
   </section>
   <section class="card dashboard">
-    <details class="dashboard-section">
+    <details class="dashboard-section" id="notification-panel">
       <summary>Service Notifications</summary>
       <button id="compose-message" type="button">Send a Message</button>
       <p class="muted">Riders need a registered device with notifications enabled. Offers and announcements also require in-app opt-in.</p>
@@ -100,12 +107,19 @@
           <strong id="preview-title">Your notification title</strong>
           <span id="preview-body">Your message will appear here.</span>
         </div>
-        <div class="controls"><button type="submit">Review Audience</button><button id="campaign-refresh" type="button" class="quiet">Delivery History</button></div>
+        <div class="composer-footer">
+          <div class="composer-actions">
+            <button type="submit" value="review" class="quiet">Review Audience</button>
+            <button type="submit" value="send">Send Message</button>
+          </div>
+          <span class="muted" id="message-length" aria-live="off">0 / 240</span>
+        </div>
       </form>
       <p id="campaign-status" role="status"></p>
+      <button id="campaign-refresh" type="button" class="quiet">Delivery History</button>
       <ul id="campaign-history" class="operations-results"></ul>
     </details>
-    <details class="dashboard-section">
+    <details class="dashboard-section" id="rider-operations">
       <summary>Private Pro Access</summary>
       <p class="muted">Grant access to a specific rider without creating an App Store subscription or showing another purchase option.</p>
       <form id="private-pro" class="operations-form">
