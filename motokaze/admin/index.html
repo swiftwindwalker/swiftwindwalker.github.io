@@ -6,13 +6,14 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://*.supabase.co">
+<link rel="icon" href="../assets/icon.png">
 <link rel="stylesheet" href="admin.css">
 <script defer src="admin.js"></script>
 <title>MotoKaze Admin</title>
 </head>
 <body>
 <main>
-<header><a href="../" class="brand">MotoKaze</a><span>Operations</span></header>
+<header class="auth-header"><a href="../" class="brand"><img src="../assets/icon.png" width="36" height="36" alt="">MotoKaze</a><span>Control Centre</span></header>
 <section id="boot-panel" class="card" aria-live="polite">
   <h1>Opening MotoKaze Admin</h1>
   <p id="boot-status">Checking your session…</p>
@@ -37,39 +38,59 @@
 </form>
 <p id="notice" role="status" aria-live="polite"></p>
 <section id="console" hidden>
-  <div class="operations-hero">
-    <div><p class="eyebrow">MotoKaze Admin</p><h1>Operations</h1><p class="muted" id="version"></p></div>
-    <button class="quiet" id="logout">Sign Out</button>
-  </div>
-  <nav class="operations-nav" aria-label="Admin sections">
-    <a href="#usage-dashboard">Usage</a><a href="#notification-panel">Messages</a>
-    <a href="#rider-operations">Rider Access</a><a href="#settings">Policy</a>
-  </nav>
+  <aside class="control-rail">
+    <a href="../" class="rail-brand"><img src="../assets/icon.png" width="40" height="40" alt=""><span><strong>MotoKaze</strong><small>Control Centre</small></span></a>
+    <nav class="operations-nav" aria-label="Admin sections">
+      <a href="#usage-dashboard" aria-current="location">Overview</a>
+      <a href="#rider-report">Riders</a>
+      <a href="#deleted-accounts">Deleted Accounts</a>
+      <a href="#membership-report">Membership</a>
+      <a href="#ride-activity">Ride Activity</a>
+      <a href="#notification-panel">Notifications</a>
+      <a href="#settings">Operations</a>
+      <a href="#account-controls">Security</a>
+    </nav>
+    <div id="account-controls" class="rail-account" tabindex="-1">
+      <p class="muted" id="version"></p>
+      <button class="quiet" id="logout">Sign Out</button>
+    </div>
+  </aside>
+  <div class="control-content">
   <section class="card dashboard" id="usage-dashboard">
-    <div class="title"><div><p class="eyebrow">OPERATIONS</p><h2>Usage Dashboard</h2></div>
+    <div class="title"><div><h1>Overview</h1><p class="muted">Platform activity and membership</p></div>
       <div class="controls"><button id="reload" type="button" class="quiet">Refresh Statistics</button><button id="csv" type="button">Download CSV</button></div>
     </div>
     <p class="muted" id="stats-time">Select Refresh Statistics to load the dashboard.</p>
     <label>Reporting month (UTC) <select id="month"></select></label>
+    <div id="stats" class="stats" aria-label="Overview metrics"></div>
+    <div class="overview-charts" id="membership-report">
     <details class="dashboard-section" open>
-      <summary>Rider activity</summary>
-      <div id="stats" class="stats"></div>
-      <div class="table-scroll"><table id="tiers"><caption>Current rider activity and selected-month group activity</caption></table></div>
-    </details>
-    <details class="dashboard-section" open>
-      <summary>Registered riders</summary>
+      <summary>Membership Trend</summary>
       <p class="muted">Daily running totals for the selected UTC month, grouped by current membership tier.</p>
       <canvas id="chart" role="img" aria-label="Daily registered riders by current tier"></canvas>
-      <p class="chart-key"><span>Free</span><span>Pro</span><span>Pro Pass</span></p>
+      <p class="chart-key"><span>Free</span><span>Paid Pro</span><span>Apple Offer</span></p>
     </details>
+    <section class="dashboard-section distribution" aria-labelledby="distribution-title">
+      <h2 id="distribution-title">Membership Distribution</h2>
+      <canvas id="distribution-chart" aria-hidden="true"></canvas>
+      <dl id="distribution-values"><dt>Membership totals</dt><dd>Waiting for statistics</dd></dl>
+      <p class="muted">Apple Offer members are included in Active Pro.</p>
+    </section>
+    </div>
     <details class="dashboard-section" open>
-      <summary>Monthly activity</summary>
+      <summary>Membership &amp; activity by tier</summary>
+      <div class="table-scroll"><table id="tiers"><caption>Current rider activity and selected-month group activity</caption></table></div>
+      <p id="offer-activity" class="muted" role="status"></p>
+      <div class="table-scroll"><table id="offer-history" hidden><caption>Verified Apple offer redemptions in the selected UTC month</caption></table></div>
+    </details>
+    <details class="dashboard-section" id="ride-activity" open>
+      <summary>Ride Activity</summary>
       <p class="muted">UTC day. Online, group and solo show daily peaks from 5-minute samples. Group rides created is a daily total. Blank sections have no recorded sample.</p>
       <p id="activity-status" role="status"></p>
       <canvas id="activity-chart" role="img" aria-label="Daily online, group and solo rider peaks and group rides created"></canvas>
       <p class="chart-key activity-key"><span>Online users</span><span>Group riders</span><span>Group rides created</span><span>Solo riders</span></p>
     </details>
-    <details class="dashboard-section" open>
+    <details class="dashboard-section" id="rider-report" open>
       <summary>Top 10 riders by group usage</summary>
       <p class="muted">Group rides created plus charged group participations in the selected month.</p>
       <div class="table-scroll"><table id="top-riders"><caption>Monthly group activity by username</caption></table></div>
@@ -119,17 +140,7 @@
       <button id="campaign-refresh" type="button" class="quiet">Delivery History</button>
       <ul id="campaign-history" class="operations-results"></ul>
     </details>
-    <details class="dashboard-section" id="rider-operations">
-      <summary>Private Pro Access</summary>
-      <p class="muted">Grant access to a specific rider without creating an App Store subscription or showing another purchase option.</p>
-      <form id="private-pro" class="operations-form">
-        <label>Rider username <input name="username" required autocomplete="off"></label>
-        <label>Access <select name="term"><option value="annual">One year</option><option value="lifetime">Lifetime</option><option value="revoke">Revoke grant</option></select></label>
-        <button type="submit">Review Grant</button>
-      </form>
-      <p id="private-pro-status" role="status"></p>
-    </details>
-    <details class="dashboard-section">
+    <details class="dashboard-section" id="deleted-accounts">
       <summary>Deleted Accounts</summary>
       <p class="muted">Shows deletions recorded since this control was enabled. Identifiers are available to administrators for 30 days.</p>
       <div class="controls"><button id="deleted-open" type="button" class="quiet">View Deleted Accounts</button></div>
@@ -143,10 +154,10 @@
   </section>
   <form id="settings">
     <details class="card dashboard-section" open>
-      <summary>Group ride availability</summary>
+      <summary>Operational Controls</summary>
       <p>Restrict entry to new cloud rides. Existing sessions can continue until they end or expire.</p>
       <div class="switches" id="switches"></div>
-      <p class="muted">Pro Sales controls the in-app Upgrade to Pro button. Apple manages existing subscriptions and renewals. Pro Pass redemption controls whether the button appears in MotoKaze. Apple controls code validity. Ads apply to eligible Free and guest riders when browsing My Rides, Routes and Profile. Pro and Pro Pass are ad-free.</p>
+      <p class="muted">Pro Sales controls the in-app Upgrade to Pro button. Apple manages existing subscriptions and renewals. Apple offer redemption controls whether the button appears in MotoKaze. Apple controls code validity. Ads apply to eligible Free and guest riders when browsing My Rides, Routes and Profile. Pro and Pro Pass are ad-free.</p>
       <label>Next service billing reset <input type="datetime-local" name="billingReset"></label>
       <p class="muted" id="restriction"></p>
     </details>
@@ -161,6 +172,7 @@
       <button id="save" type="submit">Publish Changes</button>
     </div>
   </form>
+  </div>
 </section>
 </main>
 </body>

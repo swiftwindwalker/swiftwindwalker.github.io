@@ -26,8 +26,16 @@ const switchLabels = {
   restrictFree: "Restrict new Free rides",
   restrictPass: "Restrict new Pro Pass rides",
   proSales: "Pro Sales",
-  passRedemption: "Show Pro Pass redemption",
+  passRedemption: "Apple Offer Redemption",
   adsEnabled: "Allow eligible ad placements",
+};
+const switchHelp = {
+  restrictAll:"Temporarily pause entry to new group rides.",
+  restrictFree:"Apply the temporary group ride restriction to Free riders.",
+  restrictPass:"Apply the temporary group ride restriction to verified Apple promotional access.",
+  proSales:"Allow new Pro purchases from inside MotoKaze.",
+  passRedemption:"Show Apple’s offer redemption button in the app.",
+  adsEnabled:"Show eligible ads in MotoKaze for Free and guest riders.",
 };
 const rows = [
   ["Group rides per cycle", "Rides", 1, 1000],
@@ -51,6 +59,9 @@ for (const [name, title] of Object.entries(switchLabels)) {
   const row = document.createElement("div"), caption = document.createElement("span");
   row.className = "switch-row";
   caption.textContent = title;
+  const help = document.createElement("small");
+  help.textContent = switchHelp[name];
+  caption.append(help);
   row.append(caption,input);
   get("switches").append(row);
 }
@@ -237,14 +248,27 @@ form.addEventListener("submit", (event) => {
       data[name] = input.type === "checkbox" ? input.checked : input.valueAsNumber;
     }
     const reset = form.elements.billingReset.value;
-    render(await request(endpoint + "_save", {
-      p_version: current.version, p_settings: data, p_billing_reset: reset ? new Date(reset).toISOString() : null,
-    }));
-    get("notice").textContent = "Policy published.";
+    const highImpact = ["proSales","passRedemption","restrictAll","restrictFree","restrictPass"];
+    if (highImpact.some(name => name in data && data[name] !== current.settings[name]) &&
+        !confirm("Publish these changes to purchases, offer visibility or group rides?")) return;
+    const save = get("save");
+    save.disabled = true;
+    save.textContent = "Publishing…";
+    try {
+      render(await request(endpoint + "_save", {
+        p_version: current.version, p_settings: data, p_billing_reset: reset ? new Date(reset).toISOString() : null,
+      }));
+      get("draft").textContent = "Policy published.";
+    } catch (error) {
+      get("draft").textContent = error.message || "Policy could not be published.";
+    } finally {
+      save.disabled = false;
+      save.textContent = "Publish Changes";
+    }
   });
 });
 
-const tierName = {free:"Free",pro:"Pro",pass:"Pro Pass"};
+const tierName = {free:"Free",pro:"Paid Pro",pass:"Apple Offer"};
 const number = new Intl.NumberFormat();
 const formatter = new Intl.DateTimeFormat(undefined, {month:"short",day:"numeric",timeZone:"UTC"});
 const published = new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"});
@@ -319,18 +343,6 @@ get("campaign-refresh").onclick = () => run(async () => {
     list.append(item);
   }
   if (!rows.length) list.textContent = "No notifications have been queued.";
-});
-get("private-pro").addEventListener("submit", event => {
-  event.preventDefault();
-  run(async () => {
-    const data = new FormData(event.currentTarget || get("private-pro"));
-    const name = data.get("username").trim();
-    const term = data.get("term");
-    const choice = term === "annual" ? "Grant one year of Pro to" : term === "lifetime" ? "Grant Lifetime Pro to" : "Revoke the private Pro grant for";
-    if (!name || !confirm(`${choice} ${name}?`)) return;
-    const result = await request(ops + "private_pro", {p_username:name,p_term:term});
-    get("private-pro-status").textContent = `Updated ${name} · Current tier ${tierName[result.tier] ?? result.tier}.`;
-  });
 });
 let deletedOffset = 0;
 async function loadDeleted() {
@@ -451,8 +463,51 @@ function drawSeries(canvas, items, keys, opening = false) {
     ctx.fillRect(x(i),bottom+1,1,5);
   });
 }
+function membershipTotals() {
+  const registered = tier => report.tiers.find(row => row.tier === tier)?.registered ?? 0;
+  return {free:registered("free"), paid:registered("pro"), offer:registered("pass")};
+}
+
+function drawDistribution() {
+  const {free, paid, offer} = membershipTotals();
+  const total = free + paid + offer;
+  const canvas = get("distribution-chart");
+  const size = 160, dpi = window.devicePixelRatio || 1;
+  canvas.width = size * dpi;
+  canvas.height = size * dpi;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpi, dpi);
+  ctx.lineWidth = 14;
+  let start = -Math.PI / 2;
+  const segments = [[paid, "#a8ff65"], [offer, "#79cfff"], [free, "#596a5e"]];
+  if (!total) segments.push([1, "#354035"]);
+  for (const [count, color] of segments) {
+    if (!count) continue;
+    const end = start + Math.PI * 2 * count / (total || 1);
+    ctx.beginPath();
+    ctx.arc(80, 80, 59, start, end);
+    ctx.strokeStyle = color;
+    ctx.stroke();
+    start = end;
+  }
+  ctx.fillStyle = "#f1f5ef";
+  ctx.textAlign = "center";
+  ctx.font = "700 25px system-ui";
+  ctx.fillText(number.format(total), 80, 80);
+  ctx.font = "13px system-ui";
+  ctx.fillText("Riders", 80, 101);
+  const rows = [["Active Pro", paid + offer], ["Free", free], ["Apple Offer", offer]];
+  get("distribution-values").replaceChildren(...rows.flatMap(([label, count]) => {
+    const term = document.createElement("dt"), value = document.createElement("dd");
+    term.textContent = label;
+    value.textContent = number.format(count) + (total ? " · " + Math.round(count * 100 / total) + "%" : "");
+    return [term, value];
+  }));
+}
+
 function drawChart() {
   if (!report) return;
+  drawDistribution();
   drawSeries(get("chart"),[report.opening,...(report.daily ?? [])],
     [["free","#b9c9bf"],["pro","#a8ff65"],["pass","#79cfff"]], true);
   drawSeries(get("activity-chart"),activity,activityKeys);
@@ -477,20 +532,30 @@ async function refreshStatistics() {
   const totals = (field) => report.tiers.reduce((sum,row)=>sum+row[field],0);
   get("stats-time").textContent = "Updated " + published.format(new Date(report.asOf)) +
     " · Live uses 150-second signed-in activity and 5-minute active group positions. Guests and background-only solo riders are unavailable.";
+  const {free, paid, offer} = membershipTotals();
   const metrics = [
-    ["registered","Registered Accounts",totals("registered")],["online","Online Now",totals("online")],
-    ["solo","Solo Now",totals("solo")],["group","Group Riders Now",totals("group")],
-    ["stale","Expired Groups Pending Cleanup",report.staleGroupRides],["created","Group Rides Created",totals("created")],
+    ["registered","Registered Riders",totals("registered")], [null,"Active Pro",paid + offer],
+    [null,"Free Riders",free], [null,"Apple Offer Members",offer],
+    ["online","Online Now",totals("online")], ["solo","Solo Now",totals("solo")],
+    ["group","Group Riders Now",totals("group")], ["stale","Expired Group Rides",report.staleGroupRides],
+    ["created","Group Rides Created",totals("created")],
   ];
   get("stats").replaceChildren(...metrics.map(([metric,label,value]) => {
-    const card=document.createElement("button"), num=document.createElement("strong"), detail=document.createElement("span");
-    card.className="card"; card.type="button";
-    num.textContent=number.format(value); detail.textContent=label; card.append(num,detail);
-    card.onclick=()=>showRiders(metric,label);
+    const card=document.createElement(metric ? "button" : "div"), num=document.createElement("strong"), detail=document.createElement("span");
+    card.className="card";
+    detail.textContent=label; num.textContent=number.format(value); card.append(detail,num);
+    if (metric) { card.type="button"; card.onclick=()=>showRiders(metric,label); }
     return card;
   }));
   renderTable("tiers",["Tier","Registered","Online","Solo","Group","Created","Avg. riders / group"],
     report.tiers.map(r=>[tierName[r.tier],r.registered,r.online,r.solo,r.group,r.created,r.average]));
+  const redemptions = report.redemptions ?? [];
+  get("offer-activity").textContent = !Number.isFinite(report.passRedeemed)
+    ? "Apple offer reporting is unavailable." : number.format(report.passRedeemed) + " recorded Apple offer redemptions.";
+  get("offer-history").hidden = !redemptions.length;
+  renderTable("offer-history", ["Redeemed (UTC)", "Environment", "Apple offer", "Source"],
+    redemptions.map(event => [event.redeemed ? new Date(event.redeemed).toISOString().slice(0, 16).replace("T"," ") : "—",
+      event.environment, event.offer_reference, event.verified_via]));
   activity = [];
   get("activity-status").textContent = "Loading monthly activity…";
   drawChart();
