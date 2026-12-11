@@ -324,7 +324,11 @@ campaign.addEventListener("submit", event => {
     }
     const action = payload.p_send_at ? "Schedule" : "Send";
     const audience = campaign.elements.audience.selectedOptions[0].textContent.trim();
-    if (!confirm(`${action} “${payload.p_title}” to ${audience.toLowerCase()}?`)) return;
+    const essential = ["maintenance", "service"].includes(payload.p_category);
+    const consentNotice = essential
+      ? " This essential category can reach riders who opted out of promotions. Confirm this message contains no promotional content."
+      : " Riders who opted out are excluded.";
+    if (!confirm(`${action} “${payload.p_title}” to ${audience.toLowerCase()}?${consentNotice}`)) return;
     campaignDraft ??= crypto.randomUUID();
     const sent = await request(ops + "campaign", {...payload, p_id:campaignDraft});
     status.textContent = `Queued for ${sent.riders} riders across ${sent.devices} devices.`;
