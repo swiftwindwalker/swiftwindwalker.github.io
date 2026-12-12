@@ -7,11 +7,11 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src https://*.supabase.co">
 <link rel="icon" href="../assets/icon.png">
-<link rel="stylesheet" href="leaflet/leaflet.css">
-<link rel="stylesheet" href="admin.css">
-<script defer src="leaflet/leaflet.js"></script>
-<script defer src="road-map.js"></script>
-<script defer src="admin.js"></script>
+<link rel="stylesheet" href="leaflet/leaflet.css?v=133-map1">
+<link rel="stylesheet" href="admin.css?v=133-map1">
+<script defer src="leaflet/leaflet.js?v=133-map1"></script>
+<script defer src="road-map.js?v=133-map1"></script>
+<script defer src="admin.js?v=133-map1"></script>
 <title>MotoKaze Admin</title>
 </head>
 <body>
@@ -133,9 +133,15 @@
           <button class="quiet" id="road-zoom-out" type="button" aria-label="Zoom out">−</button>
           <button class="quiet" id="road-zoom-reset" type="button">Fit Page</button>
         </div></div>
-        <div id="road-geography" class="road-geography" aria-label="Report positions map" hidden></div>
-        <p id="road-geography-note" class="muted" role="status">Map tiles unavailable or loading. Showing the coordinate plot.</p>
-        <svg id="road-plot" viewBox="0 0 640 260" role="group" aria-label="Report positions plotted by latitude and longitude"></svg>
+        <div class="road-map-viewport" data-map-view="idle">
+          <div id="road-geography" class="road-geography" aria-label="Report positions map" hidden></div>
+          <svg id="road-plot" viewBox="0 0 640 260" role="group" aria-label="Report positions plotted by latitude and longitude" hidden></svg>
+          <p class="road-map-loading muted" role="status" hidden>Loading map tiles…</p>
+        </div>
+        <div id="road-geography-note" class="road-map-fallback muted" hidden>
+          <p role="status">Geographical map unavailable. Showing the coordinate plot.</p>
+          <button class="quiet" type="button">Retry Map</button>
+        </div>
         <p class="muted">Rings show original positions and dots show representative positions. Open a marker or cluster to select a report.</p>
       </div>
       <div class="road-actions">
@@ -183,9 +189,15 @@
       <p id="camera-review-summary"></p>
       <div class="road-map">
         <button id="camera-review-fit" type="button" class="quiet">Fit Page</button>
-        <div id="camera-review-map" class="road-geography" aria-label="Incoming camera observation and candidates" hidden></div>
-        <p id="camera-review-fallback" class="muted">Showing the coordinate plot while tiles are unavailable.</p>
-        <svg id="camera-review-plot" viewBox="0 0 640 260" role="img" aria-label="Observation coordinate plot"></svg>
+        <div class="road-map-viewport" data-map-view="idle">
+          <div id="camera-review-map" class="road-geography" aria-label="Incoming camera observation and candidates" hidden></div>
+          <svg id="camera-review-plot" viewBox="0 0 640 260" role="img" aria-label="Observation coordinate plot" hidden></svg>
+          <p class="road-map-loading muted" role="status" hidden>Loading map tiles…</p>
+        </div>
+        <div id="camera-review-fallback" class="road-map-fallback muted" hidden>
+          <p role="status">Geographical map unavailable. Showing the coordinate plot.</p>
+          <button class="quiet" type="button">Retry Map</button>
+        </div>
       </div>
       <div id="camera-review-candidates"></div>
       <button id="camera-review-consolidate" type="button" class="quiet">Open Nearby Cameras for Consolidation</button>
@@ -203,9 +215,16 @@
       <p>Consolidate only when both records describe the same physical camera. The other report ID will remain in its history.</p>
       <div class="road-map">
         <p id="road-compare-distance" class="muted"></p>
-        <div id="road-compare-geography" class="road-geography" aria-label="Camera comparison map" hidden></div>
-        <p id="road-compare-geography-note" class="muted">Map tiles unavailable or loading. Showing the coordinate plot.</p>
-        <svg id="road-compare-plot" viewBox="0 0 640 260" role="img" aria-label="Camera comparison positions"></svg>
+        <button id="road-compare-fit" type="button" class="quiet">Fit Page</button>
+        <div class="road-map-viewport" data-map-view="idle">
+          <div id="road-compare-geography" class="road-geography" aria-label="Camera comparison map" hidden></div>
+          <svg id="road-compare-plot" viewBox="0 0 640 260" role="img" aria-label="Camera comparison positions" hidden></svg>
+          <p class="road-map-loading muted" role="status" hidden>Loading map tiles…</p>
+        </div>
+        <div id="road-compare-geography-note" class="road-map-fallback muted" hidden>
+          <p role="status">Geographical map unavailable. Showing the coordinate plot.</p>
+          <button class="quiet" type="button">Retry Map</button>
+        </div>
       </div>
       <div id="road-compare-details"></div>
       <form id="road-merge-form">

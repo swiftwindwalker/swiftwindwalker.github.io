@@ -158,7 +158,10 @@ function render(snapshot) {
   }
   get("version").textContent = "Policy " + snapshot.version + " · Updated " + new Date(snapshot.updated).toLocaleString();
   get("draft").textContent = "";
+  const opening = consolePanel.hidden;
   show(consolePanel);
+  if (opening && location.hash === "#road-hazards") get("road-hazards").scrollIntoView();
+  syncAdminNavigation();
 }
 
 login.addEventListener("submit", (event) => {
@@ -281,14 +284,42 @@ get("compose-message").onclick = () => {
   campaign.elements.title.focus();
   updateCampaignPreview();
 };
-document.querySelectorAll(".operations-nav a").forEach(link => {
-  link.addEventListener("click", () => {
-    const section = document.getElementById(link.hash.slice(1));
-    if (section?.tagName === "DETAILS") section.open = true;
-    document.querySelectorAll(".operations-nav a").forEach(item => item.removeAttribute("aria-current"));
-    link.setAttribute("aria-current", "location");
+const navLinks = [...document.querySelectorAll(".operations-nav a")];
+const roadNav = navLinks.find(link => link.hash === "#road-hazards");
+let currentNav = navLinks[0], navFrame;
+function highlightAdminSection(link) {
+  for (const item of navLinks) {
+    if (item === link) item.setAttribute("aria-current", "location");
+    else item.removeAttribute("aria-current");
+  }
+}
+function syncAdminNavigation() {
+  if (navFrame) return;
+  navFrame = requestAnimationFrame(() => {
+    navFrame = undefined;
+    if (consolePanel.hidden) return;
+    const road = get("road-hazards").getBoundingClientRect();
+    const readingLine = Math.min(180, innerHeight * .25);
+    highlightAdminSection(road.top <= readingLine && road.bottom > readingLine ? roadNav : currentNav);
   });
-});
+}
+for (const link of navLinks) {
+  link.addEventListener("click", () => {
+    const section = get(link.hash.slice(1));
+    if (section?.tagName === "DETAILS") section.open = true;
+    currentNav = link;
+    highlightAdminSection(link);
+  });
+}
+function syncAdminHash() {
+  currentNav = navLinks.find(link => link.hash === location.hash) || navLinks[0];
+  highlightAdminSection(currentNav);
+  syncAdminNavigation();
+}
+window.addEventListener("hashchange", syncAdminHash);
+window.addEventListener("scroll", syncAdminNavigation, {passive:true});
+window.addEventListener("resize", syncAdminNavigation);
+syncAdminHash();
 let campaignDraft;
 function campaignPayload() {
   const data = new FormData(campaign);
@@ -1008,6 +1039,7 @@ restoreAdminSession();
     compareGlobe.clear();
     comparePlot.replaceChildren();
   });
+  get("road-compare-fit").onclick = () => compareGlobe.fit();
   get("road-merge-cancel").onclick = () => get("road-merge").close();
   get("road-merge-form").onsubmit = event => {
     event.preventDefault();

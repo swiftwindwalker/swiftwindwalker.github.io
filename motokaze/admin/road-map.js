@@ -1,14 +1,41 @@
 /* global L */
 function roadMap(host, fallback, notice, onSelect) {
-  let map, layers, rows = [], selected = new Set(), comparison = false;
-  let tileTimer, tileVisible = false;
+  const viewport = host.parentElement, loading = viewport.querySelector(".road-map-loading");
+  const retry = notice.querySelector("button");
+  let map, tiles, layers, resizeObserver, tileTimer, paintFrame;
+  let rows = [], selected = new Set(), comparison = false;
   const coordinates = (point) => [Number(point.lat), Number(point.lon)];
   const valid = (point) => point && coordinates(point).every(Number.isFinite);
-  const display = (loaded) => {
-    host.classList.toggle("tiles-unavailable", !loaded);
-    fallback.hidden = loaded;
-    notice.hidden = loaded;
-  };
+  function display(view) {
+    viewport.dataset.mapView = view;
+    // SVGElement does not reflect the HTML hidden attribute via a .hidden property.
+    fallback.toggleAttribute("hidden", view !== "fallback");
+    notice.hidden = view !== "fallback";
+    loading.hidden = view !== "loading";
+    host.inert = view !== "geography";
+    if (host.inert) host.setAttribute("aria-hidden", "true");
+    else host.removeAttribute("aria-hidden");
+  }
+  function visibleTile() {
+    const bounds = host.getBoundingClientRect();
+    return [...host.querySelectorAll("img.leaflet-tile-loaded")].some(tile => {
+      if (!tile.complete || !tile.naturalWidth) return false;
+      const rect = tile.getBoundingClientRect();
+      return rect.left < bounds.right && rect.right > bounds.left &&
+        rect.top < bounds.bottom && rect.bottom > bounds.top;
+    });
+  }
+  function checkTiles(settled = false) {
+    cancelAnimationFrame(paintFrame);
+    paintFrame = requestAnimationFrame(() => {
+      if (visibleTile()) display("geography");
+      else if (settled) display("fallback");
+    });
+  }
+  function startTileWait() {
+    clearTimeout(tileTimer);
+    tileTimer = setTimeout(() => checkTiles(true), 7000);
+  }
   function draw() {
     if (!map) return;
     layers.clearLayers();
@@ -75,44 +102,85 @@ function roadMap(host, fallback, notice, onSelect) {
     if (comparison) rows.forEach(row => bounds.extend(L.latLng(coordinates(row.original)).toBounds(600)));
     map.fitBounds(bounds,{padding:[30,30],maxZoom:17,animate:false});
   }
+  function stylesReady() {
+    if (getComputedStyle(viewport).position !== "relative" ||
+        getComputedStyle(host).position !== "absolute") return false;
+    const pane = document.createElement("div");
+    pane.className = "leaflet-pane";
+    host.append(pane);
+    const styled = getComputedStyle(pane).position === "absolute";
+    pane.remove();
+    return styled;
+  }
+  function start() {
+    if (!window.L || !stylesReady()) {
+      display("fallback");
+      return false;
+    }
+    display("loading");
+    host.hidden = false;
+    map = L.map(host,{maxZoom:19,scrollWheelZoom:false,worldCopyJump:true,trackResize:false});
+    map.attributionControl.setPrefix(false);
+    L.control.scale({imperial:false}).addTo(map);
+    tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
+      maxZoom:19,
+      referrerPolicy:"strict-origin-when-cross-origin",
+      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+    });
+    tiles.on("loading", startTileWait)
+      .on("tileload", () => checkTiles())
+      .on("load", () => {
+        clearTimeout(tileTimer);
+        checkTiles(true);
+      });
+    tiles.addTo(map);
+    layers = L.layerGroup().addTo(map);
+    map.on("zoomend moveend", draw);
+    resizeObserver = new ResizeObserver(() => {
+      if (!map || !host.clientWidth || !host.clientHeight) return;
+      map.invalidateSize({animate:false,debounceMoveend:true});
+      checkTiles(!tiles.isLoading());
+    });
+    resizeObserver.observe(host);
+    return true;
+  }
+  retry.onclick = () => {
+    if (!rows.length) return;
+    if (!map) {
+      if (start()) { fit(); draw(); }
+      return;
+    }
+    display("loading");
+    startTileWait();
+    map.invalidateSize({animate:false});
+    tiles.redraw();
+  };
   return {
     render(reports, compare = false) {
       rows = reports.filter(row => valid(row.original) && valid(row.representative));
       comparison = compare;
-      if (!rows.length || !window.L) { this.clear(); return; }
-      if (!map) {
-        host.hidden = false;
-        display(false);
-        map = L.map(host,{maxZoom:19,scrollWheelZoom:false,worldCopyJump:true});
-        map.attributionControl.setPrefix(false);
-        L.control.scale({imperial:false}).addTo(map);
-        const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
-          maxZoom:19,
-          referrerPolicy:"strict-origin-when-cross-origin",
-          attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
-        });
-        tiles.on("loading", () => {
-          tileVisible = false;
-          clearTimeout(tileTimer);
-          tileTimer = setTimeout(() => { if (!tileVisible) display(false); }, 7000);
-        }).on("tileload", () => { tileVisible = true; display(true); })
-          .on("load", () => { clearTimeout(tileTimer); display(tileVisible); });
-        tiles.addTo(map);
-        layers = L.layerGroup().addTo(map);
-        map.on("zoomend moveend", draw);
-      }
+      if (!rows.length) { this.clear(); return; }
+      if (!map && !start()) return;
       fit();
       draw();
     },
     select(ids) { selected = ids; draw(); },
-    zoom(amount) { if (map && tileVisible) { map.setZoom(map.getZoom()+amount); return true; } return false; },
+    zoom(amount) {
+      if (!map || viewport.dataset.mapView !== "geography") return false;
+      map.setZoom(map.getZoom()+amount);
+      return true;
+    },
     fit,
     clear() {
       clearTimeout(tileTimer);
+      cancelAnimationFrame(paintFrame);
+      resizeObserver?.disconnect();
+      tiles?.off();
       if (map) map.remove();
-      map = undefined; layers = undefined; rows = []; selected = new Set(); tileVisible = false;
+      map = undefined; tiles = undefined; layers = undefined; resizeObserver = undefined;
+      rows = []; selected = new Set();
       host.hidden = true;
-      display(false);
+      display("idle");
     }
   };
 }
