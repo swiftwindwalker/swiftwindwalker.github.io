@@ -277,3 +277,20 @@ main:has(#console:not([hidden])) .auth-header { display:none; }
 #camera-review-plot .road-original { stroke:currentColor; fill:none; }
 #camera-review-plot .road-marker { fill:#ad75fc; }
 #camera-review-plot .road-marker.incoming { fill:#ff9d52; }
+
+.hazard-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 18px; }
+.hazard-tabs button { background:transparent; color:inherit; border-color:var(--border); }
+.hazard-tabs button[aria-selected="true"] { border-color:var(--accent); color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,transparent); }
+.hazard-search { display:flex; align-items:end; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+.hazard-search > label { flex:1 1 240px; margin:0; }
+.road-admin form > details { padding:10px 0; border-block-end:1px solid var(--border); }
+.road-admin form > details > summary { cursor:pointer; font-weight:650; }
+.road-admin form > details .road-filters { margin:12px 0 4px; }
+.hazard-applied { font-size:.84rem; margin:8px 0; }
+.hazard-counts { display:flex; flex-wrap:wrap; gap:6px 16px; margin:10px 0; font-size:.84rem; }
+.hazard-counts span { padding:4px 8px; border:1px solid var(--border); border-radius:8px; }
+#camera-review-rows { display:table-row-group; }
+.hazard-inbox td:first-child { overflow-wrap:anywhere; min-width:125px; }
+.hazard-inbox td:last-child { white-space:nowrap; }
+.hazard-inbox button + button { margin-inline-start:6px; }
+.road-table td:nth-child(8) { white-space:nowrap; }

@@ -7,11 +7,11 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src https://*.supabase.co">
 <link rel="icon" href="../assets/icon.png">
-<link rel="stylesheet" href="leaflet/leaflet.css?v=133-map1">
-<link rel="stylesheet" href="admin.css?v=133-map1">
-<script defer src="leaflet/leaflet.js?v=133-map1"></script>
-<script defer src="road-map.js?v=133-map1"></script>
-<script defer src="admin.js?v=133-map1"></script>
+<link rel="stylesheet" href="leaflet/leaflet.css?v=133-hazards1">
+<link rel="stylesheet" href="admin.css?v=133-hazards1">
+<script defer src="leaflet/leaflet.js?v=133-hazards1"></script>
+<script defer src="road-map.js?v=133-hazards1"></script>
+<script defer src="admin.js?v=133-hazards1"></script>
 <title>MotoKaze Admin</title>
 </head>
 <body>
@@ -108,24 +108,43 @@
   </section>
   <section class="card dashboard road-admin" id="road-hazards" aria-labelledby="road-hazards-title">
     <div class="title"><div><p class="eyebrow">Community safety</p><h2 id="road-hazards-title">Road Hazards</h2></div></div>
-    <form id="road-filters" class="road-filters">
-      <label>Report ID, username or category<input name="query" maxlength="100"></label>
-      <label>Rider username or UUID<input name="rider" maxlength="100"></label>
-      <label>Rider relationship<select name="riderRole"><option value="any">Any</option><option value="reporter">Original reporter</option><option value="contributor">Contributing rider</option></select></label>
-      <label>Category<select name="kind"><option value="">All supported</option><option value="fixed_camera">Fixed Speed Camera</option><option value="police">Police</option></select></label>
-      <label>Minimum confidence<input type="number" name="minScore" min="0" max="100" step="1"></label>
-      <label>Minimum contributors<input type="number" name="minContributors" min="0" max="10000" step="1"></label>
-      <label>From (UTC)<input type="date" name="after"></label>
-      <label>Through (UTC)<input type="date" name="before"></label>
-      <label>Direction<select name="direction"><option value="">Any</option><option value="verified">Verified</option><option value="unresolved">Unknown or disputed</option></select></label>
-      <label>Review<select name="review"><option value="">Any</option><option value="reviewed">Reviewed</option><option value="pending">Needs review</option></select></label>
-      <label>Centre latitude<input type="number" name="lat" step="any" min="-90" max="90"></label>
-      <label>Centre longitude<input type="number" name="lon" step="any" min="-180" max="180"></label>
-      <label>Search radius (metres)<input name="radius" type="number" min="50" max="50000" value="5000"></label>
-      <div class="road-actions"><button type="submit">Search Reports</button><button type="reset" class="quiet">Clear Filters</button></div>
+    <div class="hazard-tabs" role="tablist" aria-label="Road Hazards sections">
+      <button id="hazard-tab-association" type="button" role="tab" aria-selected="true" aria-controls="hazard-association">Association Review<span id="camera-review-count"></span></button>
+      <button id="hazard-tab-camera" type="button" role="tab" aria-selected="false" aria-controls="hazard-camera" tabindex="-1">Camera Registry</button>
+      <button id="hazard-tab-police" type="button" role="tab" aria-selected="false" aria-controls="hazard-police" tabindex="-1">Police</button>
+    </div>
+    <div id="hazard-camera" role="tabpanel" aria-labelledby="hazard-tab-camera" hidden>
+    <div id="hazard-records">
+    <form id="road-filters">
+      <div class="hazard-search">
+        <label>Report ID or original rider username<input name="query" maxlength="100" type="search"></label>
+        <button type="submit">Search Reports</button>
+        <button type="button" id="road-clear-filters" class="quiet">Clear Filters</button>
+      </div>
+      <details id="road-advanced">
+        <summary>Advanced Filters</summary>
+        <div class="road-filters">
+          <label>Rider username or UUID<input name="rider" maxlength="100"></label>
+          <label>Rider relationship<select name="riderRole"><option value="any">Any</option><option value="reporter">Original reporter</option><option value="contributor">Contributing rider</option></select></label>
+          <label>Minimum confidence<input type="number" name="minScore" min="0" max="100" step="1"></label>
+          <label>Minimum contributors<input type="number" name="minContributors" min="0" max="10000" step="1"></label>
+          <label>Report time range<select name="period"><option value="">All Time</option><option value="today">Today</option><option value="24">Last 24 Hours</option><option value="168">Last 7 Days</option><option value="720">Last 30 Days</option><option value="custom">Custom Range</option></select></label>
+          <label>Report time zone<select name="zone"><option value="utc">UTC</option><option value="local">Administrator local time</option></select></label>
+          <label>Reported at or after<input type="datetime-local" name="after"></label>
+          <label>Reported before (exclusive)<input type="datetime-local" name="before"></label>
+          <label data-camera-filter>Effective direction coverage<select name="direction"><option value="">Any</option><option value="verified">Coverage available</option><option value="unresolved">Unknown, disputed or conflicted</option></select></label>
+          <label>Administrator review status<select name="review"><option value="">Any</option><option value="reviewed">Reviewed by administrator</option><option value="pending" id="road-review-pending-option">Unreviewed or direction conflict</option></select></label>
+          <label>Centre latitude<input type="number" name="lat" step="any" min="-90" max="90"></label>
+          <label>Centre longitude<input type="number" name="lon" step="any" min="-180" max="180"></label>
+          <label>Radius <input name="radius" type="number" step="any" min="0.05" value="5000" required></label>
+          <label>Radius unit<select name="radiusUnit"><option value="m">Metres</option><option value="km">Kilometres</option></select></label>
+        </div>
+      </details>
     </form>
+    <p id="road-applied" class="muted hazard-applied"></p>
+    <p id="police-scope" class="muted" hidden>Showing current, unexpired Police reports. Exact expiry times and expired reports are unavailable in this view.</p>
     <p id="road-status" class="muted" role="status">Search to load live data.</p>
-    <div id="road-counts" class="stats" aria-label="Matching report totals"></div>
+    <div id="road-counts" class="hazard-counts" aria-label="Current search counts"></div>
     <div id="road-results" hidden>
       <div class="road-map">
         <div class="title"><h3>Report Positions</h3><div class="road-actions">
@@ -152,7 +171,7 @@
       </div>
       <div class="table-scroll"><table class="road-table">
         <caption>Reports on this page</caption>
-        <thead><tr><th scope="col">Select</th><th scope="col">Report</th><th scope="col">Rider</th><th scope="col">Confidence</th><th scope="col">Contributors</th><th scope="col">Direction</th><th scope="col">Review</th><th scope="col">Details</th></tr></thead>
+        <thead><tr><th scope="col">Select</th><th scope="col">Report</th><th scope="col">Rider</th><th scope="col">Confidence</th><th scope="col">Contributors</th><th scope="col">Direction</th><th scope="col">Administrator Review</th><th scope="col">Location</th><th scope="col">Details</th></tr></thead>
         <tbody id="road-rows"></tbody>
       </table></div>
       <div class="road-actions">
@@ -166,23 +185,39 @@
         <button type="submit">Review Selection</button>
       </form>
     </div>
+    </div></div>
+    <div id="hazard-police" role="tabpanel" aria-labelledby="hazard-tab-police" hidden></div>
     <dialog id="road-detail" aria-labelledby="road-detail-title">
       <div class="title"><h3 id="road-detail-title">Road Report</h3><form method="dialog"><button class="quiet">Close</button></form></div>
       <div id="road-detail-content"></div>
       <button id="road-nearby" class="quiet" type="button" hidden>Find Cameras Within 300 m</button>
     </dialog>
-    <section class="road-map" aria-labelledby="camera-reviews-title">
-      <div class="title"><h3 id="camera-reviews-title">Camera Association Review</h3><span id="camera-review-count"></span></div>
-      <form class="road-actions" id="camera-review-filter">
-        <label>Rider ID or username <input name="rider" maxlength="80"></label>
-        <label>Submitted from (UTC) <input type="date" name="from"></label>
-        <label>Status <select name="state"><option value="pending">Pending Review</option><option value="associated">Associated</option><option value="published">Published</option><option value="rejected">Rejected</option><option value="">All</option></select></label>
-        <label>Ambiguity reason <select name="reason"><option value="">All</option><option value="unresolved_candidates">Unresolved candidates</option><option value="compatible_match_with_unresolved_neighbor">Unresolved neighbour</option><option value="multiple_compatible_candidates">Multiple compatible candidates</option><option value="multiple_compatible_and_unresolved_candidates">Mixed candidates</option><option value="candidate_limit">Candidate limit</option><option value="historical_resubmission">Historical resubmission</option></select></label>
-        <button>Refresh Reviews</button>
+    <section id="hazard-association" role="tabpanel" aria-labelledby="hazard-tab-association">
+      <form id="camera-review-filter">
+        <div class="hazard-search">
+          <label id="association-search-label">Rider username or UUID<input type="search" name="rider" maxlength="80"></label>
+          <button type="submit">Search Reviews</button>
+          <button id="camera-review-clear" type="button" class="quiet">Clear Filters</button>
+        </div>
+        <details>
+          <summary>Advanced Filters</summary>
+          <div class="road-filters">
+            <label>Search by<select name="searchBy"><option value="rider">Rider</option><option value="observation">Exact observation UUID</option></select></label>
+            <label>Submitted on or after (UTC)<input type="date" name="from"></label>
+            <label>Status <select name="state"><option value="pending">Pending</option><option value="associated">Associated</option><option value="published">Published</option><option value="rejected">Rejected</option><option value="">All statuses</option></select></label>
+            <label>Ambiguity reason <select name="reason"><option value="">All</option><option value="unresolved_candidates">Unresolved candidates</option><option value="compatible_match_with_unresolved_neighbor">Compatible match with unresolved neighbour</option><option value="multiple_compatible_candidates">Multiple compatible candidates</option><option value="multiple_compatible_and_unresolved_candidates">Compatible and unresolved candidates</option><option value="candidate_limit">Candidate limit</option><option value="historical_resubmission">Historical resubmission</option></select></label>
+          </div>
+        </details>
       </form>
-      <p id="camera-review-status" role="status"></p>
-      <div id="camera-review-rows"></div>
-      <div class="road-actions"><button id="camera-review-prev" type="button" disabled>Previous</button><button id="camera-review-next" type="button" disabled>Next</button></div>
+      <p id="camera-review-applied" class="muted hazard-applied"></p>
+      <p id="camera-review-status" role="status">Loading pending observations…</p>
+      <div class="table-scroll" id="camera-review-table" hidden>
+        <table class="hazard-inbox">
+          <thead><tr><th scope="col">Observation ID</th><th scope="col">Rider</th><th scope="col">Observed (local)</th><th scope="col">Submitted (local)</th><th scope="col">Ambiguity reason</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+          <tbody id="camera-review-rows"></tbody>
+        </table>
+      </div>
+      <div class="road-actions"><button id="camera-review-prev" type="button" class="quiet" hidden>Previous</button><button id="camera-review-next" type="button" class="quiet" hidden>Next</button></div>
     </section>
     <dialog id="camera-review-dialog" aria-labelledby="camera-review-title">
       <div class="title"><h3 id="camera-review-title">Compare Camera Observation</h3><form method="dialog"><button>Close</button></form></div>
@@ -206,6 +241,7 @@
         <label>Reason <input name="reason" maxlength="500"></label>
         <label><input type="checkbox" name="confirm"> I reviewed nearby cameras and confirmed this is a distinct camera.</label>
         <p id="camera-review-preview" class="muted"></p>
+        <label><input type="checkbox" name="confirmReject"> Confirm rejection of this observation.</label>
         <p id="camera-review-decision-status" role="status"></p>
         <button>Commit Decision</button>
       </form>

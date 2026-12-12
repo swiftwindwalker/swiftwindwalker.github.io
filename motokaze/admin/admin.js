@@ -288,6 +288,7 @@ const navLinks = [...document.querySelectorAll(".operations-nav a")];
 const roadNav = navLinks.find(link => link.hash === "#road-hazards");
 let currentNav = navLinks[0], navFrame;
 function highlightAdminSection(link) {
+  if (link === roadNav && !consolePanel.hidden) document.dispatchEvent(new Event("motokaze-road-open"));
   for (const item of navLinks) {
     if (item === link) item.setAttribute("aria-current", "location");
     else item.removeAttribute("aria-current");
@@ -665,6 +666,11 @@ restoreAdminSession();
   const status = get("road-status");
   const svg = get("road-plot");
   const select = new Set();
+  const tabs = ["association","camera","police"];
+  const kinds = {camera:"fixed_camera",police:"police"};
+  const fresh = () => ({draft:{},page:0,seq:0});
+  let states = {camera:fresh(),police:fresh()};
+  let active = "association", opened = false;
   let filter = {};
   let page = 0;
   let total = 0;
@@ -690,24 +696,127 @@ restoreAdminSession();
     !row.coverage ? "Unknown or disputed" : row.coverage.bidirectional ? `Both directions${row.mode ? " · Admin" : ""}` :
       `${Number(row.coverage.direction).toFixed(0)}°${row.mode ? " · Admin" : ""}`;
 
-  function typedFilters() {
-    const form = new FormData(filters);
-    const result = {};
-    for (const [key, value] of form) {
-      if (value === "" || key === "lat" || key === "lon") continue;
-      result[key] = ["minScore", "minContributors", "radius"].includes(key) ? Number(value) : value.trim();
-    }
-    if (result.after) result.after += "T00:00:00Z";
-    if (result.before) {
-      const date = new Date(result.before + "T00:00:00Z");
-      date.setUTCDate(date.getUTCDate() + 1);
-      result.before = date.toISOString();
-    }
-    const lat = form.get("lat"), lon = form.get("lon");
-    if ((lat === "") !== (lon === "")) throw new Error("Provide both latitude and longitude to search an area.");
-    if (lat !== "") result.center = {lat:Number(lat), lon:Number(lon)};
-    return result;
+  function utcTime(value, zone) {
+    if (!value) return undefined;
+    const stamp = Date.parse(value + "Z");
+    if (zone === "utc") return new Date(stamp).toISOString();
+    const minute = 60000;
+    const offsets = new Set([-36,0,36].map(hour => new Date(stamp + hour*60*minute).getTimezoneOffset()));
+    const matches = [...offsets].map(offset => new Date(stamp + offset*minute)).filter(date =>
+      new Date(date.getTime()-date.getTimezoneOffset()*minute).toISOString().slice(0,16) === value);
+    if (matches.length !== 1) throw new Error("This local time is ambiguous or does not exist. Enter the intended time in UTC.");
+    return matches[0].toISOString();
   }
+
+  function typedFilters() {
+    const fields = filters.elements;
+    const out = {kind:kinds[active]};
+    for (const key of ["query","rider","riderRole","direction","review","minScore","minContributors"]) {
+      const value = fields[key].value.trim();
+      if (value && !fields[key].disabled && (key !== "riderRole" || fields.rider.value.trim())) {
+        out[key] = ["minScore","minContributors"].includes(key) ? Number(value) : value;
+      }
+    }
+    const {period,zone,after,before,lat,lon,radius,radiusUnit} = fields;
+    if (period.value === "custom") {
+      out.after = utcTime(after.value,zone.value);
+      out.before = utcTime(before.value,zone.value);
+      if (out.after && out.before && out.after >= out.before) throw new Error("The end time must follow the start time.");
+    } else if (period.value === "today") {
+      const now = new Date();
+      if (zone.value === "utc") now.setUTCHours(0,0,0,0);
+      else now.setHours(0,0,0,0);
+      out.after = now.toISOString();
+    } else if (period.value) out.after = new Date(Date.now()-Number(period.value)*3600000).toISOString();
+    if ((lat.value === "") !== (lon.value === "")) throw new Error("Provide both latitude and longitude.");
+    if (lat.value !== "") {
+      out.center = {lat:Number(lat.value),lon:Number(lon.value)};
+      out.radius = Math.round(Number(radius.value)*(radiusUnit.value === "km" ? 1000 : 1));
+      if (out.radius < 50 || out.radius > 50000) throw new Error("Enter a radius from 50 m to 50 km.");
+      if (states[active].anchorArea) out.anchorArea = true;
+    }
+    return out;
+  }
+
+  function showFilters(value) {
+    const parts = [
+      value.query && "Search: "+value.query, value.rider && "Rider: "+value.rider+" ("+value.riderRole+")",
+      value.after && "Reported from "+value.after, value.before && "Reported before "+value.before,
+      value.center && (value.anchorArea ? "Original anchors near " : "Locations near ")+location(value.center)+" within "+value.radius+" m",
+      value.minScore != null && "Confidence ≥ "+value.minScore, value.minContributors != null && "Contributors ≥ "+value.minContributors,
+      value.direction && (value.direction === "verified" ? "Coverage available" : "Direction unresolved"),
+      value.review && (value.review === "reviewed" ? "Administrator reviewed" :
+        value.kind === "police" ? "Unreviewed by administrator" : "Unreviewed or direction conflict")
+    ];
+    get("road-applied").textContent = parts.filter(Boolean).join(" · ") || "No additional filters";
+  }
+  function syncDates() {
+    for (const key of ["after","before"]) filters.elements[key].disabled = filters.elements.period.value !== "custom";
+  }
+  function activate(next, fetchMissing = true) {
+    if (next === active) return;
+    if (active !== "association") {
+      const saved = states[active];
+      saved.draft = Object.fromEntries([...filters.elements].filter(input => input.name).map(input => [input.name,input.value]));
+      saved.expanded = get("road-advanced").open;
+      globe.clear();
+      svg.replaceChildren();
+      select.clear();
+    }
+    active = next;
+    for (const name of tabs) {
+      const button = get("hazard-tab-"+name);
+      get("hazard-"+name).hidden = name !== next;
+      button.setAttribute("aria-selected",name === next);
+      button.tabIndex = name === next ? 0 : -1;
+    }
+    if (next === "association") return;
+    const state = states[next];
+    const camera = next === "camera";
+    get("hazard-"+next).append(get("hazard-records"));
+    filters.reset();
+    for (const [key,value] of Object.entries(state.draft)) filters.elements[key].value = value;
+    get("road-advanced").open = Boolean(state.expanded);
+    filters.querySelector("[data-camera-filter]").hidden = !camera;
+    filters.elements.direction.disabled = !camera;
+    get("road-review-pending-option").textContent = camera ? "Unreviewed or direction conflict" : "Unreviewed by administrator";
+    get("police-scope").hidden = camera;
+    get("road-compare").hidden = !camera;
+    const action = get("road-review").elements.action;
+    action.value = "review";
+    for (const option of action.options) {
+      if (["direction","clear"].includes(option.value)) option.hidden = option.disabled = !camera;
+    }
+    syncDates();
+    filter = state.filter || {kind:kinds[next]};
+    page = state.page;
+    status.textContent = "";
+    if (state.data) render(state.data);
+    else {
+      reports = []; total = 0;
+      get("road-results").hidden = true;
+      get("road-counts").replaceChildren();
+      showFilters(filter);
+      if (state.loading) status.textContent = "Loading reports…";
+      else if (fetchMissing) load(page);
+    }
+  }
+  for (const [index,tab] of tabs.entries()) {
+    const button = get("hazard-tab-"+tab);
+    button.onclick = () => activate(tab);
+    button.onkeydown = event => {
+      const target = {ArrowRight:(index+1)%tabs.length,ArrowLeft:(index+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
+      if (target === undefined) return;
+      event.preventDefault();
+      activate(tabs[target]);
+      get("hazard-tab-"+tabs[target]).focus();
+    };
+  }
+  document.addEventListener("motokaze-road-open", () => {
+    if (!token || opened) return;
+    opened = true;
+    loadReviews();
+  });
 
   function displaySelection() {
     get("road-selection").textContent = `${select.size} of ${reports.length} selected on this page`;
@@ -749,21 +858,23 @@ restoreAdminSession();
     }
   }
 
+  const utcReportDate = new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short",timeZone:"UTC"});
   function render(data) {
+    const utc = states[active].zone !== "local";
+    const reportDate = utc ? utcReportDate : published;
     reports = data.reports;
     total = data.counts.total;
     select.clear();
-    const names = {total:"Active Reports",fixed:"Fixed Cameras",police:"Police",verified:"Direction Verified",
-      unresolved:"Unknown / Disputed",reviewed:"Reviewed",pending:"Needs Review",threshold:"100+ Contributors"};
-    get("road-counts").replaceChildren();
+    showFilters(filter);
+    const names = active === "camera" ?
+      {total:"Matching cameras",verified:"Coverage available",unresolved:"Direction unresolved",pending:"Unreviewed or conflict"} :
+      {total:"Matching current Police reports"};
+    const counts = get("road-counts");
+    counts.replaceChildren();
     for (const [key,label] of Object.entries(names)) {
-      const card = document.createElement("div");
-      card.className = "card";
-      const count = document.createElement("strong"), caption = document.createElement("p");
-      count.textContent = number.format(data.counts[key]);
-      caption.textContent = label;
-      card.append(count,caption);
-      get("road-counts").append(card);
+      const item = document.createElement("span");
+      item.textContent = label + " · " + number.format(data.counts[key]);
+      counts.append(item);
     }
     const tbody = get("road-rows");
     tbody.replaceChildren();
@@ -778,9 +889,11 @@ restoreAdminSession();
         displaySelection();
       });
       tr.insertCell().append(checkbox);
-      for (const label of [`${typeName(row.kind)} · ${published.format(new Date(row.created))}`,
+      const policeStatus = row.kind === "police" ? (row.status === "disputed" ? " · Current, disputed" : " · Active") : "";
+      for (const label of [typeName(row.kind) + " · " + reportDate.format(new Date(row.created)) + (utc ? " UTC" : " local") + policeStatus,
         row.username || row.reporter || "Unattributed", `${row.score}/100`, String(row.contributors), direction(row),
-        row.conflict ? "Direction conflict" : row.existenceVerified ? "Existence verified" : row.reviewed ? "Reviewed" : "Needs review"]) {
+        [row.reviewed ? "Reviewed" : "Unreviewed",row.existenceVerified ? "Existence verified" : "Existence not verified"].join(" · "),
+        location(row.representative)]) {
         tr.insertCell().textContent = label;
       }
       const button = document.createElement("button");
@@ -791,7 +904,7 @@ restoreAdminSession();
     get("road-results").hidden = false;
     get("road-page").textContent = total ? `${page + 1}–${page + reports.length} of ${total}` : "No matching reports";
     get("road-prev").hidden = page === 0;
-    get("road-next").hidden = page + reports.length >= total;
+    get("road-next").hidden = page >= 100000 || page + reports.length >= total;
     displaySelection();
     zoom = 1;
     plot();
@@ -803,37 +916,63 @@ restoreAdminSession();
   const reviewForm = get("camera-review-decision"), reviewPlot = get("camera-review-plot");
   const reviewGlobe = roadMap(get("camera-review-map"),reviewPlot,get("camera-review-fallback"),row => chooseCamera(row.id));
   let reviewOffset = 0, currentReview, selectedCamera, decisionRetry, reviewGeneration = 0;
+  const defaultReviews = () => ({p_rider:"",p_state:"pending",p_reason:"",p_from:null});
+  let reviewApplied = defaultReviews();
   const shown = value => value == null ? "Unknown" : String(value);
   const reviewDate = value => value ? published.format(new Date(value)) : "Unknown";
 
   async function loadReviews(offset = 0) {
     const generation = ++reviewGeneration;
-    const fields = new FormData(reviewFilter);
     const status = get("camera-review-status");
+    const applied = reviewApplied;
+    status.textContent = "Loading observations…";
     try {
-      const data = await request(ops+"camera_reviews",{
-        p_rider:fields.get("rider").trim(),p_state:fields.get("state"),p_reason:fields.get("reason"),
-        p_from:fields.get("from") || null,p_offset:offset
-      });
+      const data = await request(ops+"camera_reviews",{...applied,p_offset:offset});
       if (generation !== reviewGeneration || !token) return;
+      if (offset && !data.rows.length) return loadReviews(0);
       reviewOffset = offset;
-      get("camera-review-count").textContent = `${data.pending} pending`;
+      get("camera-review-count").textContent = " ("+number.format(data.pending)+")";
       get("camera-review-prev").hidden = offset === 0;
-      get("camera-review-next").hidden = data.rows.length <= 25;
+      get("camera-review-next").hidden = data.rows.length <= 25 || offset >= 10000;
       const list = get("camera-review-rows");
       list.replaceChildren();
       for (const row of data.rows.slice(0,25)) {
-        const button = document.createElement("button");
-        button.type = "button"; button.className = "quiet";
-        button.textContent = `${row.username || row.rider} · ${reviewDate(row.submitted)} · ${row.state} · ${row.reason.replaceAll("_"," ")}`;
-        button.onclick = () => run(() => openCameraReview(row.id));
-        list.append(button);
+        const tr = list.insertRow();
+        for (const value of [row.id,row.username || row.rider,reviewDate(row.observed),reviewDate(row.submitted),
+          row.reason.replaceAll("_"," "),reviewState(row.state)]) tr.insertCell().textContent = value;
+        const actions = tr.insertCell();
+        const inspect = document.createElement("button"), copy = document.createElement("button");
+        for (const button of [inspect,copy]) { button.type = "button"; button.className = "quiet"; }
+        inspect.textContent = "Inspect";
+        inspect.onclick = () => run(() => openCameraReview(row.id));
+        copy.textContent = "Copy ID";
+        copy.onclick = async () => {
+          try { await navigator.clipboard.writeText(row.id); copy.textContent = "Copied"; }
+          catch { status.textContent = "Copy unavailable. Select the observation ID in the first column."; }
+        };
+        actions.append(inspect,copy);
       }
-      status.textContent = list.childElementCount ? "" : "No matching observations.";
+      get("camera-review-table").hidden = !list.rows.length;
+      get("camera-review-applied").textContent = [reviewState(applied.p_state),applied.p_rider && "Rider: "+applied.p_rider,
+        applied.p_reason && applied.p_reason.replaceAll("_"," "),applied.p_from && "Submitted from "+applied.p_from+" UTC"
+      ].filter(Boolean).join(" · ");
+      status.textContent = list.rows.length ?
+        "Matching observations "+(offset+1)+"–"+(offset+list.rows.length)+(data.rows.length>25 ? " · More results available" : "") :
+        "No matching observations.";
     } catch (error) {
       if (generation === reviewGeneration && token) status.textContent = error.message;
     }
   }
+
+  function reviewState(value) {
+    return {pending:"Pending",associated:"Associated",published:"Published",rejected:"Rejected","":"All statuses"}[value] || value;
+  }
+  function syncAssociationSearch() {
+    const exact = reviewFilter.elements.searchBy.value === "observation";
+    get("association-search-label").firstChild.textContent = exact ? "Exact observation UUID" : "Rider username or UUID";
+    for (const key of ["from","state","reason"]) reviewFilter.elements[key].disabled = exact;
+  }
+  reviewFilter.elements.searchBy.onchange = syncAssociationSearch;
 
   function chooseCamera(id) {
     selectedCamera = id;
@@ -844,6 +983,8 @@ restoreAdminSession();
   }
   function updateDecision() {
     const action = reviewForm.elements.action.value;
+    reviewForm.elements.confirm.closest("label").hidden = action !== "publish";
+    reviewForm.elements.confirmReject.closest("label").hidden = action !== "reject";
     const chosen = currentReview?.candidates.find(row => row.id === selectedCamera);
     const preview = action !== "associate" ? "" : chosen
       ? `Associate with ${chosen.id}. ${chosen.positionEligible ? "Eligible for weighted position improvement with the current evidence." : "Evidence only. This sample does not qualify for position weighting."}`
@@ -877,23 +1018,52 @@ restoreAdminSession();
     plot(points,reviewPlot,1);
     reviewGlobe.render(points,true);
   }
-  reviewFilter.onsubmit = event => { event.preventDefault(); run(() => loadReviews()); };
-  get("camera-review-prev").onclick = () => run(() => loadReviews(Math.max(0,reviewOffset-25)));
-  get("camera-review-next").onclick = () => run(() => loadReviews(Math.min(10000,reviewOffset+25)));
+  reviewFilter.onsubmit = event => {
+    event.preventDefault();
+    const fields = reviewFilter.elements, value = fields.rider.value.trim();
+    if (fields.searchBy.value === "observation") {
+      const status = get("camera-review-status");
+      if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value)) {
+        status.textContent = "Enter a complete observation UUID.";
+        return;
+      }
+      run(async () => {
+        try { await openCameraReview(value); }
+        catch (error) { status.textContent = error.message; }
+      });
+      return;
+    }
+    reviewApplied = {p_rider:value,p_state:fields.state.value,p_reason:fields.reason.value,p_from:fields.from.value || null};
+    loadReviews();
+  };
+  get("camera-review-clear").onclick = () => {
+    reviewFilter.reset();
+    syncAssociationSearch();
+    reviewApplied = defaultReviews();
+    loadReviews();
+  };
+  get("camera-review-prev").onclick = () => loadReviews(Math.max(0,reviewOffset-25));
+  get("camera-review-next").onclick = () => loadReviews(reviewOffset+25);
   get("camera-review-fit").onclick = () => reviewGlobe.fit();
   reviewForm.elements.action.onchange = updateDecision;
   reviewDialog.addEventListener("close", () => { reviewGlobe.clear(); reviewPlot.replaceChildren(); currentReview = undefined; });
-  get("camera-review-consolidate").onclick = () => {
-    const point = currentReview.point;
-    reviewDialog.close();
+  function nearbyCameras(point) {
+    activate("camera",false);
     filters.reset();
+    get("road-advanced").open = true;
     filters.elements.lat.value = point.lat;
     filters.elements.lon.value = point.lon;
     filters.elements.radius.value = 300;
-    filters.elements.kind.value = "fixed_camera";
-    filter = {...typedFilters(), anchorArea:true};
+    states.camera.anchorArea = true;
+    syncDates();
+    const applied = typedFilters();
     get("road-hazards-title").scrollIntoView();
-    run(() => load(0));
+    return load(0,applied,"utc");
+  }
+  get("camera-review-consolidate").onclick = () => {
+    const point = currentReview.point;
+    reviewDialog.close();
+    run(() => nearbyCameras(point));
   };
   reviewForm.onsubmit = event => {
     event.preventDefault();
@@ -902,6 +1072,10 @@ restoreAdminSession();
     const status = get("camera-review-decision-status");
     if ((action === "associate" && !selectedCamera) || (action === "publish" && (!command.has("confirm") || !reason))) {
       status.textContent = "Select the existing camera, or confirm the distinct camera and record your reason.";
+      return;
+    }
+    if (action === "reject" && !command.has("confirmReject")) {
+      status.textContent = "Confirm the rejection before committing.";
       return;
     }
     const payload = {p_id:currentReview.id,p_revision:currentReview.revision,p_snapshot:currentReview.snapshot,
@@ -913,7 +1087,7 @@ restoreAdminSession();
         await request(ops+"camera_decide",{...payload,p_request:decisionRetry.id});
         reviewDialog.close();
         await loadReviews(reviewOffset);
-        if (reports.length && ["associate","publish"].includes(action)) await load(page);
+        if (["associate","publish"].includes(action)) states.camera.data = null;
       } catch (error) { status.textContent = error.message; }
     });
   };
@@ -927,20 +1101,40 @@ restoreAdminSession();
     get("camera-review-count").textContent = "";
     get("camera-review-status").textContent = "";
     reviewFilter.reset();
+    syncAssociationSearch();
+    reviewApplied = defaultReviews();
+    get("camera-review-table").hidden = true;
+    get("camera-review-applied").textContent = "";
+    get("camera-review-prev").hidden = get("camera-review-next").hidden = true;
     reviewForm.reset();
     decisionRetry = undefined; currentReview = undefined; selectedCamera = undefined;
   });
 
-  async function load(offset) {
-    status.textContent = "Loading road reports…";
+  async function load(offset, applied = filter, zone = states[active]?.zone || "utc") {
+    const tab = active, state = states[tab], sequence = ++state.seq;
+    state.loading = true;
+    // Keep applied criteria and cached data synchronized even when a request fails.
+    status.textContent = "Loading reports…";
     try {
-      const data = await request(ops+"road_hazards",{p_filter:filter,p_offset:offset});
-      if (offset && !data.reports.length) { await load(0); return; }
+      const data = await request(ops+"road_hazards",{p_filter:applied,p_offset:offset});
+      if (!token || state !== states[tab] || state.seq !== sequence) return;
+      if (offset && !data.reports.length && active === tab) return load(0,applied,zone);
+      state.page = offset;
+      state.filter = applied;
+      state.zone = zone;
+      state.data = data;
+      if (tab !== active) return;
+      filter = applied;
       page = offset;
       render(data);
-      status.textContent = "Totals reflect the current filters.";
+      status.textContent = data.counts.total ? "" : "No matching reports.";
     } catch (error) {
-      status.textContent = error.message;
+      if (tab === active && state === states[tab] && sequence === state.seq) {
+        filter = state.filter || {kind:kinds[tab]};
+        status.textContent = error.message;
+      }
+    } finally {
+      if (sequence === state.seq) state.loading = false;
     }
   }
 
@@ -992,14 +1186,8 @@ restoreAdminSession();
       const nearby = get("road-nearby");
       nearby.hidden = row.kind !== "fixed_camera";
       nearby.onclick = () => run(async () => {
-        filters.reset();
-        filters.elements.namedItem("kind").value = "fixed_camera";
-        filters.elements.namedItem("lat").value = row.original.lat;
-        filters.elements.namedItem("lon").value = row.original.lon;
-        filters.elements.namedItem("radius").value = 300;
-        filter = {...typedFilters(),anchorArea:true};
         get("road-detail").close();
-        await load(0);
+        await nearbyCameras(row.original);
       });
       get("road-detail").showModal();
     });
@@ -1064,10 +1252,22 @@ restoreAdminSession();
     });
   };
 
-  filters.addEventListener("submit", e => {
-    e.preventDefault();
-    run(async () => { filter = typedFilters(); await Promise.all([load(0),loadReviews()]); });
+  filters.elements.period.onchange = syncDates;
+  filters.addEventListener("input", event => {
+    if (["lat","lon","radius","radiusUnit"].includes(event.target.name) && states[active]) states[active].anchorArea = false;
   });
+  filters.addEventListener("submit", event => {
+    event.preventDefault();
+    try {
+      load(0,typedFilters(),filters.elements.zone.value);
+    } catch (error) { status.textContent = error.message; }
+  });
+  get("road-clear-filters").onclick = () => {
+    filters.reset();
+    syncDates();
+    states[active].anchorArea = false;
+    load(0,{kind:kinds[active]},"utc");
+  };
   get("road-prev").onclick = () => run(() => load(Math.max(0,page - 25)));
   get("road-next").onclick = () => run(() => load(page + 25));
   get("road-select-page").onclick = () => { reports.forEach(row => select.add(row.id)); displaySelection(); };
@@ -1129,6 +1329,9 @@ restoreAdminSession();
     });
   });
   document.addEventListener("motokaze-admin-session-ended", () => {
+    activate("association");
+    states = {camera:fresh(),police:fresh()};
+    opened = false;
     reports = []; filter = {}; page = 0; total = 0; pendingReview = undefined; previousSave = undefined;
     get("road-detail").close(); get("road-confirm").close(); get("road-merge").close();
     get("road-compare-details").replaceChildren(); get("road-canonical").replaceChildren();
