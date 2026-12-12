@@ -206,3 +206,33 @@ main:has(#console:not([hidden])) .auth-header { display:none; }
   .distribution { grid-template-columns:120px minmax(0,1fr); }
   #distribution-chart { width:120px; height:120px; }
 }
+
+.road-admin { scroll-margin-top: 24px; }
+.road-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:12px; }
+.road-filters label,.road-actions label { margin:0; }
+.road-actions { display:flex; flex-wrap:wrap; align-items:end; gap:10px; margin-block:14px; }
+.road-table td:first-child input { width:20px; height:20px; margin:0; }
+.road-map { margin:16px 0; border:1px solid var(--border); border-radius:14px; padding:12px; }
+#road-plot { width:100%; max-height:360px; border:1px solid var(--border); border-radius:10px; background:color-mix(in srgb,currentColor 5%,transparent); }
+#road-plot .road-link { stroke:currentColor; stroke-dasharray:3 2; }
+#road-plot .road-original { stroke:currentColor; fill:none; }
+#road-plot .road-marker { fill:#8d70e0; stroke:currentColor; stroke-width:1.2; cursor:pointer; }
+#road-plot .road-marker.police { fill:#579ad9; }
+#road-plot .road-marker:focus { stroke-width:3; outline:none; }
+#road-detail,#road-confirm { max-height:82vh; width:min(760px,92vw); overflow:auto; }
+#road-detail-content td { overflow-wrap:anywhere; }
+#road-directions fieldset { margin:12px 0; border:1px solid var(--border); border-radius:10px; }
+
+@media(prefers-color-scheme:light) {
+  .road-admin { color-scheme:light; --border:#c9d4cc; --muted:#42574a; --accent:#507e31;
+    color:#19291e; background:#f7fbf8; }
+  .road-admin :is(input,select,dialog) { color:#19291e; background:#fff; border-color:var(--border); }
+  .road-admin button:not(.quiet) { color:white; }
+  .road-admin button.quiet:hover { background:#dfede3; color:#19291e; }
+  .road-admin .card { background:#edf5ef; }
+  .road-admin :is(td,th,caption) { color:#19291e; background:transparent; border-color:var(--border); }
+}
+
+#road-merge { width:min(900px,calc(100% - 24px)); max-height:85dvh; }
+#road-compare-details > h4 { overflow-wrap:anywhere; margin-top:1.5rem; }
+#road-merge-confirmed { justify-self:start; }

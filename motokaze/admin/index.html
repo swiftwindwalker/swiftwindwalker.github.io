@@ -46,6 +46,7 @@
       <a href="#deleted-accounts">Deleted Accounts</a>
       <a href="#membership-report">Membership</a>
       <a href="#ride-activity">Ride Activity</a>
+      <a href="#road-hazards">Road Hazards</a>
       <a href="#notification-panel">Notifications</a>
       <a href="#settings">Operations</a>
       <a href="#account-controls">Security</a>
@@ -100,6 +101,84 @@
       <p id="rider-status" role="status"></p>
       <div class="table-scroll"><table id="rider-rows"><caption>Matching usernames</caption></table></div>
       <button type="button" id="rider-next" class="quiet" hidden>Next 50</button>
+    </dialog>
+  </section>
+  <section class="card dashboard road-admin" id="road-hazards" aria-labelledby="road-hazards-title">
+    <div class="title"><div><p class="eyebrow">Community safety</p><h2 id="road-hazards-title">Road Hazards</h2></div></div>
+    <form id="road-filters" class="road-filters">
+      <label>Report ID, username or category<input name="query" maxlength="100"></label>
+      <label>Rider username or UUID<input name="rider" maxlength="100"></label>
+      <label>Rider relationship<select name="riderRole"><option value="any">Any</option><option value="reporter">Original reporter</option><option value="contributor">Contributing rider</option></select></label>
+      <label>Category<select name="kind"><option value="">All supported</option><option value="fixed_camera">Fixed Speed Camera</option><option value="police">Police</option></select></label>
+      <label>Minimum confidence<input type="number" name="minScore" min="0" max="100" step="1"></label>
+      <label>Minimum contributors<input type="number" name="minContributors" min="0" max="10000" step="1"></label>
+      <label>From (UTC)<input type="date" name="after"></label>
+      <label>Through (UTC)<input type="date" name="before"></label>
+      <label>Direction<select name="direction"><option value="">Any</option><option value="verified">Verified</option><option value="unresolved">Unknown or disputed</option></select></label>
+      <label>Review<select name="review"><option value="">Any</option><option value="reviewed">Reviewed</option><option value="pending">Needs review</option></select></label>
+      <label>Centre latitude<input type="number" name="lat" step="any" min="-90" max="90"></label>
+      <label>Centre longitude<input type="number" name="lon" step="any" min="-180" max="180"></label>
+      <label>Search radius (metres)<input name="radius" type="number" min="50" max="50000" value="5000"></label>
+      <div class="road-actions"><button type="submit">Search Reports</button><button type="reset" class="quiet">Clear Filters</button></div>
+    </form>
+    <p id="road-status" class="muted" role="status">Search to load live data.</p>
+    <div id="road-counts" class="stats" aria-label="Matching report totals"></div>
+    <div id="road-results" hidden>
+      <div class="road-map">
+        <div class="title"><h3>Report Positions</h3><div class="road-actions">
+          <button class="quiet" id="road-zoom-in" type="button" aria-label="Zoom in">+</button>
+          <button class="quiet" id="road-zoom-out" type="button" aria-label="Zoom out">−</button>
+          <button class="quiet" id="road-zoom-reset" type="button">Fit Page</button>
+        </div></div>
+        <svg id="road-plot" viewBox="0 0 640 260" role="group" aria-label="Report positions plotted by latitude and longitude"></svg>
+        <p class="muted">Coordinate plot for this page. Rings show original positions and dots show representative positions. Select a marker or use the report list for details.</p>
+      </div>
+      <div class="road-actions">
+        <button id="road-select-page" class="quiet" type="button">Select This Page</button>
+        <button id="road-clear-selection" class="quiet" type="button">Clear Selection</button>
+        <button id="road-compare" class="quiet" type="button">Compare 2 Cameras</button>
+        <span id="road-selection" role="status"></span>
+      </div>
+      <div class="table-scroll"><table class="road-table">
+        <caption>Reports on this page</caption>
+        <thead><tr><th scope="col">Select</th><th scope="col">Report</th><th scope="col">Rider</th><th scope="col">Confidence</th><th scope="col">Contributors</th><th scope="col">Direction</th><th scope="col">Review</th><th scope="col">Details</th></tr></thead>
+        <tbody id="road-rows"></tbody>
+      </table></div>
+      <div class="road-actions">
+        <button id="road-prev" class="quiet" type="button">Previous Page</button>
+        <button id="road-next" class="quiet" type="button">Next Page</button>
+        <span id="road-page"></span>
+      </div>
+      <form id="road-review" class="road-actions">
+        <label>Review action<select name="action"><option value="review">Mark Reviewed</option><option value="existence">Verify Existence</option><option value="direction">Set Camera Direction</option><option value="clear">Clear Admin Direction</option></select></label>
+        <label>Review reason<input name="reason" maxlength="300"></label>
+        <button type="submit">Review Selection</button>
+      </form>
+    </div>
+    <dialog id="road-detail" aria-labelledby="road-detail-title">
+      <div class="title"><h3 id="road-detail-title">Road Report</h3><form method="dialog"><button class="quiet">Close</button></form></div>
+      <div id="road-detail-content"></div>
+      <button id="road-nearby" class="quiet" type="button" hidden>Find Cameras Within 300 m</button>
+    </dialog>
+    <dialog id="road-merge" aria-labelledby="road-merge-title">
+      <h3 id="road-merge-title">Review Possible Duplicate Cameras</h3>
+      <p>Consolidate only when both records describe the same physical camera. The other report ID will remain in its history.</p>
+      <div id="road-compare-details"></div>
+      <form id="road-merge-form">
+        <label>Keep as the canonical camera<select id="road-canonical" required></select></label>
+        <label>Why are these the same camera?<input id="road-merge-reason" maxlength="300" required></label>
+        <label><input id="road-merge-confirmed" type="checkbox" required> I verified these are the same physical camera.</label>
+        <p id="road-merge-status" role="status"></p>
+        <div class="road-actions"><button id="road-merge-cancel" class="quiet" type="button">Cancel</button><button type="submit">Consolidate Cameras</button></div>
+      </form>
+    </dialog>
+    <dialog id="road-confirm" aria-labelledby="road-confirm-title">
+      <form id="road-confirm-form">
+        <h3 id="road-confirm-title">Confirm Review</h3>
+        <p id="road-confirm-copy"></p>
+        <div id="road-directions"></div>
+        <div class="road-actions"><button type="button" id="road-confirm-cancel" class="quiet">Cancel</button><button type="submit">Apply Review</button></div>
+      </form>
     </dialog>
   </section>
   <section class="card dashboard">

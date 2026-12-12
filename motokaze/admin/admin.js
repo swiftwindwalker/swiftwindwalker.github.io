@@ -131,6 +131,7 @@ function clearSession() {
   get("deleted-list").replaceChildren();
   get("setup-key").value = "";
   get("enrollment").hidden = true;
+  document.dispatchEvent(new Event("motokaze-admin-session-ended"));
   show(login);
 }
 function populate(settings) {
@@ -626,3 +627,328 @@ async function restoreAdminSession() {
 }
 get("boot-retry").onclick = restoreAdminSession;
 restoreAdminSession();
+
+// Road Hazard reviews share the authenticated admin client's explicit request flow.
+{
+  const filters = get("road-filters");
+  const status = get("road-status");
+  const svg = get("road-plot");
+  const select = new Set();
+  let filter = {};
+  let page = 0;
+  let total = 0;
+  let reports = [];
+  let zoom = 1;
+  let pendingReview;
+  let previousSave;
+  let mergeRows = [];
+  let mergeRequest;
+
+  const typeName = code => code === "fixed_camera" ? "Fixed Speed Camera" : "Police";
+  const location = position => position ? `${Number(position.lat).toFixed(6)}, ${Number(position.lon).toFixed(6)}` : "—";
+  const direction = row => row.kind === "police" ? "—" : row.conflict ? "Conflict under review" :
+    !row.coverage ? "Unknown or disputed" : row.coverage.bidirectional ? `Both directions${row.mode ? " · Admin" : ""}` :
+      `${Number(row.coverage.direction).toFixed(0)}°${row.mode ? " · Admin" : ""}`;
+
+  function typedFilters() {
+    const form = new FormData(filters);
+    const result = {};
+    for (const [key, value] of form) {
+      if (value === "" || key === "lat" || key === "lon") continue;
+      result[key] = ["minScore", "minContributors", "radius"].includes(key) ? Number(value) : value.trim();
+    }
+    if (result.after) result.after += "T00:00:00Z";
+    if (result.before) {
+      const date = new Date(result.before + "T00:00:00Z");
+      date.setUTCDate(date.getUTCDate() + 1);
+      result.before = date.toISOString();
+    }
+    const lat = form.get("lat"), lon = form.get("lon");
+    if ((lat === "") !== (lon === "")) throw new Error("Provide both latitude and longitude to search an area.");
+    if (lat !== "") result.center = {lat:Number(lat), lon:Number(lon)};
+    return result;
+  }
+
+  function displaySelection() {
+    get("road-selection").textContent = `${select.size} of ${reports.length} selected on this page`;
+    for (const checkbox of get("road-rows").querySelectorAll("input[type=checkbox]")) checkbox.checked = select.has(checkbox.value);
+  }
+
+  function plot() {
+    svg.replaceChildren();
+    const ns = "http://www.w3.org/2000/svg";
+    const moved = reports.filter(row => row.original && row.representative);
+    if (!moved.length) return;
+    const ref = Number(moved[0].representative.lon);
+    const lon = value => ((Number(value) - ref + 540) % 360) - 180;
+    const points = moved.flatMap(row => [row.original, row.representative]);
+    const aa = points.map(p => Number(p.lat)), bb = points.map(p => lon(p.lon));
+    const lat0 = (Math.min(...aa) + Math.max(...aa)) / 2;
+    const lon0 = (Math.min(...bb) + Math.max(...bb)) / 2;
+    const units = Math.max(0.00008, Math.max(...aa) - Math.min(...aa),
+      (Math.max(...bb) - Math.min(...bb)) * Math.cos(lat0 * Math.PI / 180) * 0.42);
+    const xy = p => [320 + (lon(p.lon) - lon0) * Math.cos(lat0 * Math.PI / 180) * 206 * zoom / units,
+      130 - (Number(p.lat) - lat0) * 206 * zoom / units];
+    const item = (tag, attributes) => {
+      const node = document.createElementNS(ns, tag);
+      for (const [key,value] of Object.entries(attributes)) node.setAttribute(key,value);
+      svg.append(node);
+      return node;
+    };
+    for (const row of moved) {
+      const [x1,y1] = xy(row.original), [x,y] = xy(row.representative);
+      item("line",{x1,y1,x2:x,y2:y,class:"road-link"});
+      item("circle",{cx:x1,cy:y1,r:9,class:"road-original"});
+      const marker = item("circle",{cx:x,cy:y,r:6,class:`road-marker ${row.kind === "police" ? "police" : ""}`,
+        role:"button",tabindex:"0","aria-label":`${typeName(row.kind)}, ${row.id}`});
+      marker.addEventListener("click", () => detail(row));
+      marker.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); detail(row); }
+      });
+    }
+  }
+
+  function render(data) {
+    reports = data.reports;
+    total = data.counts.total;
+    select.clear();
+    const names = {total:"Active Reports",fixed:"Fixed Cameras",police:"Police",verified:"Direction Verified",
+      unresolved:"Unknown / Disputed",reviewed:"Reviewed",pending:"Needs Review",threshold:"100+ Contributors"};
+    get("road-counts").replaceChildren();
+    for (const [key,label] of Object.entries(names)) {
+      const card = document.createElement("div");
+      card.className = "card";
+      const count = document.createElement("strong"), caption = document.createElement("p");
+      count.textContent = number.format(data.counts[key]);
+      caption.textContent = label;
+      card.append(count,caption);
+      get("road-counts").append(card);
+    }
+    const tbody = get("road-rows");
+    tbody.replaceChildren();
+    for (const row of reports) {
+      const tr = tbody.insertRow();
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.value = row.id;
+      checkbox.setAttribute("aria-label", `Select ${typeName(row.kind)} ${row.id}`);
+      checkbox.addEventListener("change", () => {
+        if (checkbox.checked) select.add(row.id); else select.delete(row.id);
+        displaySelection();
+      });
+      tr.insertCell().append(checkbox);
+      for (const label of [`${typeName(row.kind)} · ${published.format(new Date(row.created))}`,
+        row.username || row.reporter || "Unattributed", `${row.score}/100`, String(row.contributors), direction(row),
+        row.conflict ? "Direction conflict" : row.existenceVerified ? "Existence verified" : row.reviewed ? "Reviewed" : "Needs review"]) {
+        tr.insertCell().textContent = label;
+      }
+      const button = document.createElement("button");
+      button.type = "button"; button.className = "quiet"; button.textContent = "Inspect";
+      button.addEventListener("click", () => detail(row));
+      tr.insertCell().append(button);
+    }
+    get("road-results").hidden = false;
+    get("road-page").textContent = total ? `${page + 1}–${page + reports.length} of ${total}` : "No matching reports";
+    get("road-prev").hidden = page === 0;
+    get("road-next").hidden = page + reports.length >= total;
+    displaySelection();
+    zoom = 1;
+    plot();
+  }
+
+  async function load(offset) {
+    status.textContent = "Loading road reports…";
+    try {
+      const data = await request(ops+"road_hazards",{p_filter:filter,p_offset:offset});
+      if (offset && !data.reports.length) { await load(0); return; }
+      page = offset;
+      render(data);
+      status.textContent = "Totals reflect the current filters.";
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  }
+
+  function detailTable(parent, caption, headers, values) {
+    const title = document.createElement("h4");
+    title.textContent = caption;
+    parent.append(title);
+    if (!values.length) { parent.append(document.createTextNode("None recorded.")); return; }
+    const wrap = document.createElement("div"), table = document.createElement("table");
+    wrap.className = "table-scroll";
+    const head = table.createTHead().insertRow();
+    for (const value of headers) {
+      const th = document.createElement("th"); th.scope = "col"; th.textContent = value; head.append(th);
+    }
+    const body = table.createTBody();
+    for (const row of values) {
+      const tr = body.insertRow();
+      for (const value of row) tr.insertCell().textContent = String(value ?? "—");
+    }
+    wrap.append(table);
+    parent.append(wrap);
+  }
+
+  function appendEvidence(content,data) {
+      const name = value => value.username || value.rider || value.staff || "Unavailable";
+      detailTable(content,"Original records",["Report ID","Rider","Original","Representative","Score","Reported"],
+        (data.origins || []).map(v => [v.id,v.username || v.reporter,location(v.original),location(v.representative),
+          `${v.score}/100`,published.format(new Date(v.created))]));
+      detailTable(content,"Reporting history · latest 50",["Report ID","Observation ID","Rider","Submitted"],
+        (data.history || []).map(v => [v.hazard,v.id,name(v),published.format(new Date(v.created))]));
+      detailTable(content,"Directional evidence",["Report ID","Rider","Observation","Captured"],data.direction.map(v => [v.hazard,name(v),v.bidirectional?"Both directions":`${v.bearing}°`,published.format(new Date(v.observed))]));
+      detailTable(content,"Representative observations",["Rider","Offset east (m)","Offset north (m)","Samples","Captured"],data.location.map(v => [name(v),Number(v.east).toFixed(1),Number(v.north).toFixed(1),v.samples,published.format(new Date(v.observed))]));
+      detailTable(content,"Independent contributions · first 50",["Rider","Existence vote"],data.contributors.map(v => [name(v),v.vote]));
+      detailTable(content,"Review audit · latest 30",["Administrator","Action","Before / after","Position","Reason","Date"],
+        data.audit.map(v => [name(v),v.action,`${JSON.stringify(v.before_coverage)} → ${JSON.stringify(v.after_coverage)}`,
+          `${location(v.before_point)} → ${location(v.after_point)}`,v.reason,published.format(new Date(v.created))]));
+  }
+
+  function detail(row) {
+    run(async () => {
+      const data = await request(ops+"road_hazard_detail",{p_hazard:row.id});
+      const content = get("road-detail-content");
+      content.replaceChildren();
+      get("road-detail-title").textContent = typeName(row.kind);
+      const summary = document.createElement("p");
+      summary.textContent = `${row.id} · Original ${location(row.original)} · Representative ${location(row.representative)}`;
+      content.append(summary);
+      appendEvidence(content,data);
+      const nearby = get("road-nearby");
+      nearby.hidden = row.kind !== "fixed_camera";
+      nearby.onclick = () => run(async () => {
+        filters.reset();
+        filters.elements.namedItem("kind").value = "fixed_camera";
+        filters.elements.namedItem("lat").value = row.original.lat;
+        filters.elements.namedItem("lon").value = row.original.lon;
+        filters.elements.namedItem("radius").value = 300;
+        filter = {...typedFilters(),anchorArea:true};
+        get("road-detail").close();
+        await load(0);
+      });
+      get("road-detail").showModal();
+    });
+  }
+
+  get("road-compare").onclick = () => run(async () => {
+    const rows = reports.filter(row => select.has(row.id));
+    if (rows.length !== 2 || rows.some(row => row.kind !== "fixed_camera")) {
+      status.textContent = "Select exactly two fixed cameras on this page.";
+      return;
+    }
+    const data = await Promise.all(rows.map(row => request(ops+"road_hazard_detail",{p_hazard:row.id})));
+    const content = get("road-compare-details"), chooser = get("road-canonical");
+    get("road-merge-form").reset();
+    get("road-merge-status").textContent = "";
+    content.replaceChildren();
+    chooser.replaceChildren(new Option("Choose a camera", ""));
+    for (const [i,row] of rows.entries()) {
+      const heading = document.createElement("h4"), summary = document.createElement("p");
+      heading.textContent = `${row.id} · ${row.username || row.reporter || "Unknown rider"}`;
+      summary.textContent = `Original ${location(row.original)} · Representative ${location(row.representative)} · Confidence ${row.score}/100 · ${row.contributors} contributors · ${direction(row)}`;
+      content.append(heading,summary);
+      appendEvidence(content,data[i]);
+      chooser.add(new Option(`${row.id} · ${location(row.original)}`,row.id));
+    }
+    mergeRows = rows;
+    mergeRequest = undefined;
+    get("road-merge").showModal();
+  });
+  get("road-merge-cancel").onclick = () => get("road-merge").close();
+  get("road-merge-form").onsubmit = event => {
+    event.preventDefault();
+    const keep = mergeRows.find(row => row.id === get("road-canonical").value);
+    const prior = mergeRows.find(row => row.id !== keep?.id);
+    const reason = get("road-merge-reason").value.trim();
+    if (!keep || !prior || !reason || !get("road-merge-confirmed").checked) return;
+    const payload = {p_keep:keep.id,p_prior:prior.id,p_keep_revision:keep.revision,
+      p_prior_revision:prior.revision,p_reason:reason};
+    const fingerprint = JSON.stringify(payload);
+    if (mergeRequest?.fingerprint !== fingerprint) mergeRequest = {fingerprint,id:crypto.randomUUID()};
+    run(async () => {
+      const feedback = get("road-merge-status");
+      feedback.textContent = "Consolidating…";
+      try { await request(ops+"consolidate_cameras",{...payload,p_request:mergeRequest.id}); }
+      catch (error) { feedback.textContent = error.message; return; }
+      get("road-merge").close();
+      mergeRows = [];
+      mergeRequest = undefined;
+      await load(page);
+      status.textContent = "Camera records consolidated.";
+    });
+  };
+
+  filters.addEventListener("submit", e => {
+    e.preventDefault();
+    run(async () => { filter = typedFilters(); await load(0); });
+  });
+  get("road-prev").onclick = () => run(() => load(Math.max(0,page - 25)));
+  get("road-next").onclick = () => run(() => load(page + 25));
+  get("road-select-page").onclick = () => { reports.forEach(row => select.add(row.id)); displaySelection(); };
+  get("road-clear-selection").onclick = () => { select.clear(); displaySelection(); };
+  get("road-zoom-in").onclick = () => { zoom = Math.min(8,zoom * 1.25); plot(); };
+  get("road-zoom-out").onclick = () => { zoom = Math.max(0.5,zoom / 1.25); plot(); };
+  get("road-zoom-reset").onclick = () => { zoom = 1; plot(); };
+  get("road-confirm-cancel").onclick = () => get("road-confirm").close();
+  get("road-review").addEventListener("submit", e => {
+    e.preventDefault();
+    const input = new FormData(e.currentTarget);
+    const action = input.get("action");
+    const rows = reports.filter(row => select.has(row.id));
+    if (!rows.length || (["direction","clear"].includes(action) && rows.some(row => row.kind !== "fixed_camera"))) {
+      status.textContent = rows.length ? "Select only fixed cameras for a direction change." : "Select one or more reports on this page.";
+      return;
+    }
+    pendingReview = { rows, action, reason:input.get("reason"), editors:[] };
+    get("road-confirm-copy").textContent = `Apply ${e.currentTarget.elements.action.selectedOptions[0].textContent} to ${rows.length} selected report(s)?`;
+    get("road-directions").replaceChildren();
+    if (action === "direction") {
+      for (const row of rows) {
+        const field = document.createElement("fieldset"), legend = document.createElement("legend");
+        legend.textContent = `${location(row.representative)} · ${row.id}`;
+        const mode = document.createElement("select"), bearing = document.createElement("input");
+        mode.setAttribute("aria-label","Direction for " + row.id);
+        bearing.setAttribute("aria-label","Compass bearing for " + row.id);
+        bearing.type = "number"; bearing.min = 0; bearing.max = 359.9; bearing.step = 0.1;
+        for (const [value,label] of [["","Choose direction"],["one_way","One way"],["both","Both directions"],["unknown","Unknown"]]) {
+          const opt = document.createElement("option"); opt.value = value; opt.textContent = label; mode.append(opt);
+        }
+        mode.required = true; bearing.hidden = true;
+        mode.onchange = () => { bearing.required = mode.value === "one_way"; bearing.hidden = !bearing.required; };
+        field.append(legend,mode,bearing);
+        get("road-directions").append(field);
+        pendingReview.editors.push({mode,bearing});
+      }
+    }
+    get("road-confirm").showModal();
+  });
+  get("road-confirm-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const {rows,action,reason,editors} = pendingReview;
+    const changes = rows.map((row,i) => {
+      const value = {id:row.id,revision:row.revision,action,reason};
+      if (action === "direction") {
+        value.mode = editors[i].mode.value;
+        if (value.mode === "one_way") value.bearing = Number(editors[i].bearing.value);
+      }
+      return value;
+    });
+    const fingerprint = JSON.stringify(changes);
+    if (previousSave?.fingerprint !== fingerprint) previousSave = {fingerprint,id:crypto.randomUUID()};
+    run(async () => {
+      await request(ops+"review_road_hazards",{p_request:previousSave.id,p_changes:changes});
+      get("road-confirm").close();
+      previousSave = undefined;
+      await load(page);
+    });
+  });
+  document.addEventListener("motokaze-admin-session-ended", () => {
+    reports = []; filter = {}; page = 0; total = 0; pendingReview = undefined; previousSave = undefined;
+    get("road-detail").close(); get("road-confirm").close(); get("road-merge").close();
+    get("road-compare-details").replaceChildren(); get("road-canonical").replaceChildren();
+    get("road-merge-form").reset(); mergeRows = []; mergeRequest = undefined;
+    get("road-detail-content").replaceChildren(); get("road-rows").replaceChildren(); get("road-counts").replaceChildren();
+    svg.replaceChildren(); select.clear(); filters.reset(); get("road-results").hidden = true;
+    status.textContent = "Search to load live data.";
+  });
+}
