@@ -236,3 +236,29 @@ main:has(#console:not([hidden])) .auth-header { display:none; }
 #road-merge { width:min(900px,calc(100% - 24px)); max-height:85dvh; }
 #road-compare-details > h4 { overflow-wrap:anywhere; margin-top:1.5rem; }
 #road-merge-confirmed { justify-self:start; }
+
+.road-map { position:relative; }
+.road-geography { width:100%; height:clamp(260px,48vh,480px); isolation:isolate; border-radius:10px; background:#202834; }
+.road-geography.tiles-unavailable { position:absolute; width:calc(100% - 24px); visibility:hidden; pointer-events:none; }
+#road-compare-geography { height:320px; }
+#road-compare-plot { width:100%; max-height:280px; }
+#road-compare-plot .road-link { stroke:currentColor; }
+#road-compare-plot .road-original { stroke:currentColor; fill:none; }
+#road-compare-plot .road-marker { fill:#a882ef; stroke:#fff; }
+.road-location-icon { display:grid; place-items:center; }
+.road-location-dot { display:grid; place-items:center; width:29px; height:29px; border-radius:50%; }
+.road-location-dot.original { border:2px solid var(--marker-color); background:#fff7; box-shadow:0 0 0 1px white; }
+.road-location-dot.selected { outline:3px solid #edac25; }
+.road-location-dot .representative { display:grid; place-items:center; width:17px; height:17px; border:1.5px solid white; border-radius:50%; color:white; background:var(--marker-color); font-weight:700; }
+.road-location-dot.grouped .representative { min-width:20px; height:20px; }
+.road-direction { display:block; color:#121d30; text-shadow:0 0 2px white; text-align:center; }
+.road-geography .leaflet-popup-content button { display:block; margin:4px 0; font-size:.76rem; padding:6px 9px; }
+#camera-review-dialog { width:min(850px, calc(100% - 28px)); max-height:90vh; }
+#camera-review-rows { display:grid; gap:6px; }
+#camera-review-rows button { justify-self:start; text-align:left; }
+#camera-review-candidates label { display:block; padding:9px; border-bottom:1px solid var(--border); }
+#camera-review-plot { width:100%; }
+#camera-review-plot .road-link { stroke:currentColor; }
+#camera-review-plot .road-original { stroke:currentColor; fill:none; }
+#camera-review-plot .road-marker { fill:#ad75fc; }
+#camera-review-plot .road-marker.incoming { fill:#ff9d52; }

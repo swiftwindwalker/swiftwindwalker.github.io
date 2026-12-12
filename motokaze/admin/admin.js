@@ -643,6 +643,15 @@ restoreAdminSession();
   let previousSave;
   let mergeRows = [];
   let mergeRequest;
+  const comparePlot = get("road-compare-plot");
+  const globe = roadMap(get("road-geography"),svg,get("road-geography-note"),row => {
+    select.add(row.id);
+    displaySelection();
+    const checkbox = [...get("road-rows").querySelectorAll("input[type=checkbox]")].find(item => item.value === row.id);
+    checkbox?.focus();
+  });
+  const compareGlobe = roadMap(get("road-compare-geography"),comparePlot,get("road-compare-geography-note"));
+
 
   const typeName = code => code === "fixed_camera" ? "Fixed Speed Camera" : "Police";
   const location = position => position ? `${Number(position.lat).toFixed(6)}, ${Number(position.lon).toFixed(6)}` : "—";
@@ -672,12 +681,13 @@ restoreAdminSession();
   function displaySelection() {
     get("road-selection").textContent = `${select.size} of ${reports.length} selected on this page`;
     for (const checkbox of get("road-rows").querySelectorAll("input[type=checkbox]")) checkbox.checked = select.has(checkbox.value);
+    globe.select(select);
   }
 
-  function plot() {
-    svg.replaceChildren();
+  function plot(rows = reports, surface = svg, scale = zoom) {
+    surface.replaceChildren();
     const ns = "http://www.w3.org/2000/svg";
-    const moved = reports.filter(row => row.original && row.representative);
+    const moved = rows.filter(row => row.original && row.representative);
     if (!moved.length) return;
     const ref = Number(moved[0].representative.lon);
     const lon = value => ((Number(value) - ref + 540) % 360) - 180;
@@ -687,19 +697,19 @@ restoreAdminSession();
     const lon0 = (Math.min(...bb) + Math.max(...bb)) / 2;
     const units = Math.max(0.00008, Math.max(...aa) - Math.min(...aa),
       (Math.max(...bb) - Math.min(...bb)) * Math.cos(lat0 * Math.PI / 180) * 0.42);
-    const xy = p => [320 + (lon(p.lon) - lon0) * Math.cos(lat0 * Math.PI / 180) * 206 * zoom / units,
-      130 - (Number(p.lat) - lat0) * 206 * zoom / units];
+    const xy = p => [320 + (lon(p.lon) - lon0) * Math.cos(lat0 * Math.PI / 180) * 206 * scale / units,
+      130 - (Number(p.lat) - lat0) * 206 * scale / units];
     const item = (tag, attributes) => {
       const node = document.createElementNS(ns, tag);
       for (const [key,value] of Object.entries(attributes)) node.setAttribute(key,value);
-      svg.append(node);
+      surface.append(node);
       return node;
     };
     for (const row of moved) {
       const [x1,y1] = xy(row.original), [x,y] = xy(row.representative);
       item("line",{x1,y1,x2:x,y2:y,class:"road-link"});
       item("circle",{cx:x1,cy:y1,r:9,class:"road-original"});
-      const marker = item("circle",{cx:x,cy:y,r:6,class:`road-marker ${row.kind === "police" ? "police" : ""}`,
+      const marker = item("circle",{cx:x,cy:y,r:6,class:`road-marker ${row.incoming ? "incoming" : row.kind === "police" ? "police" : ""}`,
         role:"button",tabindex:"0","aria-label":`${typeName(row.kind)}, ${row.id}`});
       marker.addEventListener("click", () => detail(row));
       marker.addEventListener("keydown", e => {
@@ -754,7 +764,141 @@ restoreAdminSession();
     displaySelection();
     zoom = 1;
     plot();
+    globe.render(reports);
+    globe.select(select);
   }
+
+  const reviewFilter = get("camera-review-filter"), reviewDialog = get("camera-review-dialog");
+  const reviewForm = get("camera-review-decision"), reviewPlot = get("camera-review-plot");
+  const reviewGlobe = roadMap(get("camera-review-map"),reviewPlot,get("camera-review-fallback"),row => chooseCamera(row.id));
+  let reviewOffset = 0, currentReview, selectedCamera, decisionRetry, reviewGeneration = 0;
+  const shown = value => value == null ? "Unknown" : String(value);
+  const reviewDate = value => value ? published.format(new Date(value)) : "Unknown";
+
+  async function loadReviews(offset = 0) {
+    const generation = ++reviewGeneration;
+    const fields = new FormData(reviewFilter);
+    const status = get("camera-review-status");
+    try {
+      const data = await request(ops+"camera_reviews",{
+        p_rider:fields.get("rider").trim(),p_state:fields.get("state"),p_reason:fields.get("reason"),
+        p_from:fields.get("from") || null,p_offset:offset
+      });
+      if (generation !== reviewGeneration || !token) return;
+      reviewOffset = offset;
+      get("camera-review-count").textContent = `${data.pending} pending`;
+      get("camera-review-prev").hidden = offset === 0;
+      get("camera-review-next").hidden = data.rows.length <= 25;
+      const list = get("camera-review-rows");
+      list.replaceChildren();
+      for (const row of data.rows.slice(0,25)) {
+        const button = document.createElement("button");
+        button.type = "button"; button.className = "quiet";
+        button.textContent = `${row.username || row.rider} · ${reviewDate(row.submitted)} · ${row.state} · ${row.reason.replaceAll("_"," ")}`;
+        button.onclick = () => run(() => openCameraReview(row.id));
+        list.append(button);
+      }
+      status.textContent = list.childElementCount ? "" : "No matching observations.";
+    } catch (error) {
+      if (generation === reviewGeneration && token) status.textContent = error.message;
+    }
+  }
+
+  function chooseCamera(id) {
+    selectedCamera = id;
+    reviewGlobe.select(new Set([id]));
+    const control = [...get("camera-review-candidates").querySelectorAll("input")].find(radio => radio.value === id);
+    if (control) control.checked = true;
+    updateDecision();
+  }
+  function updateDecision() {
+    const action = reviewForm.elements.action.value;
+    const chosen = currentReview?.candidates.find(row => row.id === selectedCamera);
+    const preview = action !== "associate" ? "" : chosen
+      ? `Associate with ${chosen.id}. ${chosen.positionEligible ? "Eligible for weighted position improvement with the current evidence." : "Evidence only. This sample does not qualify for position weighting."}`
+      : "Select a candidate from the list or map.";
+    get("camera-review-preview").textContent = preview;
+  }
+  async function openCameraReview(id) {
+    const generation = reviewGeneration;
+    const detail = await request(ops+"camera_review",{p_id:id});
+    if (generation !== reviewGeneration || !token) return;
+    currentReview = detail;
+    selectedCamera = undefined;
+    decisionRetry = undefined;
+    reviewForm.reset();
+    reviewForm.hidden = detail.state !== "pending";
+    get("camera-review-decision-status").textContent = "";
+    const evidence = detail.evidence ? ` · Explicit direction evidence: ${shown(detail.evidence.choice)} ${detail.evidence.bearing ?? ""}` : "";
+    get("camera-review-summary").textContent = `${detail.username || detail.rider} · Observed ${reviewDate(detail.observed)} · Submitted ${reviewDate(detail.submitted)} · ${location(detail.point)} · GPS accuracy ${shown(detail.accuracy)} m · Travel heading ${shown(detail.heading)}° · ${detail.reason.replaceAll("_"," ")}${evidence}`;
+    const rows = get("camera-review-candidates");
+    rows.replaceChildren();
+    for (const candidate of detail.candidates) {
+      const label = document.createElement("label"), input = document.createElement("input");
+      input.type = "radio"; input.name = "association-candidate"; input.value = candidate.id;
+      input.onchange = () => chooseCamera(candidate.id);
+      label.append(input,document.createTextNode(` ${candidate.id} · Anchor ${candidate.distance.toFixed(1)} m · Representative ${candidate.representativeDistance.toFixed(1)} m · ${location(candidate.original)} → ${location(candidate.representative)} · Historical heading ${shown(candidate.heading)}° · Accuracy ${shown(candidate.accuracy)} m · Coverage ${direction({...candidate,kind:"fixed_camera"})} · Existence ${candidate.verified ? "verified" : "unverified"} · Confidence ${candidate.score}/100 · Reported ${reviewDate(candidate.created)} · Recent observations: ${candidate.history?.map(reviewDate).join(", ") || "Unknown"}`));
+      rows.append(label);
+    }
+    updateDecision();
+    reviewDialog.showModal();
+    const points = [{id:detail.id,original:detail.point,representative:detail.point,incoming:true},...detail.candidates];
+    plot(points,reviewPlot,1);
+    reviewGlobe.render(points,true);
+  }
+  reviewFilter.onsubmit = event => { event.preventDefault(); run(() => loadReviews()); };
+  get("camera-review-prev").onclick = () => run(() => loadReviews(Math.max(0,reviewOffset-25)));
+  get("camera-review-next").onclick = () => run(() => loadReviews(Math.min(10000,reviewOffset+25)));
+  get("camera-review-fit").onclick = () => reviewGlobe.fit();
+  reviewForm.elements.action.onchange = updateDecision;
+  reviewDialog.addEventListener("close", () => { reviewGlobe.clear(); reviewPlot.replaceChildren(); currentReview = undefined; });
+  get("camera-review-consolidate").onclick = () => {
+    const point = currentReview.point;
+    reviewDialog.close();
+    filters.reset();
+    filters.elements.lat.value = point.lat;
+    filters.elements.lon.value = point.lon;
+    filters.elements.radius.value = 300;
+    filters.elements.kind.value = "fixed_camera";
+    filter = {...typedFilters(), anchorArea:true};
+    get("road-hazards-title").scrollIntoView();
+    run(() => load(0));
+  };
+  reviewForm.onsubmit = event => {
+    event.preventDefault();
+    if (!currentReview) return;
+    const command = new FormData(reviewForm), action = command.get("action"), reason = command.get("reason").trim();
+    const status = get("camera-review-decision-status");
+    if ((action === "associate" && !selectedCamera) || (action === "publish" && (!command.has("confirm") || !reason))) {
+      status.textContent = "Select the existing camera, or confirm the distinct camera and record your reason.";
+      return;
+    }
+    const payload = {p_id:currentReview.id,p_revision:currentReview.revision,p_snapshot:currentReview.snapshot,
+      p_action:action,p_camera:action === "associate" ? selectedCamera : null,p_reason:reason};
+    const fingerprint = JSON.stringify(payload);
+    if (decisionRetry?.fingerprint !== fingerprint) decisionRetry = {fingerprint,id:crypto.randomUUID()};
+    run(async () => {
+      try {
+        await request(ops+"camera_decide",{...payload,p_request:decisionRetry.id});
+        reviewDialog.close();
+        await loadReviews(reviewOffset);
+        if (reports.length && ["associate","publish"].includes(action)) await load(page);
+      } catch (error) { status.textContent = error.message; }
+    });
+  };
+  document.addEventListener("motokaze-admin-session-ended", () => {
+    reviewGeneration++;
+    reviewDialog.close();
+    reviewGlobe.clear();
+    get("camera-review-rows").replaceChildren();
+    get("camera-review-summary").textContent = "";
+    get("camera-review-candidates").replaceChildren();
+    get("camera-review-count").textContent = "";
+    get("camera-review-status").textContent = "";
+    reviewFilter.reset();
+    reviewForm.reset();
+    decisionRetry = undefined; currentReview = undefined; selectedCamera = undefined;
+  });
 
   async function load(offset) {
     status.textContent = "Loading road reports…";
@@ -853,6 +997,16 @@ restoreAdminSession();
     mergeRows = rows;
     mergeRequest = undefined;
     get("road-merge").showModal();
+    plot(rows,comparePlot,1);
+    const [a,b] = rows.map(row => row.original);
+    const rad = Math.PI / 180;
+    const d = Math.sin((b.lat-a.lat)*rad/2)**2 + Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((b.lon-a.lon)*rad/2)**2;
+    get("road-compare-distance").textContent = `${Math.round(12742000*Math.asin(Math.sqrt(Math.min(1,d))))} m between original anchors · 300 m association radius around each anchor`;
+    compareGlobe.render(rows,true);
+  });
+  get("road-merge").addEventListener("close", () => {
+    compareGlobe.clear();
+    comparePlot.replaceChildren();
   });
   get("road-merge-cancel").onclick = () => get("road-merge").close();
   get("road-merge-form").onsubmit = event => {
@@ -880,15 +1034,15 @@ restoreAdminSession();
 
   filters.addEventListener("submit", e => {
     e.preventDefault();
-    run(async () => { filter = typedFilters(); await load(0); });
+    run(async () => { filter = typedFilters(); await Promise.all([load(0),loadReviews()]); });
   });
   get("road-prev").onclick = () => run(() => load(Math.max(0,page - 25)));
   get("road-next").onclick = () => run(() => load(page + 25));
   get("road-select-page").onclick = () => { reports.forEach(row => select.add(row.id)); displaySelection(); };
   get("road-clear-selection").onclick = () => { select.clear(); displaySelection(); };
-  get("road-zoom-in").onclick = () => { zoom = Math.min(8,zoom * 1.25); plot(); };
-  get("road-zoom-out").onclick = () => { zoom = Math.max(0.5,zoom / 1.25); plot(); };
-  get("road-zoom-reset").onclick = () => { zoom = 1; plot(); };
+  get("road-zoom-in").onclick = () => { if (!globe.zoom(1)) { zoom = Math.min(8,zoom * 1.25); plot(); } };
+  get("road-zoom-out").onclick = () => { if (!globe.zoom(-1)) { zoom = Math.max(0.5,zoom / 1.25); plot(); } };
+  get("road-zoom-reset").onclick = () => { zoom = 1; globe.fit(); plot(); };
   get("road-confirm-cancel").onclick = () => get("road-confirm").close();
   get("road-review").addEventListener("submit", e => {
     e.preventDefault();
@@ -948,6 +1102,7 @@ restoreAdminSession();
     get("road-compare-details").replaceChildren(); get("road-canonical").replaceChildren();
     get("road-merge-form").reset(); mergeRows = []; mergeRequest = undefined;
     get("road-detail-content").replaceChildren(); get("road-rows").replaceChildren(); get("road-counts").replaceChildren();
+    globe.clear(); compareGlobe.clear();
     svg.replaceChildren(); select.clear(); filters.reset(); get("road-results").hidden = true;
     status.textContent = "Search to load live data.";
   });

@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://*.supabase.co">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src https://*.supabase.co">
 <link rel="icon" href="../assets/icon.png">
+<link rel="stylesheet" href="leaflet/leaflet.css">
 <link rel="stylesheet" href="admin.css">
+<script defer src="leaflet/leaflet.js"></script>
+<script defer src="road-map.js"></script>
 <script defer src="admin.js"></script>
 <title>MotoKaze Admin</title>
 </head>
@@ -130,8 +133,10 @@
           <button class="quiet" id="road-zoom-out" type="button" aria-label="Zoom out">−</button>
           <button class="quiet" id="road-zoom-reset" type="button">Fit Page</button>
         </div></div>
+        <div id="road-geography" class="road-geography" aria-label="Report positions map" hidden></div>
+        <p id="road-geography-note" class="muted" role="status">Map tiles unavailable or loading. Showing the coordinate plot.</p>
         <svg id="road-plot" viewBox="0 0 640 260" role="group" aria-label="Report positions plotted by latitude and longitude"></svg>
-        <p class="muted">Coordinate plot for this page. Rings show original positions and dots show representative positions. Select a marker or use the report list for details.</p>
+        <p class="muted">Rings show original positions and dots show representative positions. Open a marker or cluster to select a report.</p>
       </div>
       <div class="road-actions">
         <button id="road-select-page" class="quiet" type="button">Select This Page</button>
@@ -160,9 +165,48 @@
       <div id="road-detail-content"></div>
       <button id="road-nearby" class="quiet" type="button" hidden>Find Cameras Within 300 m</button>
     </dialog>
+    <section class="road-map" aria-labelledby="camera-reviews-title">
+      <div class="title"><h3 id="camera-reviews-title">Camera Association Review</h3><span id="camera-review-count"></span></div>
+      <form class="road-actions" id="camera-review-filter">
+        <label>Rider ID or username <input name="rider" maxlength="80"></label>
+        <label>Submitted from (UTC) <input type="date" name="from"></label>
+        <label>Status <select name="state"><option value="pending">Pending Review</option><option value="associated">Associated</option><option value="published">Published</option><option value="rejected">Rejected</option><option value="">All</option></select></label>
+        <label>Ambiguity reason <select name="reason"><option value="">All</option><option value="unresolved_candidates">Unresolved candidates</option><option value="compatible_match_with_unresolved_neighbor">Unresolved neighbour</option><option value="multiple_compatible_candidates">Multiple compatible candidates</option><option value="multiple_compatible_and_unresolved_candidates">Mixed candidates</option><option value="candidate_limit">Candidate limit</option><option value="historical_resubmission">Historical resubmission</option></select></label>
+        <button>Refresh Reviews</button>
+      </form>
+      <p id="camera-review-status" role="status"></p>
+      <div id="camera-review-rows"></div>
+      <div class="road-actions"><button id="camera-review-prev" type="button" disabled>Previous</button><button id="camera-review-next" type="button" disabled>Next</button></div>
+    </section>
+    <dialog id="camera-review-dialog" aria-labelledby="camera-review-title">
+      <div class="title"><h3 id="camera-review-title">Compare Camera Observation</h3><form method="dialog"><button>Close</button></form></div>
+      <p id="camera-review-summary"></p>
+      <div class="road-map">
+        <button id="camera-review-fit" type="button" class="quiet">Fit Page</button>
+        <div id="camera-review-map" class="road-geography" aria-label="Incoming camera observation and candidates" hidden></div>
+        <p id="camera-review-fallback" class="muted">Showing the coordinate plot while tiles are unavailable.</p>
+        <svg id="camera-review-plot" viewBox="0 0 640 260" role="img" aria-label="Observation coordinate plot"></svg>
+      </div>
+      <div id="camera-review-candidates"></div>
+      <button id="camera-review-consolidate" type="button" class="quiet">Open Nearby Cameras for Consolidation</button>
+      <form id="camera-review-decision">
+        <label>Action <select name="action"><option value="associate">Associate with Existing Camera</option><option value="publish">Approve as New Camera</option><option value="reject">Reject Observation</option><option value="defer">Defer Review</option></select></label>
+        <label>Reason <input name="reason" maxlength="500"></label>
+        <label><input type="checkbox" name="confirm"> I reviewed nearby cameras and confirmed this is a distinct camera.</label>
+        <p id="camera-review-preview" class="muted"></p>
+        <p id="camera-review-decision-status" role="status"></p>
+        <button>Commit Decision</button>
+      </form>
+    </dialog>
     <dialog id="road-merge" aria-labelledby="road-merge-title">
       <h3 id="road-merge-title">Review Possible Duplicate Cameras</h3>
       <p>Consolidate only when both records describe the same physical camera. The other report ID will remain in its history.</p>
+      <div class="road-map">
+        <p id="road-compare-distance" class="muted"></p>
+        <div id="road-compare-geography" class="road-geography" aria-label="Camera comparison map" hidden></div>
+        <p id="road-compare-geography-note" class="muted">Map tiles unavailable or loading. Showing the coordinate plot.</p>
+        <svg id="road-compare-plot" viewBox="0 0 640 260" role="img" aria-label="Camera comparison positions"></svg>
+      </div>
       <div id="road-compare-details"></div>
       <form id="road-merge-form">
         <label>Keep as the canonical camera<select id="road-canonical" required></select></label>
