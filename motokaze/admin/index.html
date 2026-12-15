@@ -8,10 +8,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src https://*.supabase.co">
 <link rel="icon" href="../assets/icon.png">
 <link rel="stylesheet" href="leaflet/leaflet.css?v=137-1">
-<link rel="stylesheet" href="admin.css?v=137-1">
+<link rel="stylesheet" href="admin.css?v=137-cam1">
 <script defer src="leaflet/leaflet.js?v=137-1"></script>
-<script defer src="road-map.js?v=137-1"></script>
-<script defer src="admin.js?v=137-1"></script>
+<script defer src="road-map.js?v=137-cam1"></script>
+<script defer src="admin.js?v=137-cam1"></script>
 <title>MotoKaze Admin</title>
 </head>
 <body>
@@ -131,7 +131,7 @@
 <label>West boundary<input type="number" name="west" min="-180" max="180" step="any"></label>
 <label>East boundary<input type="number" name="east" min="-180" max="180" step="any"></label>
 <label>Accepted observation UUID<input name="observation" maxlength="36"></label>
-          <label>Existence check<select name="existence"><option value="">Any</option><option value="true">Verified</option><option value="false">Unverified</option></select></label>
+          <label>Administrator existence check<select name="existence"><option value="">Any</option><option value="true">Verified</option><option value="false">No administrator verification</option></select></label>
           <label>Country · pilot<input name="country" maxlength="100" placeholder="Exact name or code"></label>
           <label>Region · pilot<input name="region" maxlength="100" placeholder="Exact name or code"></label>
           <label>Locality · pilot<input name="locality" maxlength="100" placeholder="Exact name or code"></label>
@@ -158,6 +158,11 @@
     <p id="road-status" class="muted" role="status">Search to load live data.</p>
     <div id="road-counts" class="hazard-counts" aria-label="Current search counts"></div>
     <div id="road-results" hidden>
+      <div id="cam-tools" class="road-actions" hidden>
+        <label>Refine this page only<select id="cam-refine"><option value="">All matches</option><option value="conflict">Direction conflict</option><option value="disputed">Disputed</option><option value="missing">Missing travel heading · check page</option><option value="community">Community-derived direction</option><option value="attention">Needs attention · unreviewed, disputed, conflict or unknown</option></select></label>
+        <span id="cam-visible" role="status"></span>
+        <button type="button" id="cam-selected" hidden>Edit &amp; Verify Camera</button>
+      </div>
       <div class="road-map">
         <div class="title"><h3>Report Positions</h3><div class="road-actions">
           <button class="quiet" id="road-zoom-in" type="button" aria-label="Zoom in">+</button>
@@ -173,7 +178,7 @@
           <p role="status">Geographical map unavailable. Showing the coordinate plot.</p>
           <button class="quiet" type="button">Retry Map</button>
         </div>
-        <p class="muted">Rings show original positions and dots show representative positions. Open a marker or cluster to select a report.</p>
+        <p class="muted">Rings show original positions and dots show representative positions. Open a marker or cluster to select a report or edit an individual camera.</p>
       </div>
       <div class="road-actions">
         <button id="road-select-page" class="quiet" type="button">Select This Page</button>
@@ -199,6 +204,45 @@
     </div>
     </div></div>
     <div id="hazard-police" role="tabpanel" aria-labelledby="hazard-tab-police" hidden></div>
+    <dialog id="cam-editor" aria-labelledby="cam-title">
+      <div class="title"><h3 id="cam-title">Edit &amp; Verify Camera</h3><button type="button" class="quiet" id="cam-close">Close</button></div>
+      <p id="cam-message" role="status"></p>
+      <div id="cam-body" hidden>
+        <p id="cam-id"></p>
+        <dl id="cam-facts"></dl>
+        <details id="cam-history"><summary>Community evidence &amp; review audit</summary><div id="cam-evidence"></div></details>
+        <form id="cam-form">
+          <fieldset id="cam-fields">
+            <legend>One decision per save</legend>
+            <label>Decision<select required id="cam-action">
+              <option value="">Choose an action</option>
+              <option value="existence">Verify existence only · permanent</option>
+              <option value="one_way">One-way traffic</option>
+              <option value="both">Bidirectional traffic</option>
+              <option value="unknown">Unknown · hold coverage unset</option>
+              <option value="clear">Clear direction override · use community rules</option>
+            </select></label>
+            <p class="muted">Existence cannot be revoked here. It leaves direction and position unchanged. Location is read-only. Direction changes leave existence unchanged.</p>
+            <div id="cam-one" hidden>
+              <p>Choose the direction monitored traffic travels. Ignore the lens orientation and the reporter’s heading. North is up, east is right.</p>
+              <div class="cam-grid">
+                <div>
+                  <label>Bearing in degrees<input id="cam-bearing" type="number" min="0" max="359" step="1" inputmode="numeric"></label>
+                  <div id="cam-compass" role="group" aria-label="Choose monitored traffic direction"><span id="cam-needle" aria-hidden="true">↑</span></div>
+                </div>
+                <div><div id="cam-map" aria-label="North-up preview at representative coordinates"></div><small id="cam-tiles"></small></div>
+              </div>
+            </div>
+            <p id="cam-preview" aria-live="polite"></p>
+            <label>Verification source<select id="cam-source" required><option value="">Choose a source</option><option>Personally observed</option><option>Official information</option><option>Verified photographic evidence</option><option>Other reliable evidence</option></select></label>
+            <label>Reason or notes · stored with source in the audit<textarea id="cam-notes" maxlength="250" rows="3" required></textarea></label>
+            <label id="cam-permanent" hidden><input id="cam-confirm" type="checkbox"> I confirm this camera exists and understand this verification cannot be revoked here.</label>
+            <label id="cam-warning" hidden><input id="cam-ack" type="checkbox"> I reviewed the evidence. Saving direction can clear a consolidation conflict. Community disagreement may still leave coverage unknown.</label>
+            <button type="submit">Save Camera Decision</button>
+          </fieldset>
+        </form>
+      </div>
+    </dialog>
     <dialog id="road-detail" aria-labelledby="road-detail-title">
       <div class="title"><h3 id="road-detail-title">Road Report</h3><form method="dialog"><button class="quiet">Close</button></form></div>
       <div id="road-detail-content"></div>

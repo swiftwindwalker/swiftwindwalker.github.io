@@ -294,3 +294,34 @@ main:has(#console:not([hidden])) .auth-header { display:none; }
 .hazard-inbox td:last-child { white-space:nowrap; }
 .hazard-inbox button + button { margin-inline-start:6px; }
 .road-table td:nth-child(8) { white-space:nowrap; }
+
+/* Single-camera review */
+#cam-editor { color:#eef5ed; background:#101713; border:1px solid #415441; border-radius:18px; width:min(820px,96vw); max-height:92dvh; padding:clamp(12px,3vw,26px); overflow-wrap:anywhere; --accent:#a8ff65; --muted:#bdcabf; --border:#415441; color-scheme:dark; }
+#cam-editor::backdrop { background:#020804bb; }
+#cam-editor :is(input,select,textarea) { background:#19241c; color:#eff7ef; max-width:100%; }
+#cam-editor :is(textarea,select) { width:100%; padding:10px; border:1px solid var(--border); border-radius:9px; font:inherit; }
+#cam-editor fieldset { min-width:0; padding:14px; border:1px solid var(--border); border-radius:12px; display:grid; gap:14px; }
+#cam-editor :is(summary,legend), #cam-preview, #cam-message { color:var(--accent); font-weight:650; }
+#cam-history { margin:16px 0; overflow:auto; }
+#cam-history summary { cursor:pointer; }
+#cam-facts,.cam-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:12px; }
+#cam-facts div { padding:10px; background:#1c2821; border-radius:10px; }
+#cam-facts dt { color:var(--muted); font-size:.82rem; }
+#cam-facts dd { margin:4px 0 0; }
+#cam-compass { position:relative; width:206px; height:206px; margin:12px auto; border-radius:50%; border:1px solid var(--border); }
+#cam-compass button { position:absolute; width:42px; height:42px; padding:0; transform:translate(-50%,-50%); border-radius:50%; font-size:.83rem; }
+#cam-compass button[aria-pressed=true] { color:#101713; background:var(--accent); }
+#cam-needle,.cam-arrow { display:grid; place-items:center; color:#a8ff65; font: bold 60px/1 system-ui; }
+#cam-needle { position:absolute; inset:0; }
+#cam-map { height:280px; border-radius:12px; background:#29322e; }
+.cam-arrow { height:100%; text-shadow:0 0 4px black; background:#101713dc; border-radius:50%; }
+#cam-warning { color:#ffd39c; display:block; }
+#cam-ack { width:auto; }
+.cam-edit { display:block; margin:6px 0; font-size:.82rem; padding:8px 12px; white-space:normal; }
+.road-geography .leaflet-popup-content { max-height:190px; overflow-y:auto; }
+#cam-editor :is(td,th,caption) { color:#eef5ed; background:#101713; }
+#cam-editor button:not(.quiet), .road-admin button.cam-edit, #cam-selected { color:#101713; background:#a8ff65; }
+#cam-editor button.quiet:hover { color:#eef5ed; background:#263e30; }
+#cam-permanent { display:block; color:#ffd39c; }
+#cam-editor .cam-grid > *, #cam-fields > * { min-width:0; }
+#cam-editor #cam-needle { pointer-events:none; }

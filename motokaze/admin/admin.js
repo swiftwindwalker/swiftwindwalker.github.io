@@ -687,15 +687,20 @@ restoreAdminSession();
     displaySelection();
     const checkbox = [...get("road-rows").querySelectorAll("input[type=checkbox]")].find(item => item.value === row.id);
     checkbox?.focus();
-  });
+  },editButton);
   const compareGlobe = roadMap(get("road-compare-geography"),comparePlot,get("road-compare-geography-note"));
 
 
   const typeName = code => code === "fixed_camera" ? "Fixed Speed Camera" : "Police";
   const location = position => position ? `${Number(position.lat).toFixed(6)}, ${Number(position.lon).toFixed(6)}` : "—";
-  const direction = row => row.kind === "police" ? "—" : row.conflict ? "Conflict under review" :
-    !row.coverage ? "Unknown or disputed" : row.coverage.bidirectional ? `Both directions${row.mode ? " · Admin" : ""}` :
-      `${Number(row.coverage.direction).toFixed(0)}°${row.mode ? " · Admin" : ""}`;
+  function direction(row) {
+    if (row.kind === "police") return "—";
+    const prefix = row.conflict ? "Conflict · " : "";
+    if (!row.coverage) return prefix+"Direction unknown";
+    const origin = row.mode ? " · Admin" : "mode" in row ? " · Community" : "";
+    const label = row.coverage.bidirectional ? "Bidirectional" : "One-way · "+Number(row.coverage.direction).toFixed(0)+"°";
+    return prefix+label+origin;
+  }
 
   function utcTime(value, zone) {
     if (!value) return undefined;
@@ -768,6 +773,7 @@ restoreAdminSession();
   }
   function activate(next, fetchMissing = true) {
     if (next === active) return;
+    ++headingScan;
     if (active !== "association") {
       const saved = states[active];
       saved.draft = Object.fromEntries([...filters.elements].filter(input => input.name).map(input => [input.name,input.value]));
@@ -835,7 +841,239 @@ restoreAdminSession();
     loadReviews();
   });
 
+  // One-camera editor. Only the moderation RPC may change a report.
+  const cam = name => get("cam-"+name);
+  const editor = cam("editor"), decision = cam("action"), degrees = cam("bearing");
+  const points = ["N","NE","E","SE","S","SW","W","NW"];
+  let editing, previewMap, previewArrow;
+  // A missing record (blocked, filtered or outside the result cap) proves nothing.
+  async function reportedHeading(row) {
+    try {
+      const nearby = await request("/rest/v1/rpc/sb_v1_hazards",{p_point:row.representative,p_radius:50,p_archived:false});
+      const report = nearby.find(r => r.kind === "fixed_camera" && r.id === row.id);
+      if (report?.direction === null || Number.isFinite(report?.direction)) return report.direction;
+    } catch { /* Optional rider-visible context must never prevent moderation. */ }
+    return undefined;
+  }
+  let headingScan = 0;
+  function matchesCamera(row, key) {
+    if (key === "missing") return row.heading === null;
+    if (key === "community") return !row.mode && !!row.coverage;
+    if (key === "conflict") return row.conflict;
+    if (key === "disputed") return row.status === "disputed";
+    if (key === "attention") return !row.reviewed || row.conflict || !row.coverage || row.status === "disputed";
+    return true;
+  }
+  cam("refine").onchange = async () => {
+    if (active !== "camera" || !states.camera.data) return;
+    const data = states.camera.data;
+    if (cam("refine").value !== "missing") return render(data);
+    const scan = ++headingScan, checked = [];
+    for (const row of data.reports) {
+      cam("visible").textContent = "Checking travel headings · "+checked.length+" of "+data.reports.length+" · previous results still visible";
+      const heading = await reportedHeading(row);
+      if (!token || scan !== headingScan || active !== "camera" || data !== states.camera.data) return;
+      checked.push({...row,heading});
+    }
+    render({...data,reports:checked},true);
+    cam("visible").textContent += " · "+checked.filter(r => r.heading === undefined).length+" unavailable. Reapply on each page.";
+  };
+  function editButton(row) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "cam-edit";
+    button.textContent = "Edit & Verify Camera";
+    button.setAttribute("aria-label",button.textContent+" "+row.id);
+    button.onclick = () => openEditor(row);
+    return button;
+  }
+  function removePreview() {
+    previewMap?.remove();
+    previewMap = previewArrow = undefined;
+    cam("map").replaceChildren();
+  }
+  function showPreviewMap(point) {
+    cam("tiles").textContent = "Map unavailable. Use the north-up compass.";
+    if (!window.L || !point) return;
+    try {
+      const center = [Number(point.lat),Number(point.lon)];
+      const map = previewMap = L.map(cam("map"),{scrollWheelZoom:false,dragging:false,
+        doubleClickZoom:false,keyboard:false,boxZoom:false,touchZoom:false}).setView(center,17);
+      map.attributionControl.setPrefix(false);
+      cam("tiles").textContent = "North up · proposed traffic flow at representative position";
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,
+        referrerPolicy:"strict-origin-when-cross-origin",
+        attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'})
+        .on("tileerror",()=>{ if (previewMap === map) cam("tiles").textContent = "Map incomplete. Verify coordinates before saving."; }).addTo(map);
+      previewArrow = document.createElement("span");
+      previewArrow.className = "cam-arrow";
+      L.marker(center,{keyboard:false,interactive:false,icon:L.divIcon({className:"cam-pin",html:previewArrow,iconSize:[66,66]})}).addTo(map);
+    } catch {
+      removePreview();
+      cam("tiles").textContent = "Map unavailable. Use the north-up compass.";
+    }
+  }
+  function bearingValue(value) {
+    const n = Number(value);
+    return value.trim() && Number.isInteger(n) && n >= 0 && n <= 359 ? n : null;
+  }
+  function syncCamera() {
+    const mode = decision.value, one = mode === "one_way";
+    cam("one").hidden = !one;
+    degrees.required = one;
+    degrees.disabled = !one;
+    if (one && !previewMap) showPreviewMap(editing.row.representative);
+    if (!one && previewMap) removePreview();
+    const n = one ? bearingValue(degrees.value) : null;
+    for (const arrow of [cam("needle"),previewArrow]) {
+      if (!arrow) continue;
+      arrow.hidden = n === null;
+      arrow.textContent = "↑";
+      arrow.style.transform = n === null ? "" : "rotate("+n+"deg)";
+    }
+    for (const [i,button] of [...cam("compass").querySelectorAll("button")].entries())
+      button.setAttribute("aria-pressed",String(n === i*45));
+    const warn = !!mode && mode !== "existence" && (editing.row.conflict || editing.evidence.length > 0);
+    cam("permanent").hidden = mode !== "existence";
+    cam("confirm").required = mode === "existence";
+    cam("confirm").checked = false;
+    cam("warning").hidden = !warn;
+    cam("ack").required = warn;
+    cam("ack").checked = false;
+    cam("preview").textContent = one ? n === null ? "Enter a whole number from 0 to 359." :
+      "Proposed traffic flow · "+n+"° "+points[Math.round(n/45)%8] :
+      ({existence:"Verify physical existence only. This cannot be undone through the current API.",
+        both:"Proposed coverage · both directions",unknown:"Proposed coverage · unknown, even with community evidence",
+        clear:"Remove the override and recalculate from community evidence."})[mode] || "";
+  }
+  points.forEach((label,i) => {
+    const button = document.createElement("button");
+    button.type = "button"; button.className = "quiet"; button.textContent = label;
+    button.style.left = 50+39*Math.sin(i*Math.PI/4)+"%";
+    button.style.top = 50-39*Math.cos(i*Math.PI/4)+"%";
+    button.onclick = () => { degrees.value = String(i*45); syncCamera(); };
+    cam("compass").append(button);
+  });
+  degrees.oninput = syncCamera;
+  decision.onchange = syncCamera;
+
+  function cameraChange(row,mode,input,source,notes) {
+    const reason = source+" · "+notes.trim();
+    if (!notes.trim() || !source || reason.length > 300) throw Error("Choose a source and enter concise notes.");
+    const change = {id:row.id,revision:row.revision,reason};
+    if ((mode === "existence" && !row.existenceVerified) || (mode === "clear" && (row.mode || row.conflict)))
+      return {...change,action:mode};
+    if (!["one_way","both","unknown"].includes(mode)) throw Error("Choose a valid decision.");
+    if (mode !== "one_way") return {...change,action:"direction",mode};
+    const bearing = bearingValue(input);
+    if (bearing === null) throw Error("Use a whole bearing from 0 to 359.");
+    return {...change,action:"direction",mode,bearing};
+  }
+  function resetCamera() {
+    editing = undefined;
+    removePreview();
+    cam("form").reset();
+    cam("history").open = false;
+    cam("body").hidden = true;
+    for (const id of ["facts","evidence","id","message","preview"]) cam(id).replaceChildren();
+  }
+  function closeCamera() {
+    editor.close();
+    resetCamera();
+  }
+  cam("close").onclick = () => { if (!editing?.saving) closeCamera(); };
+  editor.oncancel = event => { event.preventDefault(); if (!editing?.saving) closeCamera(); };
+  function cameraMessage(message) {
+    cam("message").textContent = message;
+    editor.scrollTop = 0;
+  }
+  async function openEditor(candidate, saved = false, preset = "", note = "") {
+    if (!token || editing?.saving) return;
+    if (get("road-merge").open) get("road-merge").close();
+    if (get("road-detail").open) get("road-detail").close();
+    resetCamera();
+    const session = editing = {candidate};
+    if (!editor.open) editor.showModal();
+    cameraMessage(saved ? "Saved. Checking current coverage…" : "Loading camera and audit…");
+    try {
+      const list = await request("/rest/v1/rpc/sb_v2_admin_road_hazards",
+        {p_filter:{kind:"fixed_camera",query:candidate.id},p_offset:0});
+      if (session !== editing || !token) return;
+      const row = list.reports.find(v => v.id === candidate.id && v.kind === "fixed_camera" && !v.history);
+      if (!row || !Number.isInteger(row.revision)) throw Error("Camera unavailable or consolidated. Refresh the registry.");
+      const data = await request(ops+"road_hazard_detail",{p_hazard:row.id});
+      if (session !== editing || !token) return;
+      const heading = candidate.heading !== undefined ? candidate.heading : await reportedHeading(row);
+      if (session !== editing || !token) return;
+      session.row = row;
+      session.evidence = data.direction;
+      const state = data.audit.find(a => a.after_state?.hazard === row.id && a.after_state.revision === row.revision)?.after_state;
+      const bearing = state?.bearing ?? (row.mode === "one_way" ? row.coverage?.direction : null);
+      const admin = ({both:"Bidirectional",one_way:"One-way · "+(bearing == null ? "bearing unavailable" : bearing+"°"),unknown:"Unknown"})[row.mode] || "No override";
+      cam("id").textContent = row.id+" · Revision "+row.revision+" · "+row.status;
+      const facts = [
+        ["Existence",row.existenceVerified ? "Administrator verified" : "No administrator verification"],
+        ["Reported travel heading",heading === undefined ? "Unavailable" : heading === null ? "Missing" : heading+"° · travel only"],
+        ["Original position",location(row.original)],["Representative position",location(row.representative)],
+        ["Community direction evidence",data.direction.length+" observations shown · see evidence below"],
+        ["Administrator direction",admin],
+        ["Effective coverage",row.coverage ? row.coverage.bidirectional ? "Bidirectional" : "One-way · "+row.coverage.direction+"°" : "Unknown"+(row.conflict ? " · conflict" : row.status === "disputed" ? " · disputed" : "")],
+        ["Direction conflict",row.conflict ? "Yes · review evidence before changing direction" : "None flagged"]
+      ];
+      for (const [name,value] of facts) {
+        const item = document.createElement("div"), label = document.createElement("dt"), detailValue = document.createElement("dd");
+        label.textContent = name; detailValue.textContent = value;
+        item.append(label,detailValue); cam("facts").append(item);
+      }
+      appendEvidence(cam("evidence"),data);
+      cam("history").open = !!row.conflict;
+      cam("fields").disabled = false;
+      decision.querySelector('[value="existence"]').disabled = row.existenceVerified;
+      decision.querySelector('[value="clear"]').disabled = !row.mode && !row.conflict;
+      cam("body").hidden = false;
+      decision.value = ["existence","clear"].includes(preset) && !decision.querySelector('[value="'+preset+'"]').disabled ? preset : "";
+      cam("notes").value = note;
+      cam("notes").maxLength = Math.max(250,note.length);
+      syncCamera();
+      cameraMessage(saved ? "Saved · latest server state below. Check effective coverage before riding." : "Review the current record before saving.");
+    } catch (e) {
+      if (session === editing) {
+        cam("body").hidden = true;
+        cameraMessage((saved ? "Saved, but refresh failed. Reopen before further changes. " : "")+e.message);
+      }
+    }
+  }
+  cam("form").onsubmit = async event => {
+    event.preventDefault();
+    const session = editing;
+    if (!token || !session?.row || session.saving || cam("body").hidden || !cam("form").reportValidity()) return;
+    try {
+      const change = cameraChange(session.row,decision.value,degrees.value,cam("source").value,cam("notes").value);
+      const key = JSON.stringify(change);
+      if (session.key !== key) { session.request = crypto.randomUUID(); session.key = key; }
+      session.saving = true;
+      cam("fields").disabled = true;
+      cameraMessage("Saving one camera…");
+      const result = await request(ops+"review_road_hazards",{p_request:session.request,p_changes:[change]});
+      if (session !== editing || !token) return;
+      if (result?.updated !== 1) throw Error("Unexpected response.");
+      session.saving = false;
+      states.camera.data = undefined;
+      if (reviewDialog.open) reviewDialog.close();
+      if (active === "camera") void load(page);
+      await openEditor(session.candidate,true);
+    } catch (e) {
+      if (session !== editing) return;
+      session.saving = false;
+      cam("fields").disabled = e.status === 401 || e.status === 403 || e.status === 409 || /review changed/i.test(e.message);
+      cameraMessage("Save unconfirmed. "+e.message+" Reopen to check current status before changing the decision.");
+    }
+  };
+
   function displaySelection() {
+    const single = active === "camera" && select.size === 1 && reports.find(row => select.has(row.id));
+    cam("selected").hidden = !single;
+    cam("selected").onclick = single ? () => openEditor(single) : null;
     get("road-selection").textContent = `${select.size} of ${reports.length} selected on this page`;
     for (const checkbox of get("road-rows").querySelectorAll("input[type=checkbox]")) checkbox.checked = select.has(checkbox.value);
     globe.select(select);
@@ -868,18 +1106,24 @@ restoreAdminSession();
       item("circle",{cx:x1,cy:y1,r:9,class:"road-original"});
       const marker = item("circle",{cx:x,cy:y,r:6,class:`road-marker ${row.incoming ? "incoming" : row.kind === "police" ? "police" : ""}`,
         role:"button",tabindex:"0","aria-label":`${typeName(row.kind)}, ${row.id}`});
-      marker.addEventListener("click", () => detail(row));
+      const inspect = () => surface === svg && row.kind === "fixed_camera" ? openEditor(row) : detail(row);
+      marker.addEventListener("click", inspect);
       marker.addEventListener("keydown", e => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); detail(row); }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inspect(); }
       });
     }
   }
 
   const utcReportDate = new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short",timeZone:"UTC"});
-  function render(data) {
+  function render(data, headingsChecked = false) {
+    ++headingScan;
+    if (!headingsChecked && cam("refine").value === "missing") cam("refine").value = "";
     const utc = states[active].zone !== "local";
     const reportDate = utc ? utcReportDate : published;
-    reports = data.reports;
+    const cameras = active === "camera";
+    cam("tools").hidden = !cameras;
+    reports = cameras ? data.reports.filter(row => matchesCamera(row,cam("refine").value)) : data.reports;
+    cam("visible").textContent = reports.length+" of "+data.reports.length+" shown · counts cover all search matches";
     total = data.counts.total;
     select.clear();
     showFilters(filter);
@@ -909,7 +1153,7 @@ restoreAdminSession();
       const policeStatus = row.kind === "police" ? " · "+row.status+(row.expires ? (row.history ? " · Expired " : " · Expires ")+new Date(row.expires).toISOString() : "") : "";
       for (const label of [typeName(row.kind) + " · " + reportDate.format(new Date(row.created)) + (utc ? " UTC" : " local") + policeStatus,
         row.username || row.reporter || "Unattributed", `${row.score}/100`, String(row.contributors), direction(row),
-        [row.reviewed ? "Reviewed" : "Unreviewed",row.existenceVerified ? "Existence verified" : "Existence not verified"].join(" · "),
+        [row.reviewed ? "Reviewed" : "Unreviewed",row.existenceVerified ? "Administrator verified" : "No administrator verification"].join(" · "),
         [location(row.representative), ...(row.areas?.length ? row.areas.map(area =>
           area.level+" "+area.label+" ("+area.code+") · "+area.source+" "+area.version+" · "+area.credit) : ["No boundary match"])].join(" · ")]) {
         tr.insertCell().textContent = label;
@@ -918,11 +1162,14 @@ restoreAdminSession();
       button.type = "button"; button.className = "quiet"; button.textContent = "Inspect";
       button.hidden = !!row.history; button.addEventListener("click", () => detail(row));
       tr.insertCell().append(button);
+      if (cameras && !row.history) {
+        tr.cells[1].append(document.createTextNode(" · "+row.status),editButton(row));
+      }
     }
     get("road-results").hidden = false;
-    get("road-page").textContent = total ? `${page + 1}–${page + reports.length} of ${total}` : "No matching reports";
+    get("road-page").textContent = total ? `${page + 1}–${page + data.reports.length} of ${total}` : "No matching reports";
     get("road-prev").hidden = page === 0;
-    get("road-next").hidden = page >= 100000 || page + reports.length >= total;
+    get("road-next").hidden = page >= 100000 || page + data.reports.length >= total;
     displaySelection();
     zoom = 1;
     plot();
@@ -1028,7 +1275,7 @@ restoreAdminSession();
       input.type = "radio"; input.name = "association-candidate"; input.value = candidate.id;
       input.onchange = () => chooseCamera(candidate.id);
       label.append(input,document.createTextNode(` ${candidate.id} · Anchor ${candidate.distance.toFixed(1)} m · Representative ${candidate.representativeDistance.toFixed(1)} m · ${location(candidate.original)} → ${location(candidate.representative)} · Historical heading ${shown(candidate.heading)}° · Accuracy ${shown(candidate.accuracy)} m · Coverage ${direction({...candidate,kind:"fixed_camera"})} · Existence ${candidate.verified ? "verified" : "unverified"} · Confidence ${candidate.score}/100 · Reported ${reviewDate(candidate.created)} · Recent observations: ${candidate.history?.map(reviewDate).join(", ") || "Unknown"}`));
-      rows.append(label);
+      rows.append(label,editButton(candidate));
     }
     updateDecision();
     reviewDialog.showModal();
@@ -1073,6 +1320,7 @@ restoreAdminSession();
   reviewForm.elements.action.onchange = updateDecision;
   reviewDialog.addEventListener("close", () => { reviewGlobe.clear(); reviewPlot.replaceChildren(); currentReview = undefined; });
   function nearbyCameras(point) {
+    cam("refine").value = "";
     activate("camera",false);
     filters.reset();
     get("road-advanced").open = true;
@@ -1193,8 +1441,8 @@ restoreAdminSession();
       detailTable(content,"Directional evidence",["Report ID","Rider","Observation","Captured"],data.direction.map(v => [v.hazard,name(v),v.bidirectional?"Both directions":`${v.bearing}°`,published.format(new Date(v.observed))]));
       detailTable(content,"Representative observations",["Rider","Offset east (m)","Offset north (m)","Samples","Captured"],data.location.map(v => [name(v),Number(v.east).toFixed(1),Number(v.north).toFixed(1),v.samples,published.format(new Date(v.observed))]));
       detailTable(content,"Independent contributions · first 50",["Rider","Existence vote"],data.contributors.map(v => [name(v),v.vote]));
-      detailTable(content,"Review audit · latest 30",["Administrator","Action","Before / after","Position","Reason","Date"],
-        data.audit.map(v => [name(v),v.action,`${JSON.stringify(v.before_coverage)} → ${JSON.stringify(v.after_coverage)}`,
+      detailTable(content,"Review audit · latest 30",["Administrator","Report","Action","Before / after","Position","Reason","Date"],
+        data.audit.map(v => [name(v),v.after_state?.hazard,v.action,`${JSON.stringify(v.before_coverage)} → ${JSON.stringify(v.after_coverage)}`,
           `${location(v.before_point)} → ${location(v.after_point)}`,v.reason,published.format(new Date(v.created))]));
   }
 
@@ -1208,6 +1456,7 @@ restoreAdminSession();
       const summary = document.createElement("p");
       summary.textContent = `${row.id} · Original ${location(row.original)} · Representative ${location(row.representative)}`;
       content.append(summary);
+      if (row.kind === "fixed_camera") content.append(editButton(row));
       appendEvidence(content,data);
       const nearby = get("road-nearby");
       nearby.hidden = row.kind !== "fixed_camera";
@@ -1235,7 +1484,7 @@ restoreAdminSession();
       const heading = document.createElement("h4"), summary = document.createElement("p");
       heading.textContent = `${row.id} · ${row.username || row.reporter || "Unknown rider"}`;
       summary.textContent = `Original ${location(row.original)} · Representative ${location(row.representative)} · Confidence ${row.score}/100 · ${row.contributors} contributors · ${direction(row)}`;
-      content.append(heading,summary);
+      content.append(heading,summary,editButton(row));
       appendEvidence(content,data[i]);
       chooser.add(new Option(`${row.id} · ${location(row.original)}`,row.id));
     }
@@ -1289,6 +1538,7 @@ restoreAdminSession();
     } catch (error) { status.textContent = error.message; }
   });
   get("road-clear-filters").onclick = () => {
+    if (active === "camera") cam("refine").value = "";
     filters.reset();
     syncDates();
     states[active].anchorArea = false;
@@ -1309,6 +1559,11 @@ restoreAdminSession();
     const rows = reports.filter(row => select.has(row.id));
     if (!rows.length || (["direction","clear"].includes(action) && rows.some(row => row.kind !== "fixed_camera"))) {
       status.textContent = rows.length ? "Select only fixed cameras for a direction change." : "Select one or more reports on this page.";
+      return;
+    }
+    if (active === "camera" && action !== "review") {
+      if (rows.length !== 1) { status.textContent = "Select exactly one camera to verify or set direction."; return; }
+      openEditor(rows[0],false,action,input.get("reason"));
       return;
     }
     pendingReview = { rows, action, reason:input.get("reason"), editors:[] };
@@ -1355,6 +1610,9 @@ restoreAdminSession();
     });
   });
   document.addEventListener("motokaze-admin-session-ended", () => {
+    closeCamera();
+    cam("refine").value = "";
+    cam("selected").onclick = null;
     activate("association");
     states = {camera:fresh(),police:fresh()};
     opened = false;

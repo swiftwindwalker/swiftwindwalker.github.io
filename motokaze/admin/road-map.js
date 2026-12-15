@@ -1,5 +1,5 @@
 /* global L */
-function roadMap(host, fallback, notice, onSelect) {
+function roadMap(host, fallback, notice, onSelect, editButton) {
   const viewport = host.parentElement, loading = viewport.querySelector(".road-map-loading");
   const retry = notice.querySelector("button");
   let map, tiles, layers, resizeObserver, tileTimer, paintFrame;
@@ -81,6 +81,7 @@ function roadMap(host, fallback, notice, onSelect) {
         icon.append(dot);
       }
       const popup = document.createElement("div");
+      const edited = new Set();
       for (const {row,kind,index} of marks) {
         const line = document.createElement(onSelect && !row.incoming ? "button" : "p");
         if (onSelect && !row.incoming) {
@@ -89,6 +90,10 @@ function roadMap(host, fallback, notice, onSelect) {
         }
         line.textContent = `${comparison && !onSelect ? index === 0 ? "A · " : "B · " : ""}${kind} · ${row.id}`;
         popup.append(line);
+        if (editButton && row.kind === "fixed_camera" && !row.history && !edited.has(row.id)) {
+          edited.add(row.id);
+          popup.append(editButton(row));
+        }
       }
       const label = grouped ? `Open ${marks.length} positions` : `${first.kind} position, ${first.row.id}`;
       L.marker(first.position,{title:label,alt:label,icon:L.divIcon({html:icon,className:"road-location-icon",iconSize:[32,32]})})
