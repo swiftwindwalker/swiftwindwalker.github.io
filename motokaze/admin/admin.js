@@ -533,7 +533,7 @@ function drawDistribution() {
   ctx.fillText(number.format(total), 80, 80);
   ctx.font = "13px system-ui";
   ctx.fillText("Riders", 80, 101);
-  const rows = [["Active Pro", paid + offer], ["Free", free], ["Apple Offer", offer]];
+  const rows = [["Active Pro", paid], ["Free", free], ["Apple Offer", offer]];
   get("distribution-values").replaceChildren(...rows.flatMap(([label, count]) => {
     const term = document.createElement("dt"), value = document.createElement("dd");
     term.textContent = label;
@@ -571,7 +571,7 @@ async function refreshStatistics() {
     " · Live uses 150-second signed-in activity and 5-minute active group positions. Guests and background-only solo riders are unavailable.";
   const {free, paid, offer} = membershipTotals();
   const metrics = [
-    ["registered","Registered Riders",totals("registered")], [null,"Active Pro",paid + offer],
+    ["registered","Registered Riders",totals("registered")], [null,"Active Pro",paid],
     [null,"Free Riders",free], [null,"Apple Offer Members",offer],
     ["online","Online Now",totals("online")], ["solo","Solo Now",totals("solo")],
     ["group","Group Riders Now",totals("group")], ["stale","Expired Group Rides",report.staleGroupRides],
@@ -682,6 +682,7 @@ restoreAdminSession();
   let mergeRequest;
   const comparePlot = get("road-compare-plot");
   const globe = roadMap(get("road-geography"),svg,get("road-geography-note"),row => {
+    if (filter.history || row.history) return;
     select.add(row.id);
     displaySelection();
     const checkbox = [...get("road-rows").querySelectorAll("input[type=checkbox]")].find(item => item.value === row.id);
@@ -717,6 +718,15 @@ restoreAdminSession();
         out[key] = ["minScore","minContributors"].includes(key) ? Number(value) : value;
       }
     }
+    const bounds = ["south","north","west","east"].filter(k => fields[k].value !== "");
+    if (bounds.length) {
+      if (bounds.length !== 4) throw new Error("Enter all four boundaries.");
+      for (const k of bounds) out[k] = Number(fields[k].value);
+      if (out.south >= out.north || out.east === out.west) throw new Error("Check the latitude and longitude limits.");
+    }
+    for (const k of ["observation","existence","adminMode","history","country","region","locality"]) {
+      if (!fields[k].disabled && fields[k].value.trim()) out[k] = fields[k].value.trim();
+    }
     const {period,zone,after,before,lat,lon,radius,radiusUnit} = fields;
     if (period.value === "custom") {
       out.after = utcTime(after.value,zone.value);
@@ -740,11 +750,14 @@ restoreAdminSession();
 
   function showFilters(value) {
     const parts = [
+      value.south != null && `Area S ${value.south} N ${value.north} W ${value.west} E ${value.east}`,
+      value.country, value.region, value.locality, value.observation, value.existence && "Verified "+value.existence, value.adminMode,
+      value.history && "Expired · read only",
       value.query && "Search: "+value.query, value.rider && "Rider: "+value.rider+" ("+value.riderRole+")",
       value.after && "Reported from "+value.after, value.before && "Reported before "+value.before,
       value.center && (value.anchorArea ? "Original anchors near " : "Locations near ")+location(value.center)+" within "+value.radius+" m",
       value.minScore != null && "Confidence ≥ "+value.minScore, value.minContributors != null && "Contributors ≥ "+value.minContributors,
-      value.direction && (value.direction === "verified" ? "Coverage available" : "Direction unresolved"),
+      value.direction && ({verified:"Coverage available",one_way:"One way",both:"Both directions",unresolved:"Direction unresolved"})[value.direction],
       value.review && (value.review === "reviewed" ? "Administrator reviewed" :
         value.kind === "police" ? "Unreviewed by administrator" : "Unreviewed or direction conflict")
     ];
@@ -778,7 +791,11 @@ restoreAdminSession();
     for (const [key,value] of Object.entries(state.draft)) filters.elements[key].value = value;
     get("road-advanced").open = Boolean(state.expanded);
     filters.querySelector("[data-camera-filter]").hidden = !camera;
-    filters.elements.direction.disabled = !camera;
+    for (const key of ["direction","adminMode","history"]) {
+      const field = filters.elements[key];
+      field.disabled = key === "history" ? camera : !camera;
+      field.closest("label").hidden = field.disabled;
+    }
     get("road-review-pending-option").textContent = camera ? "Unreviewed or direction conflict" : "Unreviewed by administrator";
     get("police-scope").hidden = camera;
     get("road-compare").hidden = !camera;
@@ -867,8 +884,8 @@ restoreAdminSession();
     select.clear();
     showFilters(filter);
     const names = active === "camera" ?
-      {total:"Matching cameras",verified:"Coverage available",unresolved:"Direction unresolved",pending:"Unreviewed or conflict"} :
-      {total:"Matching current Police reports"};
+      {total:"Matching cameras",existence:"Existence verified",verified:"Coverage available",unresolved:"Direction unresolved",pending:"Unreviewed or conflict"} :
+      {total:filter.history ? "Expired Police reports" : "Current Police reports"};
     const counts = get("road-counts");
     counts.replaceChildren();
     for (const [key,label] of Object.entries(names)) {
@@ -882,23 +899,24 @@ restoreAdminSession();
       const tr = tbody.insertRow();
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
-      checkbox.value = row.id;
+      checkbox.value = row.id; checkbox.disabled = !!row.history;
       checkbox.setAttribute("aria-label", `Select ${typeName(row.kind)} ${row.id}`);
       checkbox.addEventListener("change", () => {
         if (checkbox.checked) select.add(row.id); else select.delete(row.id);
         displaySelection();
       });
       tr.insertCell().append(checkbox);
-      const policeStatus = row.kind === "police" ? (row.status === "disputed" ? " · Current, disputed" : " · Active") : "";
+      const policeStatus = row.kind === "police" ? " · "+row.status+(row.expires ? (row.history ? " · Expired " : " · Expires ")+new Date(row.expires).toISOString() : "") : "";
       for (const label of [typeName(row.kind) + " · " + reportDate.format(new Date(row.created)) + (utc ? " UTC" : " local") + policeStatus,
         row.username || row.reporter || "Unattributed", `${row.score}/100`, String(row.contributors), direction(row),
         [row.reviewed ? "Reviewed" : "Unreviewed",row.existenceVerified ? "Existence verified" : "Existence not verified"].join(" · "),
-        location(row.representative)]) {
+        [location(row.representative), ...(row.areas?.length ? row.areas.map(area =>
+          area.level+" "+area.label+" ("+area.code+") · "+area.source+" "+area.version+" · "+area.credit) : ["No boundary match"])].join(" · ")]) {
         tr.insertCell().textContent = label;
       }
       const button = document.createElement("button");
       button.type = "button"; button.className = "quiet"; button.textContent = "Inspect";
-      button.addEventListener("click", () => detail(row));
+      button.hidden = !!row.history; button.addEventListener("click", () => detail(row));
       tr.insertCell().append(button);
     }
     get("road-results").hidden = false;
@@ -927,7 +945,7 @@ restoreAdminSession();
     const applied = reviewApplied;
     status.textContent = "Loading observations…";
     try {
-      const data = await request(ops+"camera_reviews",{...applied,p_offset:offset});
+      const data = await request("/rest/v1/rpc/sb_v2_admin_camera_reviews",{...applied,p_offset:offset});
       if (generation !== reviewGeneration || !token) return;
       if (offset && !data.rows.length) return loadReviews(0);
       reviewOffset = offset;
@@ -939,7 +957,7 @@ restoreAdminSession();
       for (const row of data.rows.slice(0,25)) {
         const tr = list.insertRow();
         for (const value of [row.id,row.username || row.rider,reviewDate(row.observed),reviewDate(row.submitted),
-          row.reason.replaceAll("_"," "),reviewState(row.state)]) tr.insertCell().textContent = value;
+          row.reason.replaceAll("_"," "),reviewState(row.state)+(row.decided ? " · "+reviewDate(row.decided) : "")]) tr.insertCell().textContent = value;
         const actions = tr.insertCell();
         const inspect = document.createElement("button"), copy = document.createElement("button");
         for (const button of [inspect,copy]) { button.type = "button"; button.className = "quiet"; }
@@ -953,7 +971,7 @@ restoreAdminSession();
         actions.append(inspect,copy);
       }
       get("camera-review-table").hidden = !list.rows.length;
-      get("camera-review-applied").textContent = [reviewState(applied.p_state),applied.p_rider && "Rider: "+applied.p_rider,
+      get("camera-review-applied").textContent = [reviewState(applied.p_state),...Object.entries(applied.p_ranges || {}).map(([key,v])=>key+" "+v),applied.p_rider && "Rider: "+applied.p_rider,
         applied.p_reason && applied.p_reason.replaceAll("_"," "),applied.p_from && "Submitted from "+applied.p_from+" UTC"
       ].filter(Boolean).join(" · ");
       status.textContent = list.rows.length ?
@@ -1021,19 +1039,26 @@ restoreAdminSession();
   reviewFilter.onsubmit = event => {
     event.preventDefault();
     const fields = reviewFilter.elements, value = fields.rider.value.trim();
+    const ranges = {};
+    for (const key of ["observed","submitted","decided"]) {
+      const lo = fields[key+"From"].value, hi = fields[key+"Until"].value;
+      if (lo && hi && Date.parse(lo+"Z") >= Date.parse(hi+"Z")) {
+        get("camera-review-status").textContent = "Check the "+key+" range.";
+        return;
+      }
+      if (lo) ranges[key+"From"] = new Date(lo+"Z").toISOString();
+      if (hi) ranges[key+"Until"] = new Date(hi+"Z").toISOString();
+    }
     if (fields.searchBy.value === "observation") {
       const status = get("camera-review-status");
       if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value)) {
         status.textContent = "Enter a complete observation UUID.";
         return;
       }
-      run(async () => {
-        try { await openCameraReview(value); }
-        catch (error) { status.textContent = error.message; }
-      });
-      return;
+      reviewApplied = {p_rider:"",p_state:"",p_reason:"",p_from:null,p_ranges:{...ranges,id:value}};
+    } else {
+      reviewApplied = {p_rider:value,p_state:fields.state.value,p_reason:fields.reason.value,p_from:fields.from.value || null,p_ranges:ranges};
     }
-    reviewApplied = {p_rider:value,p_state:fields.state.value,p_reason:fields.reason.value,p_from:fields.from.value || null};
     loadReviews();
   };
   get("camera-review-clear").onclick = () => {
@@ -1116,7 +1141,7 @@ restoreAdminSession();
     // Keep applied criteria and cached data synchronized even when a request fails.
     status.textContent = "Loading reports…";
     try {
-      const data = await request(ops+"road_hazards",{p_filter:applied,p_offset:offset});
+      const data = await request("/rest/v1/rpc/sb_v2_admin_road_hazards",{p_filter:applied,p_offset:offset});
       if (!token || state !== states[tab] || state.seq !== sequence) return;
       if (offset && !data.reports.length && active === tab) return load(0,applied,zone);
       state.page = offset;
@@ -1174,6 +1199,7 @@ restoreAdminSession();
   }
 
   function detail(row) {
+    if (row.history) return;
     run(async () => {
       const data = await request(ops+"road_hazard_detail",{p_hazard:row.id});
       const content = get("road-detail-content");
@@ -1270,7 +1296,7 @@ restoreAdminSession();
   };
   get("road-prev").onclick = () => run(() => load(Math.max(0,page - 25)));
   get("road-next").onclick = () => run(() => load(page + 25));
-  get("road-select-page").onclick = () => { reports.forEach(row => select.add(row.id)); displaySelection(); };
+  get("road-select-page").onclick = () => { reports.filter(row => !row.history).forEach(row => select.add(row.id)); displaySelection(); };
   get("road-clear-selection").onclick = () => { select.clear(); displaySelection(); };
   get("road-zoom-in").onclick = () => { if (!globe.zoom(1)) { zoom = Math.min(8,zoom * 1.25); plot(); } };
   get("road-zoom-out").onclick = () => { if (!globe.zoom(-1)) { zoom = Math.max(0.5,zoom / 1.25); plot(); } };

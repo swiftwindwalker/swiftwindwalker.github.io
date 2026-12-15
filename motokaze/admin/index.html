@@ -7,11 +7,11 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src https://*.supabase.co">
 <link rel="icon" href="../assets/icon.png">
-<link rel="stylesheet" href="leaflet/leaflet.css?v=133-hazards1">
-<link rel="stylesheet" href="admin.css?v=133-hazards1">
-<script defer src="leaflet/leaflet.js?v=133-hazards1"></script>
-<script defer src="road-map.js?v=133-hazards1"></script>
-<script defer src="admin.js?v=133-hazards1"></script>
+<link rel="stylesheet" href="leaflet/leaflet.css?v=137-1">
+<link rel="stylesheet" href="admin.css?v=137-1">
+<script defer src="leaflet/leaflet.js?v=137-1"></script>
+<script defer src="road-map.js?v=137-1"></script>
+<script defer src="admin.js?v=137-1"></script>
 <title>MotoKaze Admin</title>
 </head>
 <body>
@@ -78,7 +78,7 @@
       <h2 id="distribution-title">Membership Distribution</h2>
       <canvas id="distribution-chart" aria-hidden="true"></canvas>
       <dl id="distribution-values"><dt>Membership totals</dt><dd>Waiting for statistics</dd></dl>
-      <p class="muted">Apple Offer members are included in Active Pro.</p>
+      <p class="muted">Active Pro counts paid members only. Apple Offer Members retain Pro access and are counted separately.</p>
     </section>
     </div>
     <details class="dashboard-section" open>
@@ -122,17 +122,29 @@
         <button type="button" id="road-clear-filters" class="quiet">Clear Filters</button>
       </div>
       <details id="road-advanced">
-        <summary>Advanced Filters</summary>
+        <summary>Global search and advanced filters</summary><p class="muted">Use all four bounds for a map area. West greater than east crosses the date line. Radius and area filters intersect.</p>
         <div class="road-filters">
           <label>Rider username or UUID<input name="rider" maxlength="100"></label>
-          <label>Rider relationship<select name="riderRole"><option value="any">Any</option><option value="reporter">Original reporter</option><option value="contributor">Contributing rider</option></select></label>
+          <label>Rider relationship<select name="riderRole"><option value="any">Any</option><option value="reporter">Original reporter</option><option value="contributor">Contributing rider</option><option value="observer">Observer</option><option value="verification">Existence verification</option><option value="directional">Direction evidence</option></select></label>
+          <label>South boundary<input type="number" name="south" min="-90" max="90" step="any"></label>
+<label>North boundary<input type="number" name="north" min="-90" max="90" step="any"></label>
+<label>West boundary<input type="number" name="west" min="-180" max="180" step="any"></label>
+<label>East boundary<input type="number" name="east" min="-180" max="180" step="any"></label>
+<label>Accepted observation UUID<input name="observation" maxlength="36"></label>
+          <label>Existence check<select name="existence"><option value="">Any</option><option value="true">Verified</option><option value="false">Unverified</option></select></label>
+          <label>Country · pilot<input name="country" maxlength="100" placeholder="Exact name or code"></label>
+          <label>Region · pilot<input name="region" maxlength="100" placeholder="Exact name or code"></label>
+          <label>Locality · pilot<input name="locality" maxlength="100" placeholder="Exact name or code"></label>
+          <p>Place filters require an approved boundary dataset. Use coordinates where coverage is unavailable. Multiple matches can occur at borders.</p>
+          <label>Administrator direction<select name="adminMode"><option value="">Any</option><option value="one_way">One way</option><option value="both">Both</option><option value="unknown">Unknown</option><option value="unset">Unset</option></select></label>
+          <label>Police records<select name="history"><option value="">Current</option><option value="true">Expired · 30 days</option></select></label>
           <label>Minimum confidence<input type="number" name="minScore" min="0" max="100" step="1"></label>
           <label>Minimum contributors<input type="number" name="minContributors" min="0" max="10000" step="1"></label>
           <label>Report time range<select name="period"><option value="">All Time</option><option value="today">Today</option><option value="24">Last 24 Hours</option><option value="168">Last 7 Days</option><option value="720">Last 30 Days</option><option value="custom">Custom Range</option></select></label>
           <label>Report time zone<select name="zone"><option value="utc">UTC</option><option value="local">Administrator local time</option></select></label>
           <label>Reported at or after<input type="datetime-local" name="after"></label>
           <label>Reported before (exclusive)<input type="datetime-local" name="before"></label>
-          <label data-camera-filter>Effective direction coverage<select name="direction"><option value="">Any</option><option value="verified">Coverage available</option><option value="unresolved">Unknown, disputed or conflicted</option></select></label>
+          <label data-camera-filter>Effective direction coverage<select name="direction"><option value="">Any</option><option value="one_way">One way</option><option value="both">Both directions</option><option value="verified">Coverage available</option><option value="unresolved">Unknown, disputed or conflicted</option></select></label>
           <label>Administrator review status<select name="review"><option value="">Any</option><option value="reviewed">Reviewed by administrator</option><option value="pending" id="road-review-pending-option">Unreviewed or direction conflict</option></select></label>
           <label>Centre latitude<input type="number" name="lat" step="any" min="-90" max="90"></label>
           <label>Centre longitude<input type="number" name="lon" step="any" min="-180" max="180"></label>
@@ -142,7 +154,7 @@
       </details>
     </form>
     <p id="road-applied" class="muted hazard-applied"></p>
-    <p id="police-scope" class="muted" hidden>Showing current, unexpired Police reports. Exact expiry times and expired reports are unavailable in this view.</p>
+    <p id="police-scope" class="muted" hidden>Current reports by default. Expired reports are read-only and limited to retained records from the last 30 days.</p>
     <p id="road-status" class="muted" role="status">Search to load live data.</p>
     <div id="road-counts" class="hazard-counts" aria-label="Current search counts"></div>
     <div id="road-results" hidden>
@@ -203,7 +215,7 @@
           <summary>Advanced Filters</summary>
           <div class="road-filters">
             <label>Search by<select name="searchBy"><option value="rider">Rider</option><option value="observation">Exact observation UUID</option></select></label>
-            <label>Submitted on or after (UTC)<input type="date" name="from"></label>
+            <label>Observed from (UTC)<input type="datetime-local" step="1" name="observedFrom"></label><label>Observed until (UTC)<input type="datetime-local" step="1" name="observedUntil"></label><label>Submitted from (UTC)<input type="datetime-local" step="1" name="submittedFrom"></label><label>Submitted until (UTC)<input type="datetime-local" step="1" name="submittedUntil"></label><label>Decided from (UTC)<input type="datetime-local" step="1" name="decidedFrom"></label><label>Decided until (UTC)<input type="datetime-local" step="1" name="decidedUntil"></label><label>Submitted on or after (UTC)<input type="date" name="from"></label>
             <label>Status <select name="state"><option value="pending">Pending</option><option value="associated">Associated</option><option value="published">Published</option><option value="rejected">Rejected</option><option value="">All statuses</option></select></label>
             <label>Ambiguity reason <select name="reason"><option value="">All</option><option value="unresolved_candidates">Unresolved candidates</option><option value="compatible_match_with_unresolved_neighbor">Compatible match with unresolved neighbour</option><option value="multiple_compatible_candidates">Multiple compatible candidates</option><option value="multiple_compatible_and_unresolved_candidates">Compatible and unresolved candidates</option><option value="candidate_limit">Candidate limit</option><option value="historical_resubmission">Historical resubmission</option></select></label>
           </div>
