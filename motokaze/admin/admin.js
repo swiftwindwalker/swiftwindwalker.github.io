@@ -91,6 +91,119 @@ expiryLabel.htmlFor = expiry.id;
 expiryLabel.textContent = "Live ride expiry (hours)";
 get("allowances").append(expiryLabel, expiry);
 
+let reviewGeneration = 0;
+function clearCommunity() {
+  reviewGeneration++;
+  get("community-rows").replaceChildren();
+  get("community-status").textContent = "Choose a queue.";
+}
+async function loadCommunity(queue, offset = 0) {
+  clearCommunity();
+  const generation = reviewGeneration, status = get("community-status"), list = get("community-rows");
+  status.textContent = "Loading…";
+  let rows;
+  try { rows = await request("/rest/v1/rpc/sb_v1_admin_community", {p_queue:queue,p_offset:offset}); }
+  catch (error) {
+    if (generation === reviewGeneration) status.textContent = "Queue unavailable. Check your session and retry.";
+    throw error;
+  }
+  if (generation !== reviewGeneration || !token || consolePanel.hidden) return;
+  status.textContent = rows.length ? "Showing " + rows.length + " " + queue + ". Reload for the latest cases." : "No " + queue + " to show.";
+  for (const row of rows) {
+    const card = document.createElement("article");
+    const add = (tag, text) => {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      card.append(element);
+      return element;
+    };
+    add("h3", [row.scope || row.action || row.status, row.username ? "@"+row.username : row.subject || "Deleted rider"].filter(Boolean).join(" · "));
+    add("p", new Date(row.received).toLocaleString() + " · " + row.reason);
+    if (row.details) add("p",row.details).className = "case-description";
+    add("p","Reference · "+row.ticket);
+    if (row.staff) add("p","Administrator · "+row.staff);
+    if (row.report) add("p","Case · "+row.report);
+    if (row.restriction_id) add("p","Restriction · "+row.restriction_id);
+    if (row.expires || row.scope) add("p",row.expires ? "Expires "+new Date(row.expires).toLocaleString() : "Until revoked");
+    if (row.resolved_at) add("p","Closed "+new Date(row.resolved_at).toLocaleString());
+    if (row.scope === "apple") add("p","MotoKaze access only. Review ongoing necessity at least every 90 days.");
+    if (queue === "reports" || queue === "resolved") {
+      const detail = add("details","");
+      const summary = document.createElement("summary");
+      summary.textContent = "Review Report · View Rider";
+      detail.append(summary);
+      const line = value => {
+        const el = document.createElement("p");
+        el.textContent = value;
+        detail.append(el);
+      };
+      line("Current profile, which may have changed since submission");
+      line([row.name,row.subject,row.motto,row.invitation].filter(Boolean).join(" · "));
+      if (row.jpeg && /^[A-Za-z0-9+/]{1,16384}={0,2}$/.test(row.jpeg)) {
+        const image = document.createElement("img");
+        image.alt = "Current profile photo";
+        image.src = "data:image/jpeg;base64,"+row.jpeg;
+        detail.append(image);
+      }
+      for (const prior of row.previous || []) line([new Date(prior.decided).toLocaleString(),prior.action,prior.reason].join(" · "));
+    }
+    const options = row.scope ? [["revoke","Revoke "+row.scope+" restriction"]] :
+      queue === "reports" ? [["resolve","Resolve report"],["dismiss","Dismiss report"],
+        row.jpeg && ["remove_photo","Remove profile picture"],row.motto && ["remove_motto","Remove motto"],
+        row.name && ["reset_name","Reset name to Rider"],row.username && ["release_username","Release username"],
+        row.invitation && ["rename_ride","Rename ride"],["group","Restrict group rides"],
+        ["account","Ban rider account"],["apple","Ban Apple identity in MotoKaze"]].filter(Boolean) : [];
+    if (options.length) {
+      const label = add("label","Decision ");
+      const select = document.createElement("select");
+      select.append(new Option("Choose an action",""));
+      for (const [value,title] of options) select.append(new Option(title,value));
+      label.append(select);
+      const reason = document.createElement("input");
+      reason.maxLength = 300;
+      add("label","Reason · avoid personal details ").append(reason);
+      const until = document.createElement("input");
+      until.type = "datetime-local";
+      const expires = add("label","Optional expiry in local time · blank until revoked ");
+      expires.append(until);
+      expires.hidden = true;
+      select.onchange = () => { expires.hidden = !["group","account","apple"].includes(select.value); };
+      const apply = add("button","Confirm decision");
+      apply.type = "button";
+      apply.onclick = () => {
+        const action = select.value;
+        if (!action || generation !== reviewGeneration) return;
+        const why = reason.value.trim();
+        if (why.length < 4) { status.textContent = "Enter a moderation reason."; return; }
+        const end = !expires.hidden && until.value ? new Date(until.value) : null;
+        if (end && !(end > new Date())) { status.textContent = "Choose a future expiry."; return; }
+        const caution = !expires.hidden ? " This stops participation and cancels this rider’s active and planned groups. "+(end ? end.toLocaleString() : "Until revoked.") : "";
+        if (!confirm(select.selectedOptions[0].text+" for "+(row.username || row.subject || row.ticket)+"? "+why+caution+" Content removal cannot be undone.")) return;
+        apply.disabled = true;
+        run(async () => {
+          try {
+            await request("/rest/v1/rpc/sb_v1_admin_community_decide", {p_ticket:row.ticket,p_action:action,p_stamp:row.stamp || null,p_reason:why,p_until:end?.toISOString() || null});
+          } catch (error) {
+            if (generation === reviewGeneration) { clearCommunity(); status.textContent = "Decision unconfirmed. Reload before trying again."; }
+            throw error;
+          }
+          if (generation === reviewGeneration) await loadCommunity(queue,offset);
+        });
+      };
+    }
+    list.append(card);
+  }
+  for (const [title,start] of [["Previous",offset-20],["Next",offset+20]]) {
+    if (start < 0 || (start > offset && rows.length < 20)) continue;
+    const button = document.createElement("button");
+    button.textContent = title;
+    button.onclick = () => run(() => loadCommunity(queue,start));
+    list.append(button);
+  }
+}
+for (const button of document.querySelectorAll("#community [data-queue]"))
+  button.onclick = () => run(() => loadCommunity(button.dataset.queue));
+
 async function request(path, body) {
   await renewIfNeeded();
   const headers = { apikey: key, "Content-Type": "application/json" };
@@ -120,6 +233,7 @@ async function run(action) {
   finally { buttons.forEach((button) => { button.disabled = false; }); }
 }
 function clearSession() {
+  clearCommunity();
   sessionStorage.removeItem(sessionKey);
   token = undefined;
   refreshToken = undefined;
@@ -160,8 +274,7 @@ function render(snapshot) {
   get("draft").textContent = "";
   const opening = consolePanel.hidden;
   show(consolePanel);
-  if (opening && location.hash === "#road-hazards") get("road-hazards").scrollIntoView();
-  syncAdminNavigation();
+  if (opening) navigate(location.hash.slice(1));
 }
 
 login.addEventListener("submit", (event) => {
@@ -285,42 +398,74 @@ get("compose-message").onclick = () => {
   updateCampaignPreview();
 };
 const navLinks = [...document.querySelectorAll(".operations-nav a")];
-const roadNav = navLinks.find(link => link.hash === "#road-hazards");
-let currentNav = navLinks[0], navFrame;
-function highlightAdminSection(link) {
-  if (link === roadNav && !consolePanel.hidden) document.dispatchEvent(new Event("motokaze-road-open"));
-  for (const item of navLinks) {
-    if (item === link) item.setAttribute("aria-current", "location");
-    else item.removeAttribute("aria-current");
+const roadTabs = {"road-hazards":"camera", reports:"police", moderation:"association"};
+const menu = get("menu");
+menu.onclick = () => menu.setAttribute("aria-expanded",String(menu.getAttribute("aria-expanded") !== "true"));
+function navigate(name, push=false, preset="", focus=true) {
+  if (consolePanel.hidden) return;
+  const aliases = {"account-controls":"settings","deleted-accounts":"history"};
+  const item = navLinks.find(a=>a.hash.slice(1)===(aliases[name] || name)) || navLinks[0];
+  const page = item.hash.slice(1);
+  if (page !== "community") clearCommunity();
+  if (push && location.hash !== item.hash) history.pushState(null,"",item.hash);
+  for (const link of navLinks) {
+    if (link === item) link.setAttribute("aria-current","page");
+    else link.removeAttribute("aria-current");
   }
+  menu.setAttribute("aria-expanded","false");
+  get("view-title").textContent = item.textContent;
+  for (const section of consolePanel.querySelectorAll("[data-views]"))
+    section.hidden = !section.dataset.views.split(" ").includes(page);
+  const summary = ["usage-dashboard","membership-report","rider-report","ride-activity","history"].includes(page);
+  get("period-controls").hidden = get("stats-time").hidden = !summary;
+  if (name==="deleted-accounts" || page==="notification-panel") get(name).open = true;
+  if (roadTabs[page]) document.dispatchEvent(new CustomEvent("motokaze-road-open",{detail:{tab:roadTabs[page],preset}}));
+  if (focus) {
+    get("view-title").focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+  requestAnimationFrame(drawChart);
 }
-function syncAdminNavigation() {
-  if (navFrame) return;
-  navFrame = requestAnimationFrame(() => {
-    navFrame = undefined;
-    if (consolePanel.hidden) return;
-    const road = get("road-hazards").getBoundingClientRect();
-    const readingLine = Math.min(180, innerHeight * .25);
-    highlightAdminSection(road.top <= readingLine && road.bottom > readingLine ? roadNav : currentNav);
-  });
-}
-for (const link of navLinks) {
-  link.addEventListener("click", () => {
-    const section = get(link.hash.slice(1));
-    if (section?.tagName === "DETAILS") section.open = true;
-    currentNav = link;
-    highlightAdminSection(link);
-  });
-}
-function syncAdminHash() {
-  currentNav = navLinks.find(link => link.hash === location.hash) || navLinks[0];
-  highlightAdminSection(currentNav);
-  syncAdminNavigation();
-}
-window.addEventListener("hashchange", syncAdminHash);
-window.addEventListener("scroll", syncAdminNavigation, {passive:true});
-window.addEventListener("resize", syncAdminNavigation);
-syncAdminHash();
+for (const link of consolePanel.querySelectorAll('a[href^="#"]')) link.addEventListener("click",event=>{
+  if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  navigate(link.hash.slice(1),true);
+});
+window.addEventListener("popstate",()=>navigate(location.hash.slice(1)));
+for(const button of document.querySelectorAll("[data-open]")) button.onclick=()=>
+  navigate(button.dataset.open==="association"?"moderation":button.dataset.open==="police"?"reports":"road-hazards",true,button.dataset.open);
+let queueGeneration=0;
+get("fetch-counts").onclick=async ()=>{
+  const generation=++queueGeneration;
+  const status=get("queue-status");
+  status.textContent="Loading camera and association totals…";
+  const badges=document.querySelectorAll("[data-open] b");
+  badges.forEach(b=>b.textContent="↗");
+  try {
+    const cameras=await request("/rest/v1/rpc/sb_v2_admin_road_hazards",{p_filter:{kind:"fixed_camera"},p_offset:0});
+    if (!token || generation!==queueGeneration) return;
+    const review=await request("/rest/v1/rpc/sb_v2_admin_camera_reviews",{p_state:"pending",p_offset:0});
+    if (!token || generation!==queueGeneration) return;
+    const police=await request("/rest/v1/rpc/sb_v2_admin_road_hazards",{p_filter:{kind:"police"},p_offset:0});
+    if (!token || generation!==queueGeneration) return;
+    const values=[cameras.counts.total,cameras.counts.pending,cameras.counts.unresolved,review.pending,police.counts.pending];
+    if (!values.every(Number.isFinite)) throw Error("Counts unavailable.");
+    badges.forEach((b,i)=>b.textContent=number.format(values[i])+" ↗");
+    status.textContent="Snapshot at "+new Date().toLocaleTimeString()+" · Categories can overlap. Opening a queue refreshes its results.";
+  } catch(error) { if(generation===queueGeneration) status.textContent=error.message; }
+};
+document.addEventListener("motokaze-admin-session-ended",()=>{
+  queueGeneration++;
+  document.querySelectorAll("[data-open] b").forEach(b=>b.textContent="↗");
+  get("queue-status").textContent="Load a snapshot or open a queue directly.";
+  get("rider-detail").close();
+  get("rider-rows").replaceChildren();
+  get("rider-find").value="";
+  get("campaign-history").replaceChildren();
+  get("stats").replaceChildren();
+  get("browse-riders").replaceChildren();
+  get("system-info").textContent="";
+});
 let campaignDraft;
 function campaignPayload() {
   const data = new FormData(campaign);
@@ -416,25 +561,42 @@ function showRiders(metric, label) {
   get("rider-detail").showModal();
   return renderRiders();
 }
+let riderGeneration=0;
+get("rider-detail").addEventListener("close",()=>{
+  riderGeneration++;
+  get("rider-find").oninput=null;
+  get("rider-rows").replaceChildren();
+});
 async function renderRiders() {
-  const dialog = get("rider-detail");
-  const metric = selectedMetric, offset = selectedOffset;
-  get("rider-status").textContent = "Loading usernames…";
-  get("rider-next").hidden = true;
-  get("rider-rows").hidden = true;
+  const dialog=get("rider-detail"), generation=++riderGeneration;
+  const metric=selectedMetric, offset=selectedOffset, find=get("rider-find");
+  const status=get("rider-status"), next=get("rider-next"), prev=get("rider-prev");
+  status.textContent="Loading usernames…";
+  next.hidden=prev.hidden=get("rider-rows").hidden=true;
+  find.value=""; find.disabled=true; find.oninput=null;
   try {
-    const result = await usageRequest(metric,offset);
-    if (!dialog.open || selectedMetric !== metric) return;
-    renderTable("rider-rows",["Username","Count"],result.rows.map(r=>[r.username ? "@"+r.username : "No username",r.events]));
-    get("rider-rows").hidden = result.rows.length===0;
-    get("rider-status").textContent = result.total===0 ? "No matching riders." :
-      (offset+1)+"–"+(offset+result.rows.length)+" of "+result.total;
-    get("rider-next").hidden = offset+result.rows.length>=result.total;
-  } catch (error) {
-    get("rider-status").textContent = error.message;
+    const result=await usageRequest(metric,offset);
+    if (!dialog.open || generation!==riderGeneration || !token) return;
+    if (offset && !result.rows.length) {selectedOffset=0; return renderRiders();}
+    prev.hidden=offset===0;
+    next.hidden=offset+result.rows.length>=result.total || !result.rows.length;
+    find.disabled=!result.rows.length;
+    find.oninput=()=>{
+      const term=find.value.trim().replace(/^@/,"").toLowerCase();
+      const rows=result.rows.filter(r=>!term || (r.username || "").toLowerCase().includes(term));
+      renderTable("rider-rows",["Username",metric==="stale"?"Expired rides":metric==="created"?"Creations":"Count"],
+        rows.map(r=>[r.username?"@"+r.username:"No username",r.events]));
+      get("rider-rows").hidden=!rows.length;
+      status.textContent=!result.total?"No matching riders.":(offset+1)+"–"+(offset+result.rows.length)+" of "+result.total+
+        (term?" · "+rows.length+" matching this page":"");
+    };
+    find.oninput();
+  } catch(error) {
+    if(generation===riderGeneration) { status.textContent=error.message; prev.hidden=!offset; }
   }
 }
-get("rider-next").onclick = () => { selectedOffset+=50; renderRiders(); };
+get("rider-next").onclick=()=>{selectedOffset+=50;renderRiders();};
+get("rider-prev").onclick=()=>{selectedOffset=Math.max(0,selectedOffset-50);renderRiders();};
 function renderTable(id, labels, rows) {
   const table = get(id);
   const head = table.createTHead();
@@ -533,7 +695,7 @@ function drawDistribution() {
   ctx.fillText(number.format(total), 80, 80);
   ctx.font = "13px system-ui";
   ctx.fillText("Riders", 80, 101);
-  const rows = [["Active Pro", paid], ["Free", free], ["Apple Offer", offer]];
+  const rows = [["Paid Pro", paid], ["Free", free], ["Apple Offer", offer]];
   get("distribution-values").replaceChildren(...rows.flatMap(([label, count]) => {
     const term = document.createElement("dt"), value = document.createElement("dd");
     term.textContent = label;
@@ -559,11 +721,18 @@ for (let previous=0; previous<=3; previous++) {
   get("month").append(option);
 }
 async function refreshStatistics() {
+  try { await loadStatistics(); }
+  finally { get("month").disabled=false; }
+}
+async function loadStatistics() {
   get("stats-time").textContent = "Loading dashboard…";
+  get("month").disabled=true;
   try {
     report = await request("/rest/v1/rpc/sb_v2_membership_statistics", {p_month:get("month").value + "-01"});
   } catch (error) {
-    get("stats-time").textContent = "Could not load statistics. If the function is missing, apply migrations 040 through 043 in the linked Supabase project, then refresh.";
+    get("stats-time").textContent = "Statistics unavailable. Check your session and refresh.";
+    get("month").disabled=false;
+    if(report?.month) get("month").value=report.month.slice(0,7);
     throw error;
   }
   const totals = (field) => report.tiers.reduce((sum,row)=>sum+row[field],0);
@@ -571,12 +740,20 @@ async function refreshStatistics() {
     " · Live uses 150-second signed-in activity and 5-minute active group positions. Guests and background-only solo riders are unavailable.";
   const {free, paid, offer} = membershipTotals();
   const metrics = [
-    ["registered","Registered Riders",totals("registered")], [null,"Active Pro",paid],
+    ["registered","Registered Riders",totals("registered")], [null,"Paid Pro",paid],
     [null,"Free Riders",free], [null,"Apple Offer Members",offer],
     ["online","Online Now",totals("online")], ["solo","Solo Now",totals("solo")],
-    ["group","Group Riders Now",totals("group")], ["stale","Expired Group Rides",report.staleGroupRides],
+    ["group","Group Riders Now",totals("group")], ["stale","Expired sessions",report.staleGroupRides],
     ["created","Group Rides Created",totals("created")],
   ];
+  get("system-info").textContent=Number.isFinite(report.databaseBytes) ?
+    "Database size · "+number.format(Math.round(report.databaseBytes/1048576))+" MiB · "+published.format(new Date(report.asOf)) : "";
+  get("browse-riders").replaceChildren(...metrics.filter(([key])=>key).map(([key,label])=>{
+    const button=document.createElement("button");
+    button.className="quiet"; button.type="button"; button.textContent=label;
+    button.onclick=()=>showRiders(key,label);
+    return button;
+  }));
   get("stats").replaceChildren(...metrics.map(([metric,label,value]) => {
     const card=document.createElement(metric ? "button" : "div"), num=document.createElement("strong"), detail=document.createElement("span");
     card.className="card";
@@ -601,7 +778,7 @@ async function refreshStatistics() {
     get("activity-status").textContent = activity.some(day=>day.online !== null) ? "" :
       "No live activity samples yet. Group creation history is shown where available.";
   } catch (error) {
-    get("activity-status").textContent = "Could not load monthly activity. Apply migration 043 and check the activity sampling job.";
+    get("activity-status").textContent = "Monthly activity unavailable. Try refreshing.";
   }
   drawChart();
   topRiders = [];
@@ -696,7 +873,7 @@ restoreAdminSession();
   function direction(row) {
     if (row.kind === "police") return "—";
     const prefix = row.conflict ? "Conflict · " : "";
-    if (!row.coverage) return prefix+"Direction unknown";
+    if (!row.coverage) return prefix+(row.mode==="unknown"?"Unknown · Admin override":"Direction unknown");
     const origin = row.mode ? " · Admin" : "mode" in row ? " · Community" : "";
     const label = row.coverage.bidirectional ? "Bidirectional" : "One-way · "+Number(row.coverage.direction).toFixed(0)+"°";
     return prefix+label+origin;
@@ -758,7 +935,7 @@ restoreAdminSession();
       value.south != null && `Area S ${value.south} N ${value.north} W ${value.west} E ${value.east}`,
       value.country, value.region, value.locality, value.observation, value.existence && "Verified "+value.existence, value.adminMode,
       value.history && "Expired · read only",
-      value.query && "Search: "+value.query, value.rider && "Rider: "+value.rider+" ("+value.riderRole+")",
+      value.query && "Search: "+value.query, value.rider && "Rider: "+(/^[0-9a-f-]{36}$/i.test(value.rider)?"selected ID":value.rider)+" ("+value.riderRole+")",
       value.after && "Reported from "+value.after, value.before && "Reported before "+value.before,
       value.center && (value.anchorArea ? "Original anchors near " : "Locations near ")+location(value.center)+" within "+value.radius+" m",
       value.minScore != null && "Confidence ≥ "+value.minScore, value.minContributors != null && "Contributors ≥ "+value.minContributors,
@@ -826,20 +1003,67 @@ restoreAdminSession();
   }
   for (const [index,tab] of tabs.entries()) {
     const button = get("hazard-tab-"+tab);
-    button.onclick = () => activate(tab);
+    button.onclick = () => navigate(Object.keys(roadTabs).find(key=>roadTabs[key]===tab),true,"",false);
     button.onkeydown = event => {
       const target = {ArrowRight:(index+1)%tabs.length,ArrowLeft:(index+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
       if (target === undefined) return;
       event.preventDefault();
-      activate(tabs[target]);
+      navigate(Object.keys(roadTabs).find(key=>roadTabs[key]===tabs[target]),true,"",false);
       get("hazard-tab-"+tabs[target]).focus();
     };
   }
-  document.addEventListener("motokaze-road-open", () => {
-    if (!token || opened) return;
-    opened = true;
-    loadReviews();
+  function reporterHistory(tab,rider) {
+    if(!rider) return;
+    navigate(tab==="association"?"moderation":tab==="camera"?"road-hazards":"reports",true,{rider});
+  }
+  get("report-search").onsubmit=event=>{
+    event.preventDefault();
+    const fields=event.currentTarget.elements;
+    const rider=fields.identity.value.trim().replace(/^@/,"").toLowerCase();
+    if (!rider) { fields.identity.focus(); return; }
+    reporterHistory(fields.scope.value,rider);
+  };
+  function quickFilter(value) {
+    if(active==="association") return;
+    filters.reset();
+    cam("refine").value="";
+    states[active].anchorArea=false;
+    const args={kind:kinds[active]};
+    if(value.rider) {args.rider=value.rider;args.riderRole="reporter";}
+    if(value==="police") args.review="pending";
+    if(value==="unresolved") args.direction="unresolved";
+    if(value==="pending") args.review="pending";
+    if(value==="unverified") args.existence="false";
+    if(value==="unset") args.adminMode="unset";
+    for(const [key,v] of Object.entries(args)) if(key!=="kind") filters.elements[key].value=v;
+    syncDates();
+    load(0,args,"utc");
+  }
+  for(const button of get("shortcuts").querySelectorAll("button")) button.onclick=()=>quickFilter(button.dataset.preset);
+  document.addEventListener("motokaze-road-open", event => {
+    if (!token) return;
+    const {tab,preset}=event.detail;
+    get("shortcuts").hidden=tab!=="camera";
+    get("road-hazards-title").textContent=tab==="camera" ?
+      "Rider heading records travel. Effective coverage comes from an override or community evidence. Existence is verified separately." :
+      tab==="police"?"Current and retained Police reports. Expired entries are read-only.":"Resolve ambiguous camera observations. Review the evidence before deciding.";
+    activate(tab,!preset);
+    if(tab==="association") {
+      if (preset) {reviewFilter.reset();syncAssociationSearch();reviewApplied=defaultReviews();}
+      if(preset?.rider) {
+        reviewFilter.elements.rider.value=preset.rider;
+        reviewFilter.elements.state.value="";
+        reviewApplied.p_rider=preset.rider;
+        reviewApplied.p_state="";
+      }
+      if (!opened || preset) loadReviews();
+      opened=true;
+    } else if(preset) quickFilter(preset);
+    else if(get("map-section").open && reports.length) globe.fit();
   });
+  get("map-section").ontoggle=()=>{
+    if(get("map-section").open && active!=="association") {globe.render(reports);globe.select(select);}
+  };
 
   // One-camera editor. Only the moderation RPC may change a report.
   const cam = name => get("cam-"+name);
@@ -1071,6 +1295,10 @@ restoreAdminSession();
   };
 
   function displaySelection() {
+    get("road-review").hidden=!select.size || !!filter.history;
+    get("road-compare").hidden=active!=="camera" || select.size!==2;
+    get("road-clear-selection").hidden=!select.size;
+    get("road-select-page").hidden=!!filter.history || !reports.length;
     const single = active === "camera" && select.size === 1 && reports.find(row => select.has(row.id));
     cam("selected").hidden = !single;
     cam("selected").onclick = single ? () => openEditor(single) : null;
@@ -1162,19 +1390,22 @@ restoreAdminSession();
       button.type = "button"; button.className = "quiet"; button.textContent = "Inspect";
       button.hidden = !!row.history; button.addEventListener("click", () => detail(row));
       tr.insertCell().append(button);
+      const headers=tr.closest("table").tHead.rows[0].cells;
+      Array.from(tr.cells).forEach((cell,index)=>cell.dataset.column=headers[index].textContent);
       if (cameras && !row.history) {
         tr.cells[1].append(document.createTextNode(" · "+row.status),editButton(row));
       }
     }
     get("road-results").hidden = false;
+    get("road-rows").closest(".table-scroll").hidden=!reports.length;
     get("road-page").textContent = total ? `${page + 1}–${page + data.reports.length} of ${total}` : "No matching reports";
     get("road-prev").hidden = page === 0;
     get("road-next").hidden = page >= 100000 || page + data.reports.length >= total;
     displaySelection();
     zoom = 1;
     plot();
-    globe.render(reports);
-    globe.select(select);
+    if(get("map-section").open) { globe.render(reports); globe.select(select); }
+    else globe.clear();
   }
 
   const reviewFilter = get("camera-review-filter"), reviewDialog = get("camera-review-dialog");
@@ -1457,7 +1688,21 @@ restoreAdminSession();
       summary.textContent = `${row.id} · Original ${location(row.original)} · Representative ${location(row.representative)}`;
       content.append(summary);
       if (row.kind === "fixed_camera") content.append(editButton(row));
-      appendEvidence(content,data);
+      if (row.reporter) {
+        const related=document.createElement("button");
+        related.type="button"; related.className="quiet";
+        related.textContent="Other reports by this rider · same category";
+        related.onclick=()=>{
+          get("road-detail").close();
+          reporterHistory(row.kind==="fixed_camera"?"camera":"police",row.reporter);
+        };
+        content.append(related);
+      }
+      const evidence=document.createElement("details"), heading=document.createElement("summary");
+      heading.textContent="Observations, verification and audit";
+      evidence.append(heading);
+      appendEvidence(evidence,data);
+      content.append(evidence);
       const nearby = get("road-nearby");
       nearby.hidden = row.kind !== "fixed_camera";
       nearby.onclick = () => run(async () => {
@@ -1610,6 +1855,7 @@ restoreAdminSession();
     });
   });
   document.addEventListener("motokaze-admin-session-ended", () => {
+    get("report-search").reset();
     closeCamera();
     cam("refine").value = "";
     cam("selected").onclick = null;
