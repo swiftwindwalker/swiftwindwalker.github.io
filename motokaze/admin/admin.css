@@ -483,3 +483,10 @@ button.quiet:hover,.queue button:hover,#shortcuts button:hover {background:var(-
 #community article :is(input,select) {width:100%;min-width:0;max-width:100%;box-sizing:border-box}
 #community .case-description {white-space:pre-wrap;unicode-bidi:plaintext}
 #community summary {cursor:pointer}
+
+#cam-compass {touch-action:none;cursor:crosshair;user-select:none;background:repeating-conic-gradient(currentColor 0deg .45deg, transparent .45deg 5deg)}
+#cam-compass::before {content:"";position:absolute;inset:7px;border-radius:50%;background:var(--panel,#182329)}
+#cam-log {max-height:24rem;overflow:auto;overflow-wrap:anywhere}
+#cam-log pre {white-space:pre-wrap;font-size:.8rem}
+#cam-position {gap:12px}
+#cam-position:not([hidden]) {display:flex;flex-wrap:wrap}

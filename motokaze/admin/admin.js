@@ -950,7 +950,6 @@ restoreAdminSession();
   }
   function activate(next, fetchMissing = true) {
     if (next === active) return;
-    ++headingScan;
     if (active !== "association") {
       const saved = states[active];
       saved.draft = Object.fromEntries([...filters.elements].filter(input => input.name).map(input => [input.name,input.value]));
@@ -1070,38 +1069,30 @@ restoreAdminSession();
   const editor = cam("editor"), decision = cam("action"), degrees = cam("bearing");
   const points = ["N","NE","E","SE","S","SW","W","NW"];
   let editing, previewMap, previewArrow;
-  // A missing record (blocked, filtered or outside the result cap) proves nothing.
-  async function reportedHeading(row) {
+  cam("refine").onchange = () => { if (active === "camera") load(0); };
+  async function historyPage(session,offset) {
+    const seq = session.pageSeq = (session.pageSeq || 0)+1;
+    cam("prev").disabled = cam("next").disabled = true;
+    cam("page").textContent = "Loading…";
     try {
-      const nearby = await request("/rest/v1/rpc/sb_v1_hazards",{p_point:row.representative,p_radius:50,p_archived:false});
-      const report = nearby.find(r => r.kind === "fixed_camera" && r.id === row.id);
-      if (report?.direction === null || Number.isFinite(report?.direction)) return report.direction;
-    } catch { /* Optional rider-visible context must never prevent moderation. */ }
-    return undefined;
-  }
-  let headingScan = 0;
-  function matchesCamera(row, key) {
-    if (key === "missing") return row.heading === null;
-    if (key === "community") return !row.mode && !!row.coverage;
-    if (key === "conflict") return row.conflict;
-    if (key === "disputed") return row.status === "disputed";
-    if (key === "attention") return !row.reviewed || row.conflict || !row.coverage || row.status === "disputed";
-    return true;
-  }
-  cam("refine").onchange = async () => {
-    if (active !== "camera" || !states.camera.data) return;
-    const data = states.camera.data;
-    if (cam("refine").value !== "missing") return render(data);
-    const scan = ++headingScan, checked = [];
-    for (const row of data.reports) {
-      cam("visible").textContent = "Checking travel headings · "+checked.length+" of "+data.reports.length+" · previous results still visible";
-      const heading = await reportedHeading(row);
-      if (!token || scan !== headingScan || active !== "camera" || data !== states.camera.data) return;
-      checked.push({...row,heading});
+      const data = await request(ops+"camera_history",{p_hazard:session.row.id,p_offset:offset});
+      if (session !== editing || !token || seq !== session.pageSeq) return;
+      cam("log").replaceChildren();
+      for (const event of data.items) {
+        const card = document.createElement("details"), title = document.createElement("summary"), body = document.createElement("pre");
+        title.textContent = event.created+" · "+event.action+" · "+(event.username || event.staff || "Former administrator")+" · "+(event.provenance?.source || "Legacy record");
+        body.textContent = JSON.stringify(event,null,2);
+        card.append(title,body); cam("log").append(card);
+      }
+      cam("page").textContent = data.total ? (offset+1)+"–"+(offset+data.items.length)+" of "+data.total : "No decisions";
+      cam("prev").disabled = offset===0;
+      cam("next").disabled = offset+25>=data.total;
+      cam("prev").onclick = () => historyPage(session,Math.max(0,offset-25));
+      cam("next").onclick = () => historyPage(session,offset+25);
+    } catch {
+      if (session === editing) cam("page").textContent = "History unavailable. Reopen this camera to retry.";
     }
-    render({...data,reports:checked},true);
-    cam("visible").textContent += " · "+checked.filter(r => r.heading === undefined).length+" unavailable. Reapply on each page.";
-  };
+  }
   function editButton(row) {
     const button = document.createElement("button");
     button.type = "button";
@@ -1144,6 +1135,11 @@ restoreAdminSession();
   function syncCamera() {
     const mode = decision.value, one = mode === "one_way";
     cam("one").hidden = !one;
+    cam("position").hidden = mode !== "correct";
+    for (const key of ["lat","lon"]) {
+      cam(key).disabled = mode !== "correct";
+      cam(key).required = mode === "correct";
+    }
     degrees.required = one;
     degrees.disabled = !one;
     if (one && !previewMap) showPreviewMap(editing.row.representative);
@@ -1157,16 +1153,20 @@ restoreAdminSession();
     }
     for (const [i,button] of [...cam("compass").querySelectorAll("button")].entries())
       button.setAttribute("aria-pressed",String(n === i*45));
-    const warn = !!mode && mode !== "existence" && (editing.row.conflict || editing.evidence.length > 0);
-    cam("permanent").hidden = mode !== "existence";
-    cam("confirm").required = mode === "existence";
+    const warn = ["one_way","both","unknown","clear"].includes(mode) && (editing.row.conflict || editing.evidence.length > 0);
+    const confirm = ["existence","hide","restore","correct","locate","unlocate","reset_position","revoke"].includes(mode);
+    cam("permanent").hidden = !confirm;
+    cam("confirm").required = confirm;
     cam("confirm").checked = false;
     cam("warning").hidden = !warn;
     cam("ack").required = warn;
     cam("ack").checked = false;
     cam("preview").textContent = one ? n === null ? "Enter a whole number from 0 to 359." :
       "Proposed traffic flow · "+n+"° "+points[Math.round(n/45)%8] :
-      ({existence:"Verify physical existence only. This cannot be undone through the current API.",
+      ({existence:"Verify physical existence only.",hide:"Remove from rider results after refresh. Evidence is retained.",
+        restore:"Restore this camera to rider results.",revoke:"Withdraw existence verification.",
+        correct:"Replace the displayed position and clear its verification.",locate:"Verify and pin the displayed position.",
+        unlocate:"Withdraw location verification. The position stays pinned.",reset_position:"Remove the position override.",
         both:"Proposed coverage · both directions",unknown:"Proposed coverage · unknown, even with community evidence",
         clear:"Remove the override and recalculate from community evidence."})[mode] || "";
   }
@@ -1178,13 +1178,37 @@ restoreAdminSession();
     button.onclick = () => { degrees.value = String(i*45); syncCamera(); };
     cam("compass").append(button);
   });
+  const dial = cam("compass");
+  function aim(event) {
+    const box = dial.getBoundingClientRect();
+    const x = event.clientX-box.left-box.width/2, y = event.clientY-box.top-box.height/2;
+    if (Math.hypot(x,y)<10) return;
+    degrees.value = String((Math.round(Math.atan2(x,-y)*180/Math.PI)+360)%360);
+    syncCamera();
+  }
+  dial.onpointerdown = e => {
+    if (e.target.closest("button") || decision.value!=="one_way" || editing?.saving) return;
+    dial.setPointerCapture(e.pointerId); aim(e);
+  };
+  dial.onpointermove = e => { if (dial.hasPointerCapture(e.pointerId) && !editing?.saving) aim(e); };
+  cam("reverse").onclick = () => {
+    const value = bearingValue(degrees.value);
+    if (value !== null) { degrees.value=String((value+180)%360); syncCamera(); }
+  };
   degrees.oninput = syncCamera;
   decision.onchange = syncCamera;
 
   function cameraChange(row,mode,input,source,notes) {
     const reason = source+" · "+notes.trim();
     if (!notes.trim() || !source || reason.length > 300) throw Error("Choose a source and enter concise notes.");
-    const change = {id:row.id,revision:row.revision,reason};
+    const change = {id:row.id,revision:row.revision,reason,source};
+    if (mode==="correct") {
+      const lat=cam("lat").valueAsNumber,lon=cam("lon").valueAsNumber;
+      if (!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180) throw Error("Check coordinates.");
+      return {...change,action:mode,position:{lat,lon}};
+    }
+    if (mode==="locate") return {...change,action:mode,position:row.representative};
+    if (["revoke","hide","restore","reset_position","unlocate"].includes(mode)) return {...change,action:mode};
     if ((mode === "existence" && !row.existenceVerified) || (mode === "clear" && (row.mode || row.conflict)))
       return {...change,action:mode};
     if (!["one_way","both","unknown"].includes(mode)) throw Error("Choose a valid decision.");
@@ -1199,7 +1223,7 @@ restoreAdminSession();
     cam("form").reset();
     cam("history").open = false;
     cam("body").hidden = true;
-    for (const id of ["facts","evidence","id","message","preview"]) cam(id).replaceChildren();
+    for (const id of ["facts","evidence","id","message","preview","log","page"]) cam(id).replaceChildren();
   }
   function closeCamera() {
     editor.close();
@@ -1220,22 +1244,24 @@ restoreAdminSession();
     if (!editor.open) editor.showModal();
     cameraMessage(saved ? "Saved. Checking current coverage…" : "Loading camera and audit…");
     try {
-      const list = await request("/rest/v1/rpc/sb_v2_admin_road_hazards",
-        {p_filter:{kind:"fixed_camera",query:candidate.id},p_offset:0});
+      const list = await request("/rest/v1/rpc/sb_v3_admin_road_hazards",
+        {p_filter:{kind:"fixed_camera",query:candidate.id,refine:candidate.hidden?"hidden":""},p_offset:0});
       if (session !== editing || !token) return;
       const row = list.reports.find(v => v.id === candidate.id && v.kind === "fixed_camera" && !v.history);
       if (!row || !Number.isInteger(row.revision)) throw Error("Camera unavailable or consolidated. Refresh the registry.");
-      const data = await request(ops+"road_hazard_detail",{p_hazard:row.id});
+      const data = row.hidden ? {audit:[],direction:[],location:[],contributors:[]} : await request(ops+"road_hazard_detail",{p_hazard:row.id});
       if (session !== editing || !token) return;
-      const heading = candidate.heading !== undefined ? candidate.heading : await reportedHeading(row);
+      const heading = row.heading;
       if (session !== editing || !token) return;
       session.row = row;
       session.evidence = data.direction;
       const state = data.audit.find(a => a.after_state?.hazard === row.id && a.after_state.revision === row.revision)?.after_state;
-      const bearing = state?.bearing ?? (row.mode === "one_way" ? row.coverage?.direction : null);
+      const bearing = row.adminBearing ?? state?.bearing ?? (row.mode === "one_way" ? row.coverage?.direction : null);
       const admin = ({both:"Bidirectional",one_way:"One-way · "+(bearing == null ? "bearing unavailable" : bearing+"°"),unknown:"Unknown"})[row.mode] || "No override";
       cam("id").textContent = row.id+" · Revision "+row.revision+" · "+row.status;
       const facts = [
+        ["Visibility",row.hidden ? "Hidden" : "Listed"],
+        ["Location",row.locationVerified ? "Administrator verified" : "Unverified"],
         ["Existence",row.existenceVerified ? "Administrator verified" : "No administrator verification"],
         ["Reported travel heading",heading === undefined ? "Unavailable" : heading === null ? "Missing" : heading+"° · travel only"],
         ["Original position",location(row.original)],["Representative position",location(row.representative)],
@@ -1249,11 +1275,18 @@ restoreAdminSession();
         label.textContent = name; detailValue.textContent = value;
         item.append(label,detailValue); cam("facts").append(item);
       }
-      appendEvidence(cam("evidence"),data);
+      if (!row.hidden) appendEvidence(cam("evidence"),data);
+      void historyPage(session,0);
+      for (const key of ["lat","lon"]) cam(key).value=String(row.representative[key]);
+      for (const option of decision.querySelectorAll("option")) {
+        option.disabled = !!option.value && (row.hidden ? option.value !== "restore" : option.value === "restore");
+      }
+      decision.querySelector('[value="revoke"]').disabled = row.hidden || !row.existenceVerified;
+      decision.querySelector('[value="unlocate"]').disabled = row.hidden || !row.locationVerified;
       cam("history").open = !!row.conflict;
       cam("fields").disabled = false;
-      decision.querySelector('[value="existence"]').disabled = row.existenceVerified;
-      decision.querySelector('[value="clear"]').disabled = !row.mode && !row.conflict;
+      decision.querySelector('[value="existence"]').disabled = row.hidden || row.existenceVerified;
+      decision.querySelector('[value="clear"]').disabled = row.hidden || (!row.mode && !row.conflict);
       cam("body").hidden = false;
       decision.value = ["existence","clear"].includes(preset) && !decision.querySelector('[value="'+preset+'"]').disabled ? preset : "";
       cam("notes").value = note;
@@ -1278,14 +1311,14 @@ restoreAdminSession();
       session.saving = true;
       cam("fields").disabled = true;
       cameraMessage("Saving one camera…");
-      const result = await request(ops+"review_road_hazards",{p_request:session.request,p_changes:[change]});
+      const result = await request("/rest/v1/rpc/sb_v2_admin_review_road_hazards",{p_request:session.request,p_changes:[change]});
       if (session !== editing || !token) return;
       if (result?.updated !== 1) throw Error("Unexpected response.");
       session.saving = false;
       states.camera.data = undefined;
       if (reviewDialog.open) reviewDialog.close();
       if (active === "camera") void load(page);
-      await openEditor(session.candidate,true);
+      await openEditor({...session.candidate,hidden:change.action==="hide"},true);
     } catch (e) {
       if (session !== editing) return;
       session.saving = false;
@@ -1295,8 +1328,8 @@ restoreAdminSession();
   };
 
   function displaySelection() {
-    get("road-review").hidden=!select.size || !!filter.history;
-    get("road-compare").hidden=active!=="camera" || select.size!==2;
+    get("road-review").hidden=!select.size || !!filter.history || filter.refine==="hidden";
+    get("road-compare").hidden=filter.refine==="hidden" || active!=="camera" || select.size!==2;
     get("road-clear-selection").hidden=!select.size;
     get("road-select-page").hidden=!!filter.history || !reports.length;
     const single = active === "camera" && select.size === 1 && reports.find(row => select.has(row.id));
@@ -1344,14 +1377,14 @@ restoreAdminSession();
 
   const utcReportDate = new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short",timeZone:"UTC"});
   function render(data, headingsChecked = false) {
-    ++headingScan;
-    if (!headingsChecked && cam("refine").value === "missing") cam("refine").value = "";
+
     const utc = states[active].zone !== "local";
     const reportDate = utc ? utcReportDate : published;
     const cameras = active === "camera";
     cam("tools").hidden = !cameras;
-    reports = cameras ? data.reports.filter(row => matchesCamera(row,cam("refine").value)) : data.reports;
-    cam("visible").textContent = reports.length+" of "+data.reports.length+" shown · counts cover all search matches";
+    reports = data.reports;
+    const g = data.global;
+    cam("visible").textContent = cameras && g ? "Across search results · Missing heading "+g.missing+" · Unknown coverage "+g.unknown+" · Conflicts "+g.conflict+" · Disputed "+g.disputed+" · Existence unverified "+g.unverified+" · Location unverified "+g.location+" · Hidden "+g.hidden : "";
     total = data.counts.total;
     select.clear();
     showFilters(filter);
@@ -1620,7 +1653,8 @@ restoreAdminSession();
     // Keep applied criteria and cached data synchronized even when a request fails.
     status.textContent = "Loading reports…";
     try {
-      const data = await request("/rest/v1/rpc/sb_v2_admin_road_hazards",{p_filter:applied,p_offset:offset});
+      if (tab==="camera") applied={...applied,refine:cam("refine").value};
+      const data = await request("/rest/v1/rpc/"+(tab==="camera"?"sb_v3":"sb_v2")+"_admin_road_hazards",{p_filter:applied,p_offset:offset});
       if (!token || state !== states[tab] || state.seq !== sequence) return;
       if (offset && !data.reports.length && active === tab) return load(0,applied,zone);
       state.page = offset;
@@ -1678,6 +1712,7 @@ restoreAdminSession();
   }
 
   function detail(row) {
+    if (row.hidden) return openEditor(row);
     if (row.history) return;
     run(async () => {
       const data = await request(ops+"road_hazard_detail",{p_hazard:row.id});
