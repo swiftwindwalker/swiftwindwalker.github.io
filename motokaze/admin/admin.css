@@ -490,3 +490,14 @@ button.quiet:hover,.queue button:hover,#shortcuts button:hover {background:var(-
 #cam-log pre {white-space:pre-wrap;font-size:.8rem}
 #cam-position {gap:12px}
 #cam-position:not([hidden]) {display:flex;flex-wrap:wrap}
+
+#camera-review-candidates,#road-compare-details { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;align-items:start }
+.match-card { border:1px solid var(--border);border-radius:16px;display:grid;gap:8px;padding:14px;min-width:0;overflow-wrap:anywhere;font-size:.92rem }
+.match-card:has(input:checked) { outline:2px solid currentColor }
+.match-card .match-title { margin:0;cursor:pointer }
+.match-badges,.match-bearing { display:flex;flex-wrap:wrap;gap:6px;align-items:center }
+.match-badges span { padding:4px 8px;border-radius:20px;font-size:.8rem;background:color-mix(in srgb,currentColor 8%,transparent) }
+.match-badges .verified { background:rgba(40,185,120,.2) }
+.match-needle { border:1px solid;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:19px;line-height:1 }
+.match-card summary { cursor:pointer;font-weight:600 }
+.match-card details { overflow:auto;min-width:0 }

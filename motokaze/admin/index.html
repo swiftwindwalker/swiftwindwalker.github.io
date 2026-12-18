@@ -8,10 +8,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src https://*.supabase.co">
 <link rel="icon" href="../assets/icon.png">
 <link rel="stylesheet" href="leaflet/leaflet.css?v=137-1">
-<link rel="stylesheet" href="admin.css?v=141">
+<link rel="stylesheet" href="admin.css?v=141rc2">
 <script defer src="leaflet/leaflet.js?v=137-1"></script>
 <script defer src="road-map.js?v=141"></script>
-<script defer src="admin.js?v=141"></script>
+<script defer src="admin.js?v=141rc2"></script>
 <title>MotoKaze Admin</title>
 </head>
 <body>
@@ -369,8 +369,9 @@
         </div>
       </div>
       <div id="road-compare-details"></div>
+      <p>Keep one camera ID and link the other as a duplicate. Both reports contribute location evidence. A corrected pin takes priority. Keep the verified pin and resolve any conflicting pins first. Hiding a camera alone does not merge its reports.</p>
       <form id="road-merge-form">
-        <label>Keep as the canonical camera<select id="road-canonical" required></select></label>
+        <label>Keep this camera ID<select id="road-canonical" required></select></label>
         <label>Why are these the same camera?<input id="road-merge-reason" maxlength="300" required></label>
         <label><input id="road-merge-confirmed" type="checkbox" required> I verified these are the same physical camera.</label>
         <p id="road-merge-status" role="status"></p>

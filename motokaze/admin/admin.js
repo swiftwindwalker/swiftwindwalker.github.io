@@ -1520,6 +1520,42 @@ restoreAdminSession();
       : "Select a candidate from the list or map.";
     get("camera-review-preview").textContent = preview;
   }
+  function cameraCard(row,index,radio) {
+    const card = document.createElement("article");
+    card.className = "match-card";
+    function add(parent,tag,text,cls) {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      node.textContent = text;
+      parent.append(node);
+      return node;
+    }
+    const header = add(card,radio ? "label" : "h4","","match-title");
+    if (radio) header.append(radio);
+    add(header,"strong","Camera "+(index+1)+(radio ? " · "+row.representativeDistance.toFixed(1)+" m from report" : ""));
+    const badges = add(card,"div","","match-badges");
+    for (const [title,ok] of [["Existence",row.existenceVerified ?? row.verified],["Location",row.locationVerified]])
+      add(badges,"span",title+(ok ? " verified" : " unverified"),ok ? "verified" : "");
+    if (row.correctedPin) add(badges,"span","Admin pin","verified");
+    add(card,"div","Current pin · "+location(row.representative));
+    add(card,"div","Coverage · "+direction({...row,kind:"fixed_camera"}));
+    const historical = add(card,"div","","match-bearing");
+    if (Number.isFinite(row.heading)) {
+      const arrow = add(historical,"span","↑","match-needle");
+      arrow.style.transform = "rotate("+row.heading+"deg)";
+      arrow.setAttribute("aria-hidden","true");
+    }
+    add(historical,"small","Historical travel · "+(Number.isFinite(row.heading) ? row.heading+"° from north" : "Unknown")+" · Confidence "+row.score+"/100");
+    card.append(editButton(row));
+    const details = add(card,"details","");
+    add(details,"summary","Original report and evidence");
+    add(details,"p",row.id+" · "+location(row.original)+" · "+(row.username || row.reporter || "Unknown rider"));
+    if (radio) {
+      add(details,"p","Anchor "+row.distance.toFixed(1)+" m · Accuracy "+shown(row.accuracy)+" m · Reported "+reviewDate(row.created));
+      add(details,"p","Recent observations · "+(row.history?.map(reviewDate).join(", ") || "Unknown"));
+    } else add(details,"p",row.contributors+" contributors");
+    return {card,details};
+  }
   async function openCameraReview(id) {
     const generation = reviewGeneration;
     const detail = await request(ops+"camera_review",{p_id:id});
@@ -1534,12 +1570,11 @@ restoreAdminSession();
     get("camera-review-summary").textContent = `${detail.username || detail.rider} · Observed ${reviewDate(detail.observed)} · Submitted ${reviewDate(detail.submitted)} · ${location(detail.point)} · GPS accuracy ${shown(detail.accuracy)} m · Travel heading ${shown(detail.heading)}° · ${detail.reason.replaceAll("_"," ")}${evidence}`;
     const rows = get("camera-review-candidates");
     rows.replaceChildren();
-    for (const candidate of detail.candidates) {
-      const label = document.createElement("label"), input = document.createElement("input");
+    for (const [i,candidate] of detail.candidates.entries()) {
+      const input = document.createElement("input");
       input.type = "radio"; input.name = "association-candidate"; input.value = candidate.id;
       input.onchange = () => chooseCamera(candidate.id);
-      label.append(input,document.createTextNode(` ${candidate.id} · Anchor ${candidate.distance.toFixed(1)} m · Representative ${candidate.representativeDistance.toFixed(1)} m · ${location(candidate.original)} → ${location(candidate.representative)} · Historical heading ${shown(candidate.heading)}° · Accuracy ${shown(candidate.accuracy)} m · Coverage ${direction({...candidate,kind:"fixed_camera"})} · Existence ${candidate.verified ? "verified" : "unverified"} · Confidence ${candidate.score}/100 · Reported ${reviewDate(candidate.created)} · Recent observations: ${candidate.history?.map(reviewDate).join(", ") || "Unknown"}`));
-      rows.append(label,editButton(candidate));
+      rows.append(cameraCard(candidate,i,input).card);
     }
     updateDecision();
     reviewDialog.showModal();
@@ -1761,12 +1796,10 @@ restoreAdminSession();
     content.replaceChildren();
     chooser.replaceChildren(new Option("Choose a camera", ""));
     for (const [i,row] of rows.entries()) {
-      const heading = document.createElement("h4"), summary = document.createElement("p");
-      heading.textContent = `${row.id} · ${row.username || row.reporter || "Unknown rider"}`;
-      summary.textContent = `Original ${location(row.original)} · Representative ${location(row.representative)} · Confidence ${row.score}/100 · ${row.contributors} contributors · ${direction(row)}`;
-      content.append(heading,summary,editButton(row));
-      appendEvidence(content,data[i]);
-      chooser.add(new Option(`${row.id} · ${location(row.original)}`,row.id));
+      const {card,details} = cameraCard(row,i);
+      appendEvidence(details,data[i]);
+      content.append(card);
+      chooser.add(new Option("Camera "+(i+1)+" · "+location(row.representative)+(row.correctedPin ? " · Admin pin" : ""),row.id));
     }
     mergeRows = rows;
     mergeRequest = undefined;
