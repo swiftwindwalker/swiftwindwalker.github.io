@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="apple-itunes-app" content="app-id=6836763438">
   <meta name="theme-color" content="#071c17">
-  <meta name="description" content="Soriketo is a personal reading magazine for iPhone and iPad. Follow your curiosity, save the stories that stay with you, and read free and ad-free for life. Available on the App Store.">
+  <meta name="description" content="A free, ad-free RSS reader for iPhone and iPad. Import feeds with OPML, highlight passages, take notes and save stories in your personal magazine.">
   <link rel="canonical" href="https://www.ravzzy.com/soriketo/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.ravzzy.com/soriketo/">
   <meta property="og:title" content="Soriketo — Free for life. Ad-free for life.">
-  <meta property="og:description" content="A personal magazine for curious readers. Follow your interests and discover stories worth keeping. Available for iPhone and iPad on the App Store.">
+  <meta property="og:description" content="A free, ad-free RSS reader for iPhone and iPad. Import feeds with OPML, highlight passages, take notes and save stories in your personal magazine.">
   <meta property="og:image" content="https://www.ravzzy.com/soriketo/assets/social.webp">
   <meta property="og:image:alt" content="Soriketo in light and dark mode with the message Free for life. Ad-free for life.">
   <meta name="twitter:card" content="summary_large_image">
   <title>Soriketo — Free for Life. Ad-Free for Life. | Ravzzy</title>
   <link rel="icon" href="assets/soriketo-icon.png">
-  <link rel="stylesheet" href="styles.css?v=3">
-  <script src="script.js?v=3" defer></script>
+  <link rel="stylesheet" href="styles.css?v=140">
+  <script src="script.js?v=140" defer></script>
 </head>
 <body id="top">
   <a href="#main" class="skip">Skip to content</a>
@@ -38,20 +38,20 @@
       <div class="wrap">
         <p class="eyebrow">From the Digital Garage</p>
         <h1 id="hero-title">Free for life.<br><em>Ad-free for life.</em></h1>
-        <p class="hero-copy">A personal magazine for the wonderfully curious. Discover stories that surprise you and save the ones that stay with you.</p>
+        <p class="hero-copy">A personal magazine for the wonderfully curious. Follow your favourite feeds, save stories and highlight the lines you want to remember.</p>
         <a class="pill" href="https://apps.apple.com/us/app/soriketo/id6836763438">Download on the App Store</a>
         <div class="hero-stage">
           <figure class="device hero-left">
-            <img src="assets/screens/saved-light.webp" width="600" height="1228" alt="Soriketo’s Saved Stories magazine in light mode" decoding="async">
+            <img src="assets/screens/paper.webp" width="942" height="2048" alt="A passage highlighted in pink on a warm Paper page" decoding="async">
           </figure>
           <figure class="device hero-right">
-            <img src="assets/screens/profile-light.webp?v=2" width="600" height="1228" alt="Soriketo’s private reader profile in light mode" decoding="async">
+            <img src="assets/screens/pinstory.webp" width="942" height="2048" alt="PINSTORY with the Space collection selected" decoding="async">
           </figure>
           <figure class="device hero-center">
             <img src="assets/screens/edition-dark.webp" width="600" height="1228" alt="A Soriketo edition in dark mode, with story photography and topic filters" decoding="async" fetchpriority="high">
           </figure>
         </div>
-        <p class="hero-caption">Actual Soriketo app screens</p>
+        <p class="hero-caption"><a href="#new">What’s new in Soriketo 1.4.0 ↓</a></p>
       </div>
     </section>
 
@@ -65,7 +65,7 @@
         <div class="tour-grid">
           <div class="screen-picker" role="group" aria-label="Choose an app screen">
             <button type="button" data-screen="edition" aria-pressed="true"><strong>Your Edition</strong><span>Follow the subjects you love and browse stories in a magazine-style layout.</span></button>
-            <button type="button" data-screen="saved" aria-pressed="false"><strong>Saved Stories</strong><span>Keep the stories that stayed with you in a magazine of their own.</span></button>
+            <button type="button" data-screen="saved" aria-pressed="false"><strong>Saved Stories</strong><span>Organise stories into PINSTORY collections and search your saved articles.</span></button>
             <button type="button" data-screen="profile" aria-pressed="false"><strong>Your Reading Room</strong><span>Revisit recent reads, see your achievements and make the space yours with a name and photo.</span></button>
             <button type="button" data-screen="settings" aria-pressed="false"><strong>Make It Yours</strong><span>Follow topics, add your own feeds, switch appearance and set reminders or backups.</span></button>
           </div>
@@ -82,6 +82,31 @@
             </figure>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="section release" id="new" aria-labelledby="release-title">
+      <div class="wrap">
+        <div class="section-intro">
+          <p class="eyebrow">New in Soriketo 1.4.0</p>
+          <h2 id="release-title">Keep the lines<br><em>that stay with you.</em></h2>
+          <p>Sometimes it’s a single sentence. Sometimes it’s half a page. Mark the passage, add a thought and come back to it in PINSTORY.</p>
+        </div>
+        <div class="release-grid">
+          <figure>
+            <div class="device"><img src="assets/screens/highlight.webp" width="942" height="2048" loading="lazy" decoding="async" alt="Selected text in blue above four colour choices and a note field"></div>
+            <figcaption><h3>Make a note</h3><p>Select a few words or drag across paragraphs. Choose a colour and jot down why the passage caught your eye.</p></figcaption>
+          </figure>
+          <figure>
+            <div class="device"><img src="assets/screens/highlights.webp" width="942" height="2048" loading="lazy" decoding="async" alt="Highlights grouped by article with colour filters and search"></div>
+            <figcaption><h3>Find it again</h3><p>Search your highlights, filter by colour or tap a passage to read it in context. Export your collection as text, Markdown or PDF.</p></figcaption>
+          </figure>
+          <figure>
+            <div class="device"><img src="assets/screens/opml.webp" width="942" height="2048" loading="lazy" decoding="async" alt="Sources settings with Import OPML, Export OPML and Check Saved Feeds"></div>
+            <figcaption><h3>Bring your feeds</h3><p>Moving from another reader? Import your OPML files, match folders to topics and check which feeds are available. Export your subscriptions whenever you like.</p></figcaption>
+          </figure>
+        </div>
+        <p class="theme-note"><strong>Two new ways to read.</strong> Choose Paper for warm pages and soft ink, or OLED for crisp white text on true black.</p>
       </div>
     </section>
 
@@ -105,18 +130,20 @@
       <section id="privacy-policy" aria-labelledby="privacy-title">
         <p class="eyebrow">Privacy</p>
         <h2 id="privacy-title">Your reading<br><em>stays yours.</em></h2>
-        <p>Soriketo needs no account. Your reader profile, preferences, saved stories, reading history and achievements are stored on your device.</p>
+        <p>Soriketo needs no account. Your reader profile, preferences, saved stories, highlights, notes, reading history and achievements are stored on your device.</p>
         <details>
           <summary>Read the Privacy Policy</summary>
           <div class="disclosure">
             <h3>Reading and storage</h3>
             <p>Soriketo stores reading data and cached content locally. The app has no advertising or advertising trackers. Optional summaries use Apple Intelligence on supported devices. Reading reminders are scheduled on your device.</p>
             <h3>Publishers and content</h3>
-            <p>Soriketo connects directly to publishers and content hosts to fetch feeds, stories and images. Those services can receive standard request information, such as your IP address. When you open a publisher’s website, its own privacy policy applies.</p>
+            <p>Soriketo connects directly to publishers and content hosts to check feed availability and fetch feeds, stories and images. Those services can receive standard request information, such as your IP address. When you open a publisher’s website, its own privacy policy applies.</p>
+            <h3>Sharing and exports</h3>
+            <p>Sharing a highlight sends the selected text and an article link. The preview may include the publisher, headline and image. Personal notes stay out of shared links. You can include notes in highlight exports. OPML files contain subscription information. JSON backups include highlights and notes.</p>
             <h3>Backups, tips and support</h3>
             <p>If you export or schedule a backup, Soriketo writes the file to the Files location you choose. Your selected storage provider may sync it. Apple processes optional tips through the App Store. If you email for support, Ravzzy receives the information you share in the message.</p>
             <h3>Managing your data</h3>
-            <p>You can clear reading history in Profile, reset Edition’s read status in Settings, remove saved stories and manage exported backups in Files.</p>
+            <p>You can clear reading history in Profile, reset Edition’s read status in Settings, remove saved stories, highlights or notes and manage exported backups in Files.</p>
           </div>
         </details>
       </section>
@@ -130,6 +157,7 @@
         </div>
         <nav class="faq-nav" aria-label="FAQ topics">
           <a href="#faq-edition">Reading &amp; Edition</a>
+          <a href="#faq-highlights">Highlights &amp; Notes</a>
           <a href="#faq-sources">Topics &amp; Sources</a>
           <a href="#faq-settings">Reading Settings</a>
           <a href="#faq-backups">Backups &amp; Data</a>
@@ -158,8 +186,31 @@
               <p>If an article has an offline copy on your device, Smart Reader opens that copy first. Stories without a local copy and publisher websites need a connection. In the native reader, tap the copy icon and choose <strong>Select Text</strong> for a passage or <strong>Copy Entire Article</strong> for the full text.</p>
             </details>
           </section>
+          <section class="faq-group" id="faq-highlights" aria-labelledby="faq-highlights-title">
+            <h3 id="faq-highlights-title">Highlights &amp; Notes</h3>
+            <details>
+              <summary>How do I highlight more than one paragraph?</summary>
+              <p>Long-press text in the native reader and choose <strong>Highlight Text</strong>. Turn on <strong>Select across paragraphs</strong> and drag the handles. Choose a colour, add an optional note and tap <strong>Save</strong>. One selection creates one highlight.</p>
+            </details>
+            <details>
+              <summary>Can I merge passages or remove just a note?</summary>
+              <p>In <strong>Saved → Highlights</strong>, long-press a passage and select others from the same article. Tap <strong>Merge</strong> to keep the notes and the first passage’s colour. Text between selections stays unmarked. In the reader, tap the note icon and use the bin beside the note to remove just the note. To clear the marking itself, tap the passage and choose <strong>Remove Highlight</strong>.</p>
+            </details>
+            <details>
+              <summary>How do I share a passage or export my notes?</summary>
+              <p>Use <strong>Share</strong> on a highlight to send the passage and a link to the article. Recipients can open it in Soriketo or at the publisher. For a copy with your notes, use the share menu in Highlights, choose <strong>Export All</strong> or <strong>Export Selected</strong> and include notes.</p>
+            </details>
+          </section>
           <section class="faq-group" id="faq-sources" aria-labelledby="faq-sources-title">
             <h3 id="faq-sources-title">Topics &amp; Sources</h3>
+            <details>
+              <summary>How do I move subscriptions from another reader?</summary>
+              <p>Export an OPML file from your other reader. In <strong>Profile → Settings → Sources</strong>, look below Custom Sources and tap <strong>Import OPML</strong>. Choose one or more files, then match folders to existing topics or create new ones. Soriketo checks for duplicates and keeps your existing sources.</p>
+            </details>
+            <details>
+              <summary>Do I have to wait for feed checks?</summary>
+              <p>No. You can import while checks are running or cancel the checks. To check your custom feeds later, open <strong>Sources → Check Saved Feeds</strong>. Use <strong>Export OPML</strong> to move subscriptions to another reader. For saved stories and notes, use a JSON backup instead.</p>
+            </details>
             <details>
               <summary>How do I follow topics and manage built-in sources?</summary>
               <p>Open <strong>Profile → Settings → Subscribed Topics</strong> to follow or unfollow topics. Open <strong>Sources</strong> to turn individual publishers on or off. The pencil beside a built-in source lets you rename it, change its topic, or use a replacement feed.</p>
@@ -203,7 +254,7 @@
             </details>
             <details>
               <summary>How do I change the appearance?</summary>
-              <p>Go to <strong>Profile → Settings → Appearance</strong> and choose <strong>System</strong>, <strong>Light</strong>, or <strong>Dark</strong>. System follows your device’s appearance setting.</p>
+              <p>Go to <strong>Profile → Settings → Appearance</strong> and choose <strong>System</strong>, <strong>Light</strong>, <strong>Dark</strong>, <strong>OLED</strong> or <strong>Paper</strong>. System follows your device’s appearance setting.</p>
             </details>
             <details>
               <summary>How do I use Apple Intelligence summaries?</summary>
@@ -226,7 +277,7 @@
             <h3 id="faq-backups-title">Backups &amp; Data</h3>
             <details>
               <summary>How do I back up or move my reading data?</summary>
-              <p>Open <strong>Profile → Settings → Backup &amp; Restore → Export a New Backup</strong> and choose a location in Files. On another device, use <strong>Restore from File</strong> and confirm that you want to replace its current profile data. The JSON backup includes saved stories, reading history, read status, achievements, and settings. Backup folder access is device-specific, so choose a folder again when needed.</p>
+              <p>Open <strong>Profile → Settings → Backup &amp; Restore → Export a New Backup</strong> and choose a location in Files. On another device, use <strong>Restore from File</strong> and confirm that you want to replace its current profile data. The JSON backup includes saved stories, reading history, read status, achievements, sources, topics, highlights, notes and settings. You can still restore older backups that predate highlights. Backup folder access is device-specific, so choose a folder again when needed.</p>
             </details>
             <details>
               <summary>How do I schedule backups or choose a folder?</summary>

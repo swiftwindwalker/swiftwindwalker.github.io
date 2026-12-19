@@ -12,3 +12,5 @@ The FAQ lives at `#support` and retains the in-app support link. Its answers fol
 
 The `read/` directory is the shared article fallback. See
 `UNIVERSAL-LINKS.md` at the archive root for the association file and deployment checks.
+
+Version 1.4.0 adds five original WebP captures in the hero and #new section. Keep the existing read/ routes, preview Worker and domain association in place. The archive only updates the static site.
