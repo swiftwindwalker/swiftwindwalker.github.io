@@ -1,6 +1,8 @@
-
 <?xml version="1.0" encoding="UTF-8"?>
+
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+    <!-- Main Website -->
 
     <url>
         <loc>https://www.ravzzy.com/</loc>
@@ -17,6 +19,9 @@
     <url>
         <loc>https://www.ravzzy.com/social.html</loc>
     </url>
+
+
+    <!-- Web Applications -->
 
     <url>
         <loc>https://www.ravzzy.com/app/speedtest/home.html</loc>
@@ -38,6 +43,9 @@
         <loc>https://www.ravzzy.com/app/chandigarh-tourist-map/home.html</loc>
     </url>
 
+
+    <!-- Games -->
+
     <url>
         <loc>https://www.ravzzy.com/games/galaxy-crusaders.html</loc>
     </url>
@@ -45,13 +53,42 @@
     <url>
         <loc>https://www.ravzzy.com/games/augmented-reality.html</loc>
     </url>
-    
+
+
+    <!-- Koinmi — Personal Finance -->
+
     <url>
         <loc>https://www.ravzzy.com/koinmi/</loc>
     </url>
-    
+
+
+    <!-- Soriketo — News and RSS Reader -->
+
     <url>
         <loc>https://www.ravzzy.com/soriketo/</loc>
+    </url>
+
+
+    <!-- MotoKaze — Motorcycle Riding -->
+
+    <url>
+        <loc>https://www.ravzzy.com/motokaze/</loc>
+    </url>
+
+    <url>
+        <loc>https://www.ravzzy.com/motokaze/faq/</loc>
+    </url>
+
+    <url>
+        <loc>https://www.ravzzy.com/motokaze/membership/</loc>
+    </url>
+
+    <url>
+        <loc>https://www.ravzzy.com/motokaze/pro-pass/</loc>
+    </url>
+
+    <url>
+        <loc>https://www.ravzzy.com/motokaze/privacy-choices/</loc>
     </url>
 
 </urlset>
