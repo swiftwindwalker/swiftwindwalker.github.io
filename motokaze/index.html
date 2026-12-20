@@ -6,48 +6,67 @@
 <meta name="theme-color" content="#0c0e0d">
 <meta name="description" content="Plan routes, ride with your crew and record every mile with MotoKaze for iPhone.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; media-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta property="og:title" content="MotoKaze — Ride your own road.">
 <meta property="og:description" content="Plan routes, ride with your crew, and record the miles.">
-<meta property="og:image" content="https://www.ravzzy.com/motokaze/assets/rider.jpg">
+<meta property="og:image" content="https://www.ravzzy.com/motokaze/assets/film/dawn.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://www.ravzzy.com/motokaze/">
 <link rel="icon" href="assets/icon.png">
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/showcase.js" defer></script>
 <title>MotoKaze — Ride your own road</title>
+<link rel="stylesheet" href="assets/film/ride.css">
+<script src="assets/film/ride.js" defer></script>
 </head>
 <body class="editorial">
 <a class="skip" href="#main">Skip to content</a>
 <progress class="reading-progress" max="1" value="0" aria-hidden="true"></progress>
 <header><div class="wrap nav-shell">
   <a class="brand" href="./" aria-label="MotoKaze home"><img src="assets/icon.png" alt="" width="40" height="40">MotoKaze<span>.</span></a>
-  <nav aria-label="Main"><a href="#features">Features</a><a href="#membership">Membership</a><a href="#faq">FAQ</a><a href="#privacy-policy">Privacy</a><a href="#support">Support</a><a href="https://www.ravzzy.com/">Ravzzy <span class="arrow-up" aria-hidden="true"></span></a></nav>
-  <a class="button nav-cta" href="#availability">Get MotoKaze <span class="arrow-up" aria-hidden="true"></span></a>
+  <button id="menuToggle" aria-expanded="false" aria-controls="primary">Menu</button><nav id="primary" aria-label="Main"><a href="#crew">Group rides</a><a href="#features">Features</a><a href="#membership">Membership</a><a href="#faq">FAQ</a><a href="#privacy-policy">Privacy</a><a href="#support">Support</a><a href="https://www.ravzzy.com/">Ravzzy <span class="arrow-up" aria-hidden="true"></span></a></nav>
+  <a class="button nav-cta" href="https://apps.apple.com/app/id6844135420">Get the app <span class="arrow-up" aria-hidden="true"></span></a>
 </div></header>
 <main id="main">
   <section class="opener" aria-labelledby="headline">
-    <div class="wrap opener-grid">
-      <div class="opener-copy">
-        <p class="eyebrow">From Ravzzy’s digital garage</p>
-        <h1 id="headline">Ride your<br>own <em>road.</em></h1>
-        <p class="opener-description">Plan a route, find your crew and come home with a record of the ride. MotoKaze is a ride companion for the way you actually ride.</p>
-        <div class="actions"><a class="button button-primary" href="#features">Explore MotoKaze <span aria-hidden="true">↓</span></a><a class="quiet-link" href="#availability">For iPhone <span class="arrow-up" aria-hidden="true"></span></a></div>
+    <img class="dawn" src="assets/film/dawn.webp" alt="A rider leans into an Alpine bend at sunrise" fetchpriority="high">
+    <div class="wrap first">
+      <div class="intro">
+        <p class="slate">A riding companion for iPhone</p>
+        <h1 id="headline">Ride your<br>own <i>road.</i></h1>
+        <p class="lead">Plan the turns. Find your crew.<br>Replay the ride, mile by mile.</p>
+        <div class="cta"><a class="watch" href="assets/film/first-light-v4.mp4"><span class="playmark" aria-hidden="true">▶</span>Watch the film <small>00:48</small></a><a href="#crew">Try ride replay <span>↘</span></a></div>
       </div>
-      <div class="opener-stage">
-        <div class="lane-sweep" aria-hidden="true"></div>
-        <div class="stage-light" aria-hidden="true"></div>
-        <div class="phone stage-left device"><img src="assets/screens/planner.webp" alt="The Route Planner with two New York stops and a highlighted map route." width="760" height="1652" loading="eager" decoding="async" fetchpriority="high"></div>
-        <div class="phone stage-right device"><img src="assets/screens/garage.webp" alt="The MotoKaze profile with lifetime stats, achievements and the garage." width="760" height="1652" loading="eager" decoding="async" fetchpriority="high"></div>
-        <div class="phone stage-main device"><img src="assets/screens/session.webp" alt="The minimized Ride Session with speed, a mountain panorama and ride statistics." width="760" height="1652" loading="eager" decoding="async" fetchpriority="high"></div>
-      </div>
+      <div class="edge"><a href="#crew"><b>↓</b> Scroll to ride</a><span>First light <em></em> 05:42 AM</span></div>
     </div>
-    <div class="wrap opener-footer"><span>Plan a route</span><span>Ride together</span><span>Keep the miles</span></div>
   </section>
-
+  <dialog id="film" aria-label="First Light">
+    <form method="dialog"><button aria-label="Close film">Close ×</button></form>
+    <video src="assets/film/first-light-v4.mp4" poster="assets/film/dawn.webp" controls playsinline preload="none" aria-describedby="synopsis"></video>
+    <p id="synopsis">This is an illustrative cinematic - Credit: kalashnikovk88</p>
+  </dialog>
+  <section id="crew" class="crew wrap" aria-labelledby="crew-title">
+    <div><p class="slate">Group rides</p>
+    <h2 id="crew-title">One road.<br>Your crew.</h2>
+    <p>See who’s ahead and who’s still climbing. Riders choose when to share their location and whether to include their recording in replay.</p>
+    <p>After the ride, drag the timeline to watch the group take each bend together.</p>
+    <div class="roster"><span><img src="assets/film/rider0.webp" width="38" height="38" alt="">Alex</span><span><img src="assets/film/rider1.webp" width="38" height="38" alt="">Mia</span><span><img src="assets/film/rider2.webp" width="38" height="38" alt="">Dev</span></div>
+    <small>This demo shows three riders. You can ride with a larger group too.</small></div>
+    <div class="shell"><div class="demo">
+      <div class="status">9:41 <b></b> ▮▮▮ ◉ ▰</div>
+      <div class="rideTitle">Ride Replay</div>
+      <div class="atlas"><svg viewBox="0 0 400 560" role="img" aria-label="Alex, Mia and Dev on the mountain pass">
+      <path id="trail" d="M56 534 C83 503 167 513 173 484 S137 453 75 442 C7 430 16 373 99 378 C178 388 170 373 222 364 S280 360 285 344 Q289 325 234 309 C203 301 196 307 139 293 Q78 282 107 256 C125 243 145 244 165 235 C219 222 217 244 256 236 Q310 228 306 207 C300 176 221 168 183 165 C133 161 141 122 210 118 C277 111 319 135 340 113 C357 91 333 78 299 71 Q259 63 287 34" fill="none" stroke="#93ff4f" stroke-width="6" stroke-linecap="round"/>
+      </svg><img class="pin" src="assets/film/rider0.webp" alt="Alex"><img class="pin" src="assets/film/rider1.webp" alt="Mia"><img class="pin" src="assets/film/rider2.webp" alt="Dev"></div>
+      <div class="playback"><strong>Group Replay · 3 tracks</strong><small>1 · Mia　 2 · Dev</small>
+      <div class="telemetry"><span>Speed<b id="speed"></b></span><span>Distance<b id="km"></b></span><span>Elapsed<output></output></span></div>
+      <input type="range" min="0" max="1000" value="540" aria-label="Ride timeline">
+      <div class="transport"><button aria-label="Back" id="back">◀◀</button><button aria-label="Play replay" id="toggle">▶</button><button aria-label="Forward" id="advance">▶▶</button></div></div>
+    </div></div>
+  </section>
   <section id="features" class="wrap feature-chapter" aria-labelledby="features-title">
     <div class="chapter-heading">
-      <div><p class="eyebrow">Inside MotoKaze</p><h2 id="features-title">From the first turn<br>to the last mile.</h2></div>
+      <div><p class="eyebrow">Inside MotoKaze</p><h2 id="features-title">From first turn<br>to last mile.</h2></div>
       <p>Find a destination, join a breakfast ride, or see how much road you’ve put under each bike. Explore real screens from the app.</p>
     </div>
     <div id="screen-controls" class="screen-controls" hidden>
@@ -87,49 +106,20 @@
     <p id="screen-status" role="status" class="sr-only"></p>
   </section>
 
-  <section class="availability" id="availability">
-    <div class="wrap availability-inner">
-      <div><p class="eyebrow">MotoKaze for iPhone</p><h2>The road is yours.</h2><p>Record and review your rides on your device. Sign in with Apple when you want to ride with your crew.</p></div>
-      <a class="button button-primary" href="https://apps.apple.com/us/search?term=MotoKaze">Find MotoKaze on the App Store <span class="arrow-up" aria-hidden="true"></span></a>
-    </div>
-  </section>
-
   <section class="wrap membership-chapter" id="membership" aria-labelledby="membership-title">
-    <div class="membership-heading plan-banner" data-section-reveal>
+    <div class="price-heading">
       <p class="eyebrow">Membership</p>
-      <h2 id="membership-title">Your Ride. Your Plan.</h2>
-      <p>Both plans include unlimited solo rides, detailed ride history, and road alerts. Pro gives you more room to ride with your crew and plan what’s next.</p>
+      <h2 id="membership-title">Free or <i>Pro?</i></h2>
+      <p>Every plan includes unlimited solo rides, detailed ride history, CarPlay and road alerts.</p>
     </div>
-    <div class="membership-grid">
-      <article class="membership-card" data-section-reveal>
-        <h3>Free</h3><span class="plan-tagline">For everyday riding</span>
-        <p>Record every solo ride and join your crew within the monthly group ride allowance.</p>
-        <ul>
-          <li>Unlimited solo recording and detailed history</li>
-          <li>Route planning and saved destinations</li>
-          <li>Monthly group rides, subject to available server slots</li>
-          <li>Includes ads</li>
-          <li>CarPlay support</li>
-          <li>Ride analytics for the last 3 months</li>
-        </ul>
-      </article>
-      <article class="membership-card membership-pro" data-section-reveal>
-        <h3>Pro</h3><span class="plan-tagline">For the long way round</span>
-        <p>For riders who organise more meetups, plan longer itineraries, and want more frequent group updates.</p>
-        <ul>
-          <li>More group rides each month</li>
-          <li>CarPlay support</li>
-          <li>More frequent group location updates</li>
-          <li>More places per route and more garage space</li>
-          <li>More saved routes, destinations and GPX imports</li>
-          <li>Ad-free browsing and full-history ride analytics</li>
-          <li>Pro insights for distance, elevation and ride habits</li>
-        </ul>
-      </article>
-    </div>
-    <div class="membership-next">
+    <table class="plans" aria-labelledby="membership-title">
+      <thead><tr><th scope="col">Compare plans</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
+      <tbody><tr><th scope="row">Group rides</th><td>Monthly allowance¹</td><td>More rides per month</td></tr><tr><th scope="row">Location updates</th><td>Standard</td><td>More frequent</td></tr><tr><th scope="row">Ride analytics</th><td>Last 3 months</td><td>Full history + Pro Insights</td></tr><tr><th scope="row">Stops per route</th><td>Standard allowance</td><td>More stops</td></tr><tr><th scope="row">Garage, saved routes &amp; places</th><td>Standard storage</td><td>More storage</td></tr><tr><th scope="row">GPX imports</th><td>Standard allowance</td><td>Higher allowance</td></tr><tr><th scope="row">Advertising</th><td>Includes ads</td><td>Ad-free</td></tr></tbody>
+    </table>
+    <p class="capacity">¹ New Free group rides depend on available server capacity.</p>
+    <div class="membership-next" id="availability">
       <div class="membership-actions">
-        <a class="button button-primary" href="https://apps.apple.com/us/search?term=MotoKaze">Find on the App Store <span aria-hidden="true">↗</span></a>
+        <a class="button button-primary" href="https://apps.apple.com/app/id6844135420">Find on the App Store <span aria-hidden="true">↗</span></a>
         <a class="button" href="membership/">Compare Plans <span aria-hidden="true">↗</span></a>
       </div>
       <p>See current pricing and availability in <strong>Profile → Membership</strong>.</p>
@@ -207,7 +197,7 @@
 </article></div>
   </section>
 </main>
-<footer><div class="wrap"><span>Built by <a href="https://www.ravzzy.com/">Ravzzy</a></span><nav aria-label="Footer"><a href="#privacy-policy">Privacy</a><a href="privacy-choices/">User Privacy Choices</a><a href="#support">Support</a><a href="#terms">Terms</a><a href="#community-guidelines">Community</a><!--email_off--><a href="mailto:hello@ravzzy.com">Contact <span class="arrow-up" aria-hidden="true"></span></a><!--/email_off--></nav></div></footer>
+<div class="signoff wrap"><a href="#main">MotoKaze<span>.</span> <i>↑</i></a></div><footer><div class="wrap"><span>Built by <a href="https://www.ravzzy.com/">Ravzzy</a></span><nav aria-label="Footer"><a href="#privacy-policy">Privacy</a><a href="privacy-choices/">User Privacy Choices</a><a href="#support">Support</a><a href="#terms">Terms</a><a href="#community-guidelines">Community</a><!--email_off--><a href="mailto:hello@ravzzy.com">Contact <span class="arrow-up" aria-hidden="true"></span></a><!--/email_off--></nav></div></footer>
 <script src="assets/sections.js" defer></script>
 </body>
 </html>
