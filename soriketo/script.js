@@ -73,3 +73,19 @@ function openPolicyLink() {
 
 openPolicyLink();
 window.addEventListener("hashchange", openPolicyLink);
+
+const sampleStories = [
+  ["Space","What the night sky looks like from the far side of the Moon"],
+  ["Culture","The second life of a neighbourhood bookshop"],
+  ["Nature","How migrating birds find their way home each spring"]
+];
+let sampleStory = 0;
+document.querySelectorAll(".sample button").forEach((button,index) => {
+  button.addEventListener("click", () => {
+    const count = sampleStories.length;
+    sampleStory = (sampleStory + (index ? 1 : -1) + count) % count;
+    const [topic,headline] = sampleStories[sampleStory];
+    document.querySelector(".sample small").textContent = topic.toUpperCase() + " · " + (sampleStory+1) + " / " + count;
+    document.querySelector(".sample p").textContent = headline;
+  });
+});
