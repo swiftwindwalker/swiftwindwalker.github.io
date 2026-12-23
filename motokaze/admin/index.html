@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="admin.css?v=141rc2">
 <script defer src="leaflet/leaflet.js?v=137-1"></script>
 <script defer src="road-map.js?v=141"></script>
-<script defer src="admin.js?v=141rc2"></script>
+<script defer src="admin.js?v=141rc7"></script>
 <title>MotoKaze Admin</title>
 </head>
 <body>
@@ -109,6 +109,13 @@
       <p class="chart-key activity-key"><span>Online users</span><span>Group riders</span><span>Group rides created</span><span>Solo riders</span></p>
     </details>
     <div data-views="rider-report" class="dashboard-section">
+      <form id="private-contact" autocomplete="off">
+        <h2>Private account lookup</h2>
+        <div class="hazard-search"><label>Exact username or rider UUID<input name="rider" maxlength="40" required placeholder="@username" autocapitalize="off" spellcheck="false"></label>
+        <button type="submit">Look up email</button><button type="reset">Clear</button></div>
+        <p class="muted">For account support only. Results clear after 30 seconds or when you leave this page.</p>
+        <output id="contact-result" aria-live="polite"></output>
+      </form>
       <form id="report-search"><h2>Community activity</h2>
         <div class="hazard-search"><label>Exact username or rider UUID<input name="identity" required maxlength="100" type="search" placeholder="@username"></label>
         <label>Activity<select name="scope"><option value="camera">Camera reports</option><option value="police">Current Police reports</option><option value="association">Camera submissions</option></select></label>

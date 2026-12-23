@@ -413,6 +413,7 @@ function navigate(name, push=false, preset="", focus=true) {
     else link.removeAttribute("aria-current");
   }
   menu.setAttribute("aria-expanded","false");
+  document.dispatchEvent(new Event("contact-clear"));
   get("view-title").textContent = item.textContent;
   for (const section of consolePanel.querySelectorAll("[data-views]"))
     section.hidden = !section.dataset.views.split(" ").includes(page);
@@ -1940,3 +1941,35 @@ restoreAdminSession();
     status.textContent = "Search to load live data.";
   });
 }
+
+;(() => {
+  const form = get("private-contact"), output = get("contact-result");
+  if (!form || !output) return;
+  let version = 0, timer;
+  function clear() {
+    ++version;
+    clearTimeout(timer);
+    output.textContent = "";
+  }
+  form.onreset = form.oninput = clear;
+  document.addEventListener("contact-clear", clear);
+  document.addEventListener("motokaze-admin-session-ended", () => form.reset());
+  document.addEventListener("visibilitychange", clear);
+  window.addEventListener("pagehide", clear);
+  form.onsubmit = async event => {
+    event.preventDefault();
+    clear();
+    const query = form.elements.rider.value.trim();
+    if (!query || !token) return;
+    const revision = version;
+    output.textContent = "Looking up account…";
+    timer = setTimeout(clear, 30000);
+    try {
+      const data = await request(ops+"rider_email", {p_identity:query});
+      if (revision !== version || !token || document.hidden) return;
+      output.textContent = data?.found ? (data.email || "Not available") : "No matching account.";
+    } catch {
+      if (revision === version) output.textContent = "Lookup unavailable. Check your administrator session.";
+    }
+  };
+})();
