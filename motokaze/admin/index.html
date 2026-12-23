@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src https://*.supabase.co">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://*.supabase.co">
 <link rel="icon" href="../assets/icon.png">
 <link rel="stylesheet" href="leaflet/leaflet.css?v=137-1">
-<link rel="stylesheet" href="admin.css?v=141rc2">
+<link rel="stylesheet" href="admin.css?v=141regions059b">
 <script defer src="leaflet/leaflet.js?v=137-1"></script>
 <script defer src="road-map.js?v=141"></script>
-<script defer src="admin.js?v=141rc7"></script>
+<script defer src="admin.js?v=141regions059b"></script>
+<script defer src="regions.js?v=141regions059b"></script>
 <title>MotoKaze Admin</title>
 </head>
 <body>
@@ -51,8 +52,8 @@
       <a href="#road-hazards"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Cameras</a>
       <a href="#reports"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z M12 9v4 M12 16v.5"/></svg>Hazards & reports</a>
       <a href="#ride-activity"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 18h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8 M8 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M22 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>Group rides</a>
-      <a href="#moderation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 6v6q1 6 9 10 8-4 9-10V6z M8 12l3 3 5-6"/></svg>Camera review</a>
-      <a href="#community"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L4 6v6q0 6 8 10 8-4 8-10V6Z M8 12l3 3 5-6"/></svg>Community Moderation</a>
+      <a href="#moderation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 6v6q1 6 9 10 8-4 9-10V6z M8 12l3 3 5-6"/></svg>Camera matches</a>
+      <a href="#community"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L4 6v6q0 6 8 10 8-4 8-10V6Z M8 12l3 3 5-6"/></svg>Rider moderation</a>
       <a href="#history"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v6l4 2"/></svg>Activity & audit</a>
       <a href="#notification-panel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4z M10 20h4"/></svg>Notifications</a>
       <a href="#settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4 M7 5h4v4H7z M13 15h4v4h-4z"/></svg>System & policy</a>
@@ -65,14 +66,14 @@
   <div class="control-content">
   <section class="card dashboard" id="usage-dashboard">
     <div class="title workspace-title">
-      <div><p class="eyebrow">OPERATIONS</p><h1 tabindex="-1" id="view-title">Overview</h1></div>
+      <div><p class="eyebrow">OPERATIONS</p><h1 tabindex="-1" id="view-title">Overview</h1><p id="page-guide" class="muted"></p></div>
       <div class="controls" id="period-controls"><label>Month · UTC<select id="month"></select></label>
       <button id="reload" type="button" class="quiet">Refresh</button><button id="csv" type="button">Export CSV</button></div>
     </div>
     <p class="muted" id="stats-time" role="status"></p>
     <div data-views="usage-dashboard">
       <div id="stats" class="stats" aria-label="Overview metrics"></div>
-      <p class="muted key-note">Arrows open rider lists. Tier counts are totals only. Group activity counts riders, not sessions.</p>
+      <p class="muted key-note">Membership and live activity reflect current status. Ride creations use the selected month.</p>
     </div>
     <div data-views="usage-dashboard membership-report">
     <div class="overview-charts" id="membership-report">
@@ -124,7 +125,7 @@
       </form>
     </div>
     <div data-views="rider-report" class="dashboard-section">
-      <h2>Rider lists</h2><p class="muted">Browse 50 usernames at a time. Search applies to the visible page only.</p>
+      <h2>Rider lists</h2><p class="muted">Search across all pages in a list. Select a rider action to review its effect before confirming.</p>
       <div class="controls" id="browse-riders"></div>
     </div>
     <details class="dashboard-section" id="rider-report" data-views="rider-report ride-activity" open>
@@ -132,15 +133,22 @@
       <p class="muted">Group rides created plus charged group participations in the selected month.</p>
       <div class="table-scroll"><table id="top-riders"><caption>Monthly group activity by username</caption></table></div>
     </details>
+    <dialog id="access-dialog" aria-labelledby="access-title"><form id="access-form">
+      <h2 id="access-title"></h2><strong id="access-person"></strong><p id="access-info"></p>
+      <label>Reason for audit history · omit personal details<input required minlength="4" maxlength="300" id="access-reason" autocomplete="off"></label>
+      <p role="status" id="access-result"></p><div class="controls"><button type="button" class="quiet" id="access-cancel">Cancel</button><button id="access-confirm">Confirm</button></div>
+    </form></dialog>
     <dialog id="rider-detail" aria-labelledby="rider-title">
       <div class="title"><h2 id="rider-title">Riders</h2><form method="dialog"><button class="quiet">Close</button></form></div>
-      <label>Filter this page by username<input type="search" id="rider-find" placeholder="@username" autocomplete="off"></label>
+      <form id="directory-search" class="controls"><label>Username, display name or full UUID<input type="search" id="rider-find" maxlength="100" placeholder="Find a rider" autocomplete="off"></label><button>Search</button><button type="button" class="quiet" id="directory-reset">Show all</button></form>
+      <p class="muted">Private account data · closes after 30 seconds of inactivity. Email may be unavailable or an Apple relay address.</p>
       <p id="rider-status" role="status"></p>
       <div class="table-scroll"><table id="rider-rows"><caption>Matching usernames</caption></table></div>
       <button type="button" id="rider-prev" class="quiet" hidden>Previous 50</button>
       <button type="button" id="rider-next" class="quiet" hidden>Next 50</button>
     </dialog>
   </section>
+  <details class="card" data-views="reports road-hazards" hidden><summary>Regional limits</summary><p>France, Germany and Switzerland have fixed protections. Go to System &amp; policy → Regional restrictions for current server rules. Cached alerts may remain in newly restricted areas.</p></details>
   <section data-views="road-hazards reports moderation" class="card dashboard road-admin" id="road-hazards" aria-labelledby="road-hazards-title">
     <p class="muted" id="road-hazards-title">Review community evidence and verified coverage.</p>
     <div class="hazard-tabs" role="tablist" aria-label="Road Hazards sections">
@@ -395,7 +403,8 @@
     </dialog>
   </section>
   <section class="card dashboard" data-views="community" id="community" hidden>
-    <h2>Community Moderation</h2>
+    <h2>Rider access</h2><div class="controls"><button type="button" id="access-all">Find a rider</button><button type="button" class="quiet" id="access-list">Active restrictions</button></div>
+    <p class="muted">Manage group rides and outgoing friend requests independently. Account bans remain in the report queue.</p><h2>Reports and decisions</h2>
     <p class="muted">Review the oldest cases first. Evidence shows current content. Consult support for urgent safety reports.</p>
     <div class="road-actions">
       <button type="button" class="quiet" data-queue="reports">Open Reports</button>
@@ -457,6 +466,36 @@
       <p id="deleted-count" role="status"></p>
       <ul id="deleted-list" class="operations-results"></ul>
       <button id="deleted-next" type="button" class="quiet" hidden>Next 50</button>
+    </dialog>
+  </section>
+  <section class="card dashboard-section" data-views="settings" id="regions" hidden>
+    <div class="title"><h2>Regional restrictions</h2><button class="quiet" type="button" id="geo-reload">Refresh</button></div>
+    <p class="muted">Choose where to block new camera or police data, submissions and votes. Previously downloaded alerts may remain on devices. Changes apply separately from membership settings.</p>
+    <p role="status" id="geo-status"></p>
+    <div id="geo-content" hidden>
+      <div id="geo-world"></div>
+      <div class="title"><h3 id="geo-total">Restricted areas</h3><button type="button" id="geo-add">Add country</button></div>
+      <div id="geo-list"></div>
+      <details><summary>Change history</summary><div id="geo-log"></div><button id="geo-more" type="button" class="quiet">Older changes</button></details>
+      <details><summary>How boundaries work</summary><p>France, Germany and Switzerland have fixed protections. Other areas follow the saved policy and any worldwide suspension. A 500 m border buffer applies, plus reported GPS uncertainty for the rider. Nearby areas may overlap. Maps are approximate. Some territories are listed separately, including multiple areas on Cyprus. Check each relevant area.</p><p>Natural Earth 1:10m Admin 0, version 5.1.1. This list describes service coverage only.</p></details>
+    </div>
+    <dialog aria-labelledby="geo-title" id="geo-dialog">
+      <form id="geo-form">
+        <h2 id="geo-title">Add country</h2>
+        <div id="geo-picker">
+          <label>Find a country or territory<input id="geo-query" autocomplete="off" type="search" placeholder="Type a name or country code"></label>
+          <label>Area<select required id="geo-country"></select></label>
+        </div>
+        <fieldset><legend>Block these services</legend>
+          <label><input id="geo-camera" type="checkbox"> Fixed cameras</label>
+          <label><input id="geo-police" type="checkbox"> Police presence</label>
+        </fieldset>
+        <p id="geo-impact" aria-live="polite"></p>
+        <label>Reason for change<input required autocomplete="off" minlength="4" maxlength="300" id="geo-reason" placeholder="Keep personal details out of the audit log"></label>
+        <label id="geo-agree"><input type="checkbox" required id="geo-confirm"> I’ve reviewed the area and services above</label>
+        <p role="alert" id="geo-error"></p>
+        <div class="controls"><button type="button" class="quiet" id="geo-cancel">Cancel</button><button type="submit" id="geo-save">Save restriction</button></div>
+      </form>
     </dialog>
   </section>
   <form id="settings" data-views="settings">

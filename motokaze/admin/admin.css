@@ -501,3 +501,54 @@ button.quiet:hover,.queue button:hover,#shortcuts button:hover {background:var(-
 .match-needle { border:1px solid;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:19px;line-height:1 }
 .match-card summary { cursor:pointer;font-weight:600 }
 .match-card details { overflow:auto;min-width:0 }
+
+/* Rider directory and workspace hierarchy */
+#page-guide{margin:.5rem 0 0;max-width:48ch;font-size:.92rem}
+#console .operations-nav a{border-radius:10px}
+#console .operations-nav a:hover,#console .operations-nav a:focus-visible{background:var(--soft);color:var(--ink)}
+#console .stats button.card{transition:border-color .15s,background .15s;cursor:pointer}
+#console .stats button.card:is(:hover,:focus-visible){border-color:var(--accent);background:var(--soft)}
+#console :is(button,a,summary,input,select):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#console .dashboard-section{padding-block:1.15rem}
+#console summary{cursor:pointer}
+#console :is(#rider-detail,#access-dialog){color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:clamp(16px,3vw,32px);max-height:88dvh;overflow:auto}
+#console #rider-detail{width:min(1080px,95vw)}
+#console #access-dialog{width:min(480px,95vw);overflow-wrap:anywhere}
+#console dialog::backdrop{background:rgb(0 0 0/.64)}
+#directory-search{align-items:end;justify-content:start}
+#directory-search label{flex:1 1 270px}
+#rider-rows td{white-space:pre-line;text-align:left;vertical-align:middle}
+#rider-rows td:nth-child(2){font: .84rem ui-monospace,monospace;color:var(--muted)}
+.access-buttons{display:grid;gap:6px;min-width:170px}
+.access-buttons .quiet{font-size:.84rem;padding:8px;white-space:normal}
+.access-buttons .restore{color:var(--accent);border-color:var(--accent)}
+#community h2{margin-top:1.2rem}
+@media(max-width:720px){
+ #console #rider-rows,#rider-rows :is(tbody,tr,td){display:block;width:100%;min-width:0}
+ #rider-rows thead{position:absolute;clip-path:inset(100%)}
+ #rider-rows tr{border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:12px}
+ #console #rider-rows td{padding:5px;border:0;text-align:left}
+ #rider-rows td:first-child{font-weight:700}
+ #rider-rows td:nth-child(2)::before{content:"UUID · "}
+ #rider-rows td:nth-child(3)::before{content:"Email · "}
+}
+
+#regions{margin-bottom:20px}
+#regions h2,#regions h3{margin:0}
+#regions .geo-row,#geo-log article{padding:14px 0;border-bottom:1px solid var(--border)}
+#regions .geo-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#regions .geo-row span,#regions small{display:block;color:var(--muted);font-size:.87rem;overflow-wrap:anywhere}
+#geo-world{padding:0 16px;background:var(--soft);border-radius:14px;margin:12px 0 22px}
+#geo-world .geo-row{border:0}
+#geo-world.suspended{border:2px solid #c8893c}
+#regions details{margin-top:20px}
+#geo-log p{margin:5px 0;overflow-wrap:anywhere}
+#geo-log button,#geo-more{margin-top:10px}
+#console #geo-dialog{background:var(--surface);color:var(--ink);border:1px solid var(--border);width:min(490px,94vw);max-height:88dvh;overflow:auto;border-radius:20px;padding:clamp(16px,3vw,26px)}
+#geo-form fieldset{margin:18px 0 8px;border:1px solid var(--border);border-radius:12px}
+#geo-form label{margin:12px 0}
+#geo-form :is(fieldset label,#geo-agree){display:flex;align-items:center;gap:10px}
+#geo-form input[type=checkbox]{width:19px;height:19px;flex:none;accent-color:var(--accent)}
+#geo-form select{min-width:0;width:100%}
+#geo-impact{font-weight:600;background:var(--soft);padding:10px;border-radius:10px}
+#geo-error{font-weight:600}

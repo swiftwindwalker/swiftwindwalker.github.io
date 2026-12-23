@@ -415,6 +415,19 @@ function navigate(name, push=false, preset="", focus=true) {
   menu.setAttribute("aria-expanded","false");
   document.dispatchEvent(new Event("contact-clear"));
   get("view-title").textContent = item.textContent;
+  get("page-guide").textContent=({
+    "usage-dashboard":"Select a metric to see the riders behind it.",
+    "rider-report":"Find accounts, manage access and review contributions.",
+    "membership-report":"Compare current tiers and monthly activity.",
+    "road-hazards":"Check camera location, direction and verification history.",
+    reports:"Review police reports and regional coverage.",
+    "ride-activity":"Review group usage and active rider trends.",
+    moderation:"Match new submissions to existing cameras.",
+    community:"Review reports or change access directly without a report.",
+    history:"Check past decisions, activity and account deletions.",
+    "notification-panel":"Preview your audience and message before sending.",
+    settings:"Review allowances and operational limits before publishing."
+  })[page]||"";
   for (const section of consolePanel.querySelectorAll("[data-views]"))
     section.hidden = !section.dataset.views.split(" ").includes(page);
   const summary = ["usage-dashboard","membership-report","rider-report","ride-activity","history"].includes(page);
@@ -555,45 +568,123 @@ const usageEndpoint = "/rest/v1/rpc/sb_v1_usage_riders";
 function usageRequest(metric, offset = 0) {
   return request(usageEndpoint, {p_metric:metric,p_month:get("month").value+"-01",p_offset:offset});
 }
-function showRiders(metric, label) {
-  selectedMetric = metric;
-  selectedOffset = 0;
-  get("rider-title").textContent = label;
-  get("rider-detail").showModal();
+let riderGeneration=0, riderFilter="", privacyTimer;
+const directory=get("rider-detail"), decision=get("access-dialog");
+function clearDirectory(){
+  ++riderGeneration;
+  clearTimeout(privacyTimer);
+  if(decision.open) decision.close();
+  get("access-form").reset();
+  get("access-form").onsubmit=null;
+  get("access-person").textContent="";
+  get("access-result").textContent="";
+  get("rider-rows").replaceChildren();
+  get("rider-find").value=riderFilter="";
+  get("rider-status").textContent="";
+}
+function hideDirectory(){
+  if(directory.open) directory.close();
+  clearDirectory();
+}
+directory.addEventListener("close",()=>{if(!directory.open) clearDirectory();});
+document.addEventListener("motokaze-admin-session-ended",hideDirectory);
+document.addEventListener("contact-clear",hideDirectory);
+window.addEventListener("pagehide",hideDirectory);
+document.addEventListener("visibilitychange",()=>{if(document.hidden) hideDirectory();});
+function resetPrivacyTimer(){
+  clearTimeout(privacyTimer);
+  if(directory.open) privacyTimer=setTimeout(hideDirectory,30000);
+}
+for(const el of [directory,decision]) for(const event of ["keydown","pointerdown","wheel","input"]) el.addEventListener(event,resetPrivacyTimer);
+function showRiders(metric,label){
+  clearDirectory();
+  selectedMetric=metric;
+  selectedOffset=0;
+  get("rider-title").textContent=label;
+  directory.showModal();
+  resetPrivacyTimer();
   return renderRiders();
 }
-let riderGeneration=0;
-get("rider-detail").addEventListener("close",()=>{
-  riderGeneration++;
-  get("rider-find").oninput=null;
-  get("rider-rows").replaceChildren();
+get("directory-search").onsubmit=e=>{
+  e.preventDefault();
+  riderFilter=get("rider-find").value.trim();
+  selectedOffset=0;
+  renderRiders();
+};
+get("directory-reset").onclick=()=>showRiders(selectedMetric,get("rider-title").textContent);
+get("access-list").onclick=()=>showRiders("restricted","Active restrictions");
+get("access-all").onclick=()=>showRiders("registered","Registered riders");
+get("access-cancel").onclick=()=>decision.close();
+function manageAccess(row,scope){
+  const form=get("access-form"), result=get("access-result"), submit=get("access-confirm");
+  const release=row[scope], group=scope==="group", generation=riderGeneration;
+  const title=(release?"Restore ":"Restrict ")+(group?"group rides":"outgoing friend requests");
+  form.reset();
+  get("access-title").textContent=title;
+  get("access-person").textContent=[row.username?"@"+row.username:"No username",row.name,row.id].filter(Boolean).join(" · ");
+  get("access-info").textContent=release?"This lifts only the selected restriction. Other restrictions still apply. Location sharing must be restarted if stopped.":
+    group?"Blocks group ride access, including creating, joining and replay. Stops this rider’s live sharing. Existing rides remain, and an organiser cannot manage them while restricted.":"Stops new outgoing requests. Existing friendships, pending requests and incoming requests remain.";
+  result.textContent="";
+  submit.disabled=false;
+  submit.textContent=title;
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(submit.disabled || !token || generation!==riderGeneration) return;
+    const reason=get("access-reason").value.trim();
+    if(reason.length<4){result.textContent="Enter at least four characters.";return;}
+    submit.disabled=true;
+    result.textContent="Saving…";
+    try{
+      const ok=await request(ops+"access_change",{p_target:row.id,p_scope:scope,p_release:release||null,p_reason:reason});
+      if(!ok) throw Error("Change unconfirmed.");
+      if(generation!==riderGeneration || !token) return;
+      decision.close();
+      await renderRiders("Access updated. ");
+    }catch(error){
+      if(generation===riderGeneration) result.textContent=error.message+" Close and refresh before retrying.";
+    }
+  };
+  decision.showModal();
+}
+decision.addEventListener("close",()=>{
+  get("access-form").reset();
+  get("access-form").onsubmit=null;
+  get("access-person").textContent="";
 });
-async function renderRiders() {
-  const dialog=get("rider-detail"), generation=++riderGeneration;
-  const metric=selectedMetric, offset=selectedOffset, find=get("rider-find");
-  const status=get("rider-status"), next=get("rider-next"), prev=get("rider-prev");
-  status.textContent="Loading usernames…";
-  next.hidden=prev.hidden=get("rider-rows").hidden=true;
-  find.value=""; find.disabled=true; find.oninput=null;
-  try {
-    const result=await usageRequest(metric,offset);
-    if (!dialog.open || generation!==riderGeneration || !token) return;
-    if (offset && !result.rows.length) {selectedOffset=0; return renderRiders();}
+function accessButtons(row){
+  if(row.protected) return "Protected account";
+  const box=document.createElement("div");
+  box.className="access-buttons";
+  for(const scope of ["group","requests"]){
+    const button=document.createElement("button");
+    button.type="button"; button.className="quiet";
+    button.textContent=(row[scope]?"Restore ":"Restrict ")+(scope==="group"?"group rides":"friend requests");
+    button.classList.toggle("restore",!!row[scope]);
+    button.onclick=()=>manageAccess(row,scope);
+    box.append(button);
+  }
+  return box;
+}
+async function renderRiders(message=""){
+  const generation=++riderGeneration,metric=selectedMetric,offset=selectedOffset;
+  const status=get("rider-status"), next=get("rider-next"),prev=get("rider-prev"),table=get("rider-rows");
+  status.textContent=message+"Loading riders…";
+  next.hidden=prev.hidden=table.hidden=true;
+  table.replaceChildren();
+  try{
+    const result=await request(ops+"directory",{p_metric:metric,p_month:get("month").value+"-01",p_offset:offset,p_find:riderFilter});
+    if(!directory.open || generation!==riderGeneration || !token) return;
+    if(offset && !result.rows.length){selectedOffset=0;return renderRiders(message);}
     prev.hidden=offset===0;
-    next.hidden=offset+result.rows.length>=result.total || !result.rows.length;
-    find.disabled=!result.rows.length;
-    find.oninput=()=>{
-      const term=find.value.trim().replace(/^@/,"").toLowerCase();
-      const rows=result.rows.filter(r=>!term || (r.username || "").toLowerCase().includes(term));
-      renderTable("rider-rows",["Username",metric==="stale"?"Expired rides":metric==="created"?"Creations":"Count"],
-        rows.map(r=>[r.username?"@"+r.username:"No username",r.events]));
-      get("rider-rows").hidden=!rows.length;
-      status.textContent=!result.total?"No matching riders.":(offset+1)+"–"+(offset+result.rows.length)+" of "+result.total+
-        (term?" · "+rows.length+" matching this page":"");
-    };
-    find.oninput();
-  } catch(error) {
-    if(generation===riderGeneration) { status.textContent=error.message; prev.hidden=!offset; }
+    next.hidden=offset+result.rows.length>=result.total;
+    const count=metric==="stale"?"Expired rides":metric==="created"?"Creations":"";
+    renderTable("rider-rows",["Rider","Account UUID","Email",...(count?[count]:[]),"Access"],
+      result.rows.map(r=>[[(r.username?"@"+r.username:"No username"),r.name].filter(Boolean).join("\n"),r.id||"Account removed",
+        r.email||"Unavailable",...(count?[r.events]:[]),r.id?accessButtons(r):"—"]));
+    table.hidden=!result.rows.length;
+    status.textContent=message+(result.total?(offset+1)+"–"+(offset+result.rows.length)+" of "+result.total:"No matching riders.");
+  }catch(error){
+    if(generation===riderGeneration) status.textContent=message+error.message;
   }
 }
 get("rider-next").onclick=()=>{selectedOffset+=50;renderRiders();};
@@ -741,8 +832,8 @@ async function loadStatistics() {
     " · Live uses 150-second signed-in activity and 5-minute active group positions. Guests and background-only solo riders are unavailable.";
   const {free, paid, offer} = membershipTotals();
   const metrics = [
-    ["registered","Registered Riders",totals("registered")], [null,"Paid Pro",paid],
-    [null,"Free Riders",free], [null,"Apple Offer Members",offer],
+    ["registered","Registered Riders",totals("registered")], ["pro","Paid Pro",paid],
+    ["free","Free Riders",free], ["pass","Apple Offer Members",offer],
     ["online","Online Now",totals("online")], ["solo","Solo Now",totals("solo")],
     ["group","Group Riders Now",totals("group")], ["stale","Expired sessions",report.staleGroupRides],
     ["created","Group Rides Created",totals("created")],
