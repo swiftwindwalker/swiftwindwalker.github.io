@@ -218,3 +218,28 @@ details > p, .disclosure { color: var(--muted); padding: 0 .3rem 1rem; }
 .sample p {font:1.38rem/1.18 var(--serif);margin-top:.45rem;min-height:3.54em}
 @media(max-width:730px){.glance{grid-template-columns:1fr;gap:1.65rem}.sample{width:min(100%,360px);margin:auto;padding:1rem}.glance .eyebrow{letter-spacing:.12em}}
 @media(max-width:365px){.nav .brand{font-size:1.12rem}.nav{column-gap:.4rem}}
+
+.latest .release-grid {row-gap:clamp(3rem,6vw,5rem)}
+.latest figcaption {text-align:center;text-wrap:pretty}
+.latest figcaption h3 {text-wrap:balance}
+@media(min-width:731px) and (max-width:980px){
+  .latest .release-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Full 942 × 2048 captures. Cover only the active call and mic indicator. */
+.screen143 {display:block;position:relative;--bar:#101010}
+.screen143 img {display:block;height:auto}
+.latest figure:nth-child(-n+2) .screen143 {--bar:#21211f}
+.screen143::before,.screen143::after {content:"";position:absolute;pointer-events:none}
+.screen143::before {
+  inset:1% 18.3% auto 21%;height:4.7%;
+  background:var(--bar);border-radius:999px;
+}
+.latest figure:nth-child(2) .screen143::before {
+  background:linear-gradient(180deg,#342924,#232120 46%,#21211f);
+  mask-image:linear-gradient(90deg,transparent,#000 3%,#000 98%,transparent);
+}
+.screen143::after {
+  width:29%;height:3.85%;left:35.5%;top:1.45%;
+  background:#000;border-radius:999px;
+}
