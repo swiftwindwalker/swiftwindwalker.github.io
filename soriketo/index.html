@@ -51,7 +51,7 @@
             <img src="assets/screens/listen.webp" width="942" height="1924" alt="A Soriketo edition in dark mode, with story photography and topic filters" decoding="async" fetchpriority="high">
           </figure>
         </div>
-        <p class="hero-caption"><a href="#new">What’s new in Soriketo 1.4.2 ↓</a></p>
+        <p class="hero-caption"><a href="#new">What’s new in Soriketo 1.4.3 ↓</a></p>
       </div>
     </section>
 
@@ -88,9 +88,9 @@
     <section class="section release latest" id="new" aria-labelledby="release-title">
       <div class="wrap">
         <div class="section-intro">
-          <p class="eyebrow">New in Soriketo 1.4.2</p>
-          <h2 id="release-title">Your Edition.<br><em>Now playing.</em></h2>
-          <p>Start a story over coffee, listen on your walk and pick up where you left off on your iPad.</p>
+          <p class="eyebrow">New in Soriketo 1.4.3</p>
+          <h2 id="release-title">Your feeds.<br><em>Your Edition.</em></h2>
+          <p>Bring your folders along when you import your subscriptions. Browse your own feeds together, set the headline size you like and choose when to skip stories you scroll past.</p>
         </div>
         <div class="release-grid">
           <figure>
@@ -168,10 +168,15 @@
           <div class="disclosure">
             <h3>Reading and storage</h3>
             <p>Soriketo stores reading data and cached content locally. The app has no advertising or advertising trackers. Optional summaries use Apple Intelligence on supported devices. Reading reminders are scheduled on your device.</p>
+            <h3>Age and voluntary tips</h3>
+            <p>Where required, Soriketo asks Apple for an age range. The app stores an access decision and a hashed account identifier in this device’s Keychain. It does not request your date of birth. Apple processes optional tips through the App Store and handles parental purchase approval where applicable. Tips unlock no features.</p>
+            <h3>Import and language preferences</h3>
+            <p>A local draft can restore topic choices when you reopen the same subscription files. Your language choice is shared with Soriketo’s extensions. Publisher-view exceptions are stored locally.</p>
             <h3>Optional iCloud Sync</h3>
+            <p>Subscription sync includes full feed addresses. Saved articles and reading history can also contain feed addresses, including private access tokens. Highlights may include article links, selected text, surrounding passages, colours and notes.</p>
             <p>When enabled, Soriketo stores the categories you select in your private iCloud database. Reading history includes your place in articles and read or skipped stories. Achievements can include identifiers for stories you read, save or share. Offline downloads and device preferences stay on each device. Files backups are separate.</p>
             <h3>Listening and widgets</h3>
-            <p>Read Aloud generates narration on your device. Story details may appear on the Lock Screen during playback. Widgets can show headlines on your Home Screen.</p>
+            <p>Apple voices are the default. You can also review the <a href="https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE">Supertonic 3 model licence and use restrictions</a> and download two optional voices (about 399 MB). Hugging Face and its delivery providers receive network information such as your IP address when you download the files. The voice engine processes article text on your device. You can remove these voices in Reading Experience. No payment is required.  Story details may appear on the Lock Screen during playback. Widgets can show headlines on your Home Screen.</p>
             <h3>Publishers and content</h3>
             <p>Soriketo connects directly to publishers and content hosts to check feed availability and fetch feeds, stories and images. Those services can receive standard request information, such as your IP address. When you open a publisher’s website, its own privacy policy applies.</p>
             <h3>Sharing and exports</h3>
@@ -243,25 +248,25 @@
             <h3 id="faq-sources-title">Topics &amp; Sources</h3>
             <details>
               <summary>How do I move subscriptions from another reader?</summary>
-              <p>Export an OPML file from your other reader. In <strong>Profile → Settings → Sources</strong>, look below Custom Sources and tap <strong>Import OPML</strong>. Choose one or more files, then match folders to existing topics or create new ones. Soriketo checks for duplicates and keeps your existing sources.</p>
+              <p>Export an OPML file from your other reader. In <strong>Profile → Settings → Import &amp; Export</strong>, tap <strong>Import OPML</strong>. Choose one or more files, then match folders to existing topics or create new ones. Soriketo checks for duplicates and keeps your existing sources.</p>
             </details>
             <details>
               <summary>Do I have to wait for feed checks?</summary>
-              <p>No. You can import while checks are running or cancel the checks. To check your custom feeds later, open <strong>Sources → Check Saved Feeds</strong>. Use <strong>Export OPML</strong> to move subscriptions to another reader. For saved stories and notes, use a JSON backup instead.</p>
+              <p>No. You can import while checks are running or cancel the checks. To check your custom feeds later, open <strong>Import &amp; Export → Check Saved Feeds</strong>. Use <strong>Export OPML</strong> to move subscriptions to another reader. For saved stories and notes, use a JSON backup instead.</p>
             </details>
             <details>
               <summary>How do I follow topics and manage built-in sources?</summary>
-              <p>Open <strong>Profile → Settings → Subscribed Topics</strong> to follow or unfollow topics. Open <strong>Sources</strong> to turn individual publishers on or off. The pencil beside a built-in source lets you rename it, change its topic, or use a replacement feed.</p>
+              <p>Open <strong>Profile → Settings → Subscribed Topics</strong> to follow or unfollow topics. Open <strong>Default Sources</strong> or <strong>Custom Sources</strong> to turn individual publishers on or off. The pencil beside a built-in source lets you rename it, change its topic, or use a replacement feed.</p>
             </details>
             <details>
               <summary>How do I add my own source?</summary>
               <div class="disclosure">
                 <ol>
-                  <li>Open <strong>Profile → Settings → Sources → Add Custom Source</strong>.</li>
+                  <li>Open <strong>Profile → Settings → Custom Sources → Add Custom Source</strong>.</li>
                   <li>Paste a public <strong>HTTPS RSS or Atom feed URL</strong>. You can give the source your own name.</li>
                   <li>Assign it to a topic you follow, or choose <strong>Create Topic</strong>. Tap <strong>Save</strong> to check the feed. If you pick an existing topic you don’t follow, turn it on under <strong>Subscribed Topics</strong>.</li>
                 </ol>
-                <p>Use the switch beside a custom source to pause it, or the three-dot menu to edit or delete it.</p>
+                <p>Use Select to change several sources together, then tap Done. You can sort custom sources by name or date added.</p>
               </div>
             </details>
             <details>
@@ -282,7 +287,7 @@
           </section>
           <section class="faq-group" id="faq-settings" aria-labelledby="faq-settings-title">
             <h3 id="faq-settings-title">Reading Settings</h3>
-            <details><summary>How do I listen to stories?</summary><p>Open Profile → Settings → Reading Experience and enable Read Aloud. Preview a downloaded Enhanced or Premium voice. To add voices, visit iOS Settings → Accessibility → Read &amp; Speak → Voices. Tap Play in Edition or Saved for the selected topic, or inside a story for that article alone. Longer stories can take a little time to prepare.</p></details>
+            <details><summary>How do I listen to stories?</summary><p>Open Profile → Settings → Reading Experience and enable Read Aloud. Preview an Apple Enhanced or Premium voice, or review the Supertonic 3 terms and download F1 and M1 for offline listening. Select a voice and try a sample before starting your Edition. To add voices, visit iOS Settings → Accessibility → Read &amp; Speak → Voices. Tap Play in Edition or Saved for the selected topic, or inside a story for that article alone. Longer stories can take a little time to prepare.</p></details>
             <details>
               <summary>What does Smart Reader do?</summary>
               <p>Smart Reader brings supported articles into Soriketo’s reading layout. It can open short articles and show public information for supported podcast episodes, with a link to listen on the publisher’s site. Publisher subscriptions still apply.</p>
@@ -314,6 +319,8 @@
           </section>
           <section class="faq-group" id="faq-backups" aria-labelledby="faq-backups-title">
             <h3 id="faq-backups-title">Backups &amp; Data</h3>
+            <details><summary>Where did my imported folders go?</summary><p>Check the suggested topics before importing. Folders with matching names can share a topic. Feeds without a folder go to Custom when space allows. Tap Custom feeds in Edition to browse your own sources together.</p></details>
+            <details><summary>What happens if I change my Apple Account?</summary><p>Soriketo turns off iCloud Sync and keeps your library on this device. To merge selected categories with the current account, open Profile → Settings → iCloud Sync and confirm Turn On. Leave sync off to keep the library local.</p></details>
             <details><summary>How is iCloud Sync different from a backup?</summary><p>In Profile → Settings → iCloud Sync, choose what to keep up to date across devices using the same Apple Account. Changes can carry across devices, including deletions. A JSON backup in Files keeps a separate snapshot you can restore later.</p></details>
             <details>
               <summary>How do I back up or move my reading data?</summary>
