@@ -23,3 +23,5 @@
 .shared-hint { margin-top: 1rem; font-size: .875rem; }
 .shared-footer { display: flex; gap: 1.25rem; }
 .shared-footer a { color: var(--muted); }
+
+.shared-actions button.pill { border: 0; }

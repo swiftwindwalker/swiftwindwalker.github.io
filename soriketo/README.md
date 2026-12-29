@@ -14,3 +14,5 @@ The `read/` directory is the shared article fallback. See
 `UNIVERSAL-LINKS.md` at the archive root for the association file and deployment checks.
 
 Version 1.4.3 showcases quick settings, full-screen scrolling, offline voices, topic and source management, headline sizing and skip options. The six new screens retain the original status bars with the active call hidden by CSS. The official Apple badge is bundled locally. Keep the existing preview Worker and domain association in place. Update any separately hosted Worker download links to the same campaign URL.
+
+Fix 7 integrates the Safari companion with the existing shared article fallback. Publish the shared script under read/ before updating the separately hosted preview Worker. See DEPLOY-FIX7.md in the enclosing delivery package.

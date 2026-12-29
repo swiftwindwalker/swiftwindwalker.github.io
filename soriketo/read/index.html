@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="../styles.css?v=142">
   <link rel="stylesheet" href="read.css">
   <script src="read.js" defer></script>
+  <script defer src="/soriketo/read/open-soriketo.js?v=7"></script>
 </head>
 <body class="shared-page">
   <header class="wrap shared-header">
@@ -29,9 +30,11 @@
       <p class="shared-intro">Read it in Soriketo, your free, ad-free magazine for iPhone and iPad.</p>
       <p id="publisher" class="shared-publisher" hidden></p>
       <div class="shared-actions">
+        <button type="button" class="pill" data-open-soriketo hidden>Open in Soriketo</button>
         <a class="store" href="https://apps.apple.com/app/apple-store/id6836763438?pt=129805434&amp;ct=ravzzy.com&amp;mt=8"><img src="../assets/app-store.svg" width="120" height="40" alt="Download on the App Store"></a>
         <a id="original" class="shared-original" rel="noreferrer" hidden>Read at the publisher</a>
       </div>
+      <p class="shared-hint" hidden data-soriketo-fallback aria-live="polite"><a data-soriketo-original rel="noopener noreferrer" target="_blank">Read original</a> · On Mac, enable Soriketo in Safari Settings → Extensions and allow access to this site. <a href="https://apps.apple.com/app/apple-store/id6836763438?pt=129805434&amp;ct=ravzzy.com&amp;mt=8">Get Soriketo for iPhone or iPad</a></p>
       <p class="shared-hint">After installing or updating Soriketo, tap the original shared link again to open the story in the app.</p>
       <p id="link-error" class="shared-hint" hidden>This link is incomplete. Ask the sender to share the article again.</p>
     </div>
