@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Apps | Ravzzy</title>
+<meta name="description" content="Explore Soriketo for reading, MotoKaze for motorcycle rides and Koinmi for everyday money management. Independent apps by Ravzzy.">
+<link rel="canonical" href="https://www.ravzzy.com/my-apps.html">
+<link rel="stylesheet" href="/css/sidebar.css">
+<link rel="stylesheet" href="/css/navbar.css">
+<link rel="stylesheet" href="/css/my-apps.css">
+<script type="module" src="/js/navbar.js"></script>
+<script type="module" src="/js/sidebar.js"></script>
+<script type="module" src="/js/my-apps.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-VS2WHLJQNE"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'G-VS2WHLJQNE');
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+<header>
+  <a class="brand" href="/">ravzzy<span>.</span></a>
+  <div id="navbar-container" class="navbar-container"></div>
+  <button class="menu-btn" aria-label="Toggle menu">☰</button>
+  <div id="sidebar-container" class="sidebar-container"></div>
+</header>
+<main>
+<div class="topline">
+  <h1>My Apps</h1>
+  <button class="motion" hidden>Pause motion</button>
+</div>
+<canvas class="tide" aria-hidden="true"></canvas>
+<div class="exhibit" aria-live="polite">
+  <article id="soriketo">
+    <div class="copy">
+      <div class="kicker"><img src="/soriketo/assets/soriketo-icon.png" alt="">Reading / 01</div>
+      <h2>Soriketo<span>.</span></h2>
+      <em>Your daily edition</em>
+      <p>Build a morning edition from your favourite feeds. Listen on the move or mark a passage to keep.</p>
+      <a href="/soriketo/">Explore Soriketo <span>↗</span></a>
+    </div>
+    <div class="show">
+      <div class="art">
+        <img class="screen" data-place="0" src="/soriketo/assets/screens/edition-dark.webp" alt="Soriketo Edition" draggable="false">
+        <img class="screen" data-place="1" src="/soriketo/assets/screens/listen.webp" alt="Soriketo Listen" draggable="false">
+        <img class="screen" data-place="2" src="/soriketo/assets/screens/highlights.webp" alt="Soriketo Highlights" draggable="false">
+      </div>
+      <div class="views" hidden>
+        <button aria-pressed="true">Edition</button>
+        <button aria-pressed="false">Listen</button>
+        <button aria-pressed="false">Highlights</button>
+      </div>
+    </div>
+  </article>
+  <article id="motokaze">
+    <div class="copy">
+      <div class="kicker"><img src="/motokaze/assets/icon.png" alt="">Motorcycling / 02</div>
+      <h2>MotoKaze<span>.</span></h2>
+      <em>Out on the road</em>
+      <p>Plot the bends, bring your crew and follow the ride together. Revisit the route when you get home.</p>
+      <a href="/motokaze/">Explore MotoKaze <span>↗</span></a>
+    </div>
+    <div class="show">
+      <div class="art">
+        <img class="screen" data-place="0" src="/motokaze/assets/screens/live.webp" alt="MotoKaze Live ride" draggable="false">
+        <img class="screen" data-place="1" src="/motokaze/assets/screens/routes.webp" alt="MotoKaze Routes" draggable="false">
+        <img class="screen" data-place="2" src="/motokaze/assets/screens/garage.webp" alt="MotoKaze Garage" draggable="false">
+      </div>
+      <div class="views" hidden>
+        <button aria-pressed="true">Live ride</button>
+        <button aria-pressed="false">Routes</button>
+        <button aria-pressed="false">Garage</button>
+      </div>
+    </div>
+  </article>
+  <article id="koinmi">
+    <div class="copy">
+      <div class="kicker"><img src="/koinmi/assets/koinmi-icon.png" alt="">Finance / 03</div>
+      <h2>Koinmi<span>.</span></h2>
+      <em>Money in focus</em>
+      <p>Follow your spending across accounts and plan next month’s budget. Your numbers stay on your device.</p>
+      <a href="/koinmi/">Explore Koinmi <span>↗</span></a>
+    </div>
+    <div class="show">
+      <div class="art">
+        <img class="screen" data-place="0" src="/koinmi/assets/screenshots/overview-dark-natural.webp" alt="Koinmi Overview" draggable="false">
+        <img class="screen" data-place="1" src="/koinmi/assets/screenshots/activity-dark.webp" alt="Koinmi Activity" draggable="false">
+        <img class="screen" data-place="2" src="/koinmi/assets/screenshots/plan-dark.webp" alt="Koinmi Plan" draggable="false">
+      </div>
+      <div class="views" hidden>
+        <button aria-pressed="true">Overview</button>
+        <button aria-pressed="false">Activity</button>
+        <button aria-pressed="false">Plan</button>
+      </div>
+    </div>
+  </article>
+</div>
+<div class="dock" aria-label="Choose an app" role="group">
+  <button class="next" aria-label="Next app" hidden>
+    <span class="cube">
+      <img src="/soriketo/assets/soriketo-icon.png" alt="">
+      <img src="/motokaze/assets/icon.png" alt="">
+      <img src="/koinmi/assets/koinmi-icon.png" alt="">
+    </span>
+  </button>
+  <a href="#soriketo"><small>01</small>Soriketo</a>
+  <a href="#motokaze"><small>02</small>MotoKaze</a>
+  <a href="#koinmi"><small>03</small>Koinmi</a>
+  <span class="hint">← Swipe to switch →</span>
+</div>
+</main>
+<footer class="social-handle" aria-label="Social profiles">
+        <a href="https://github.com/ravzzy" target="_blank" rel="noopener" aria-label="GitHub · Ravzzy">
+            <i aria-hidden="true" class="fa-brands fa-github"></i>
+        </a>
+        <a href="https://www.instagram.com/swiftwindwalker" target="_blank" rel="noopener" aria-label="Instagram · Swiftwindwalker">
+            <i aria-hidden="true" class="fa-brands fa-instagram"></i>
+        </a>
+        <a href="https://www.facebook.com/motoravzzy" target="_blank" rel="noopener" aria-label="Facebook · MotoRavzzy">
+            <i aria-hidden="true" class="fa-brands fa-facebook"></i>
+        </a>
+        <a href="https://www.instagram.com/motoravzzy" target="_blank" rel="noopener" aria-label="Instagram · MotoRavzzy">
+            <i aria-hidden="true" class="fa-brands fa-instagram"></i>
+        </a>
+        <a href="https://www.youtube.com/ravzzy" target="_blank" rel="noopener" aria-label="YouTube · Ravzzy">
+            <i aria-hidden="true" class="fa-brands fa-youtube"></i>
+        </a>
+        <a href="https://medium.com/@ravzzy" target="_blank" rel="noopener" aria-label="Medium · Ravzzy">
+            <i aria-hidden="true" class="fa-brands fa-medium"></i>
+        </a>
+    </footer>
+</body>
+</html>
