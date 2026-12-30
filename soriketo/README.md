@@ -16,3 +16,6 @@ The `read/` directory is the shared article fallback. See
 Version 1.4.3 showcases quick settings, full-screen scrolling, offline voices, topic and source management, headline sizing and skip options. The six new screens retain the original status bars with the active call hidden by CSS. The official Apple badge is bundled locally. Keep the existing preview Worker and domain association in place. Update any separately hosted Worker download links to the same campaign URL.
 
 Fix 7 integrates the Safari companion with the existing shared article fallback. Publish the shared script under read/ before updating the separately hosted preview Worker. See DEPLOY-FIX7.md in the enclosing delivery package.
+
+## Safari on Mac
+Replace the existing soriketo directory in the site repository. Keep the canonical URL, anchors, association file and Worker routes. No Worker deployment is needed for this change. Mac listing 6854302317 must be available before public launch. Check #mac, both films, swipe, arrow and pause controls, #privacy-policy, #support and /read/ in Safari on desktop and mobile. Confirm production logging/retention and publisher permissions before publishing. Muted looping demos play in view unless reduced motion is enabled. The equal-size store links use custom device icons.

@@ -89,3 +89,57 @@ document.querySelectorAll(".sample button").forEach((button,index) => {
     document.querySelector(".sample p").textContent = headline;
   });
 });
+
+const demo = document.querySelector('.laptop');
+const movies = demo.querySelectorAll('video');
+const [prevDemo,nextDemo,toggleDemo] = demo.querySelectorAll('button');
+let currentDemo = 0, visible = false, paused = !heroMotion.matches;
+function syncDemo(){
+  const active = movies[currentDemo];
+  movies.forEach(v=>{if(v!==active || paused || !visible || document.hidden) v.pause()});
+  if(visible && !document.hidden && !paused) active.play().catch(updateControl);
+  updateControl();
+}
+function updateControl(){
+  const stopped = movies[currentDemo].paused;
+  toggleDemo.textContent = stopped ? '▶' : 'Ⅱ';
+  toggleDemo.setAttribute('aria-label',stopped?'Play demo':'Pause demo');
+}
+movies.forEach(v=>['play','pause','error'].forEach(name=>v.addEventListener(name,updateControl)));
+function switchDemo(){
+  movies[currentDemo].hidden=true;
+  currentDemo=1-currentDemo;
+  const active=movies[currentDemo];
+  active.hidden=false;
+  active.currentTime=0;
+  demo.querySelector('figcaption span').textContent=currentDemo?'Read and highlight':'Browse your Edition';
+  paused=false;
+  syncDemo();
+}
+prevDemo.onclick=nextDemo.onclick=switchDemo;
+toggleDemo.onclick=()=>{paused=!movies[currentDemo].paused;syncDemo()};
+demo.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();switchDemo()}});
+let startPoint;
+demo.addEventListener('touchstart',e=>{startPoint=e.touches.length===1?e.touches[0]:null},{passive:true});
+demo.addEventListener('touchend',e=>{
+  if(!startPoint)return;
+  const end=e.changedTouches[0],dx=Math.abs(end.clientX-startPoint.clientX);
+  if(dx>40 && dx>Math.abs(end.clientY-startPoint.clientY)*1.4)switchDemo();
+  startPoint=null;
+},{passive:true});
+let accumulated=0,locked=false,resetGesture;
+demo.addEventListener('wheel',e=>{
+  const dx=e.shiftKey&&!e.deltaX?e.deltaY:e.deltaX;
+  if(!dx||e.ctrlKey||(!e.shiftKey&&Math.abs(dx)<=Math.abs(e.deltaY)))return;
+  e.preventDefault();
+  clearTimeout(resetGesture);
+  resetGesture=setTimeout(()=>{locked=false;accumulated=0},230);
+  accumulated+=dx*(e.deltaMode?40:1);
+  if(!locked&&Math.abs(accumulated)>38){locked=true;switchDemo()}
+},{passive:false});
+new IntersectionObserver(([entry])=>{
+  visible=entry.isIntersecting&&entry.intersectionRatio>=.35;
+  syncDemo();
+},{threshold:[0,.35]}).observe(demo.querySelector('.lid'));
+document.addEventListener('visibilitychange',syncDemo);
+heroMotion.addEventListener('change',()=>{paused=!heroMotion.matches;syncDemo()});
