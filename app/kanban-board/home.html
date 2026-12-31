@@ -8,7 +8,7 @@
     <meta name="description"
         content="Organise tasks visually with a free browser-based Kanban board. Manage workflow stages, track progress and keep your projects organised.">
     <link rel="canonical" href="https://www.ravzzy.com/app/kanban-board/home.html">
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=panel1" />
     <link rel="stylesheet" href="/css/sidebar.css">
     <link rel="stylesheet" href="/css/navbar.css">
     <link rel="stylesheet"
@@ -22,7 +22,7 @@
 
         gtag('config', 'G-VS2WHLJQNE');
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
         integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
         crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -34,131 +34,150 @@
 </head>
 
 <body>
-    <header class="app-header">
-        <div class="header-actions">
-            <button id="export-btn" class="action-btn">
-                <i class="fas fa-file-export"></i> Export
-            </button>
-            <label for="import-file" class="action-btn">
-                <i class="fas fa-file-import"></i> Import
-                <input type="file" id="import-file" accept=".json" style="display: none;">
-            </label>
-        </div>
-        <div id="navbar-container" class="navbar-container"></div> <!-- Navbar will be inserted here via js-->
-        <button class="menu-btn">☰</button>
-        <div id="sidebar-container" class="sidebar-container"></div> <!-- Sidebar will be inserted here via js -->
-        <!-- <h1 class="main-title" contenteditable="true">Kanban Board</h1>-->
+    <header>
+        <a class="brand" href="/">ravzzy<em>.</em></a>
+        <div id="navbar-container" class="navbar-container"></div>
+        <button class="menu-btn" aria-label="Toggle navigation">☰</button>
+        <div id="sidebar-container" class="sidebar-container"></div>
     </header>
-    <div class="drag-container">
+    <main>
+        <div class="bar"><a href="/my-projects.html#kanban">← My Projects</a><span>03 / Productivity</span></div>
+        <section class="banner" aria-label="Board overview">
+            <div class="title">
+                <h1>Kanban<em>.</em></h1>
+                <p>Drag to move. Click a title or task to edit.</p>
+            </div>
+            <div class="art" aria-hidden="true">
+                <img src="/imgs/projects/kanban.webp" width="616" height="616" alt="">
+                <i></i><i></i><i></i>
+            </div>
+            <div class="tools">
+                <div class="summary" aria-live="polite">
+                    <div class="ring"><strong id="percent"></strong></div>
+                    <div><small id="stage"></small><b id="total"></b></div>
+                </div>
+                <div class="actions">
+                    <button id="export-btn">Export ↓</button>
+                    <button id="import-btn" onclick="document.getElementById('import-file').click()">Import ↑</button>
+                    <input type="file" id="import-file" accept=".json" hidden>
+                </div>
+            </div>
+        </section>
         <ul class="drag-list">
             <!-- To Be Done Column -->
             <li class="drag-column to-do-column">
-                <span class="header">
-                    <h1 contenteditable="true">To Do</h1>
-                </span>
+                <div class="header">
+                    <h2 contenteditable="true">To Do</h2><output>0</output>
+                </div>
                 <div id="to-do-content" class="custom-scroll-todo">
                     <ul class="drag-item-list" id="to-do-list" ondrop="drop(event)" ondragover="allowDrop(event)"
                         ondragenter="dragEnter(0)">
                     </ul>
                 </div>
                 <div class="add-btn-group">
-                    <div class="add-btn" onclick="showInputBox(0)">
+                    <button class="add-btn" onclick="showInputBox(0)">
                         <span class="plus-sign">+</span>
                         <span>Add Item</span>
-                    </div>
-                    <div class="add-btn solid" onclick="hideInputBox(0)">
+                    </button>
+                    <button class="add-btn solid" onclick="hideInputBox(0)">
                         <span>Save Item</span>
-                    </div>
+                    </button>
                 </div>
                 <div class="add-container">
-                    <div class="add-item" contenteditable="true"></div>
+                    <div class="add-item" role="textbox" aria-label="New task" contenteditable="true"></div>
                 </div>
             </li>
 
             <!-- Doing Column -->
             <li class="drag-column doing-column">
-                <span class="header">
-                    <h1 contenteditable="true">Doing</h1>
-                </span>
+                <div class="header">
+                    <h2 contenteditable="true">Doing</h2><output>0</output>
+                </div>
                 <div id="doing-content" class="custom-scroll-doing">
                     <ul class="drag-item-list" id="doing-list" ondrop="drop(event)" ondragover="allowDrop(event)"
                         ondragenter="dragEnter(1)">
                     </ul>
                 </div>
                 <div class="add-btn-group">
-                    <div class="add-btn" onclick="showInputBox(1)">
+                    <button class="add-btn" onclick="showInputBox(1)">
                         <span class="plus-sign">+</span>
                         <span>Add Item</span>
-                    </div>
-                    <div class="add-btn solid" onclick="hideInputBox(1)">
+                    </button>
+                    <button class="add-btn solid" onclick="hideInputBox(1)">
                         <span>Save Item</span>
-                    </div>
+                    </button>
                 </div>
                 <div class="add-container">
-                    <div class="add-item" contenteditable="true"></div>
+                    <div class="add-item" role="textbox" aria-label="New task" contenteditable="true"></div>
                 </div>
             </li>
 
             <!-- Done Column -->
             <li class="drag-column done-column">
-                <span class="header">
-                    <h1 contenteditable="true">Done</h1>
-                </span>
+                <div class="header">
+                    <h2 contenteditable="true">Done</h2><output>0</output>
+                </div>
                 <div id="done-content" class="custom-scroll-done">
                     <ul class="drag-item-list" id="done-list" ondrop="drop(event)" ondragover="allowDrop(event)"
                         ondragenter="dragEnter(2)">
                     </ul>
                 </div>
                 <div class="add-btn-group">
-                    <div class="add-btn" onclick="showInputBox(2)">
+                    <button class="add-btn" onclick="showInputBox(2)">
                         <span class="plus-sign">+</span>
                         <span>Add Item</span>
-                    </div>
-                    <div class="add-btn solid" onclick="hideInputBox(2)">
+                    </button>
+                    <button class="add-btn solid" onclick="hideInputBox(2)">
                         <span>Save Item</span>
-                    </div>
+                    </button>
                 </div>
                 <div class="add-container">
-                    <div class="add-item" contenteditable="true"></div>
+                    <div class="add-item" role="textbox" aria-label="New task" contenteditable="true"></div>
                 </div>
             </li>
 
             <!-- On Hold Column -->
             <li class="drag-column on-hold-column">
-                <span class="header">
-                    <h1 contenteditable="true">On Hold</h1>
-                </span>
+                <div class="header">
+                    <h2 contenteditable="true">On Hold</h2><output>0</output>
+                </div>
                 <div id="on-hold-content" class="custom-scroll">
                     <ul class="drag-item-list" id="on-hold-list" ondrop="drop(event)" ondragover="allowDrop(event)"
                         ondragenter="dragEnter(3)">
                     </ul>
                 </div>
                 <div class="add-btn-group">
-                    <div class="add-btn" onclick="showInputBox(3)">
+                    <button class="add-btn" onclick="showInputBox(3)">
                         <span class="plus-sign">+</span>
                         <span>Add Item</span>
-                    </div>
-                    <div class="add-btn solid" onclick="hideInputBox(3)">
+                    </button>
+                    <button class="add-btn solid" onclick="hideInputBox(3)">
                         <span>Save Item</span>
-                    </div>
+                    </button>
                 </div>
                 <div class="add-container">
-                    <div class="add-item" contenteditable="true"></div>
+                    <div class="add-item" role="textbox" aria-label="New task" contenteditable="true"></div>
                 </div>
             </li>
         </ul>
-        <!-- Donate Me Section -->
-        <div class="donate-me">
-            <h3>Support My Work</h3>
-            <p>If you find this tool useful, consider donating to support its development and maintenance. Thank you! ❤️
-            </p>
-            <a href="https://www.paypal.me/erravz" target="_blank">
-                <img src="/imgs/paypal_button.png" alt="Donate with PayPal" />
-            </a>
-        </div>
-        <div class="footer"> &copy;2025 ravzzy</div>
-    </div>
-    <script src="script.js"></script>
-</body>
 
+        <div class="guide">
+            <span>Saved in this browser</span>
+            <details><summary>Board help</summary>
+                <p>Rename any column by editing its heading. Clear a task and click away to delete it. Drag a card or use its arrow to move it. The ring tracks the third column.</p>
+                <p>Export a JSON backup before switching browsers. Importing replaces this board.</p>
+            </details>
+        </div>
+    </main>
+    <dialog aria-labelledby="move-title">
+        <h2 id="move-title">Move task<em>.</em></h2>
+        <div id="destinations"></div>
+        <form method="dialog"><button>Cancel</button></form>
+    </dialog>
+    <footer>
+        <div><strong>Support my work<em>.</em></strong><p>Help keep Kanban free and ad-free.</p></div>
+        <a href="https://www.paypal.me/erravz" target="_blank" rel="noopener"><img src="/imgs/paypal_button.png" alt="Donate with PayPal"></a>
+    </footer>
+    <script src="script.js?v=panel1"></script>
+</body>
 </html>

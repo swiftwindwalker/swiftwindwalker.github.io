@@ -14,7 +14,7 @@ const completeListEl = document.getElementById("done-list");
 const onHoldListEl = document.getElementById("on-hold-list");
 
 // Column Headers
-const columnHeaders = document.querySelectorAll(".header h1");
+const columnHeaders = document.querySelectorAll(".header h2");
 
 // Items
 let updatedOnLoad = false;
@@ -32,7 +32,7 @@ let columnNames = ["To Do", "Doing", "Done", "On Hold"];
 // Drag Functionality
 let draggedItem;
 let dragging = false;
-let currentColumn;
+
 
 // Get saved data from localStorage
 function getSavedColumns() {
@@ -79,6 +79,13 @@ function updateSavedColumns() {
     // Save column names
     columnNames = Array.from(columnHeaders).map(header => header.textContent);
     localStorage.setItem("columnNames", JSON.stringify(columnNames));
+    const total = listArrays.reduce((sum, items) => sum + items.length, 0);
+    const done = completeListArray.length;
+    const percent = total ? Math.round(100 * done / total) : 0;
+    document.querySelector('.ring').style.setProperty('--value', percent + '%');
+    document.getElementById('percent').textContent = percent + '%';
+    document.getElementById('stage').textContent = columnNames[2] || 'Column 3';
+    document.getElementById('total').textContent = done + ' of ' + total + ' tasks';
 }
 
 // Filter array to remove empty values
@@ -89,13 +96,22 @@ function filterArray(array) {
 // Create DOM elements for each list item
 function createItemEl(columnEl, column, item, index) {
     const listEl = document.createElement("li");
-    listEl.textContent = item;
-    listEl.id = index;
-    listEl.classList.add("drag-item");
+    listEl.className = 'drag-item';
     listEl.draggable = true;
-    listEl.setAttribute("onfocusout", `updateItem(${index}, ${column})`);
-    listEl.setAttribute("ondragstart", "drag(event)");
-    listEl.contentEditable = true;
+    listEl.ondragstart = drag;
+    listEl.ondragend = endDrag;
+    const text = document.createElement('div');
+    text.className = 'task';
+    text.contentEditable = 'true';
+    text.textContent = item;
+    text.setAttribute('aria-label', 'Edit task');
+    text.onblur = () => updateItem(index, column);
+    const move = document.createElement('button');
+    move.className = 'move';
+    move.setAttribute('aria-label', 'Move ' + item);
+    move.title = 'Move task';
+    move.onclick = () => chooseColumn(listEl, column);
+    listEl.append(text, move);
     columnEl.appendChild(listEl);
 }
 
@@ -106,6 +122,9 @@ function updateDOM() {
         getSavedColumns();
     }
     
+    // Older exports can contain null slots left by deleted cards.
+    [backlogListArray, progressListArray, completeListArray, onHoldListArray] =
+        [backlogListArray, progressListArray, completeListArray, onHoldListArray].map(filterArray);
     // Update columns
     updateColumn(backlogListEl, 0, backlogListArray);
     updateColumn(progressListEl, 1, progressListArray);
@@ -123,7 +142,7 @@ function updateColumn(columnEl, columnIndex, columnArray) {
     columnArray.forEach((item, index) => {
         createItemEl(columnEl, columnIndex, item, index);
     });
-    columnArray = filterArray(columnArray);
+    columnHeaders[columnIndex].nextElementSibling.textContent = columnArray.length;
 }
 
 // Update item - delete if empty, or update array value
@@ -131,13 +150,15 @@ function updateItem(id, column) {
     const selectedArray = listArrays[column];
     const selectedColumn = listColumns[column].children;
     
-    if (!dragging) {
+    if (!dragging && selectedColumn[id]) {
         if (!selectedColumn[id].textContent.trim()) {
-            delete selectedArray[id];
+            selectedArray.splice(id, 1);
+            updateDOM();
         } else {
             selectedArray[id] = selectedColumn[id].textContent;
+            selectedColumn[id].lastElementChild.setAttribute("aria-label", "Move " + selectedArray[id]);
+            updateSavedColumns();
         }
-        updateDOM();
     }
 }
 
@@ -205,7 +226,10 @@ function importData(file) {
         try {
             const data = JSON.parse(e.target.result);
             
-            if (data.columnNames && data.backlogItems && data.progressItems && data.completeItems && data.onHoldItems) {
+            if (Array.isArray(data.columnNames) && data.columnNames.length === 4 &&
+                data.columnNames.every(name => typeof name === 'string') &&
+                [data.backlogItems, data.progressItems, data.completeItems, data.onHoldItems]
+                    .every(items => Array.isArray(items) && items.every(item => item === null || typeof item === 'string'))) {
                 // Update column headers
                 columnHeaders.forEach((header, index) => {
                     if (data.columnNames[index]) {
@@ -233,35 +257,59 @@ function importData(file) {
 }
 
 // Drag and drop functions
+const picker = document.querySelector('dialog');
+function chooseColumn(card, source) {
+    const choices = document.getElementById('destinations');
+    choices.replaceChildren();
+    columnHeaders.forEach((heading, i) => {
+        if (i === source) return;
+        const button = document.createElement('button');
+        button.textContent = heading.textContent || 'Column ' + (i + 1);
+        button.onclick = () => {
+            picker.close();
+            moveCard(card, i);
+            listColumns[i].lastElementChild.querySelector('.move').focus();
+        };
+        choices.append(button);
+    });
+    picker.showModal();
+}
+
+function moveCard(card, i) {
+    listColumns[i].appendChild(card);
+    rebuildArrays();
+    const moved = listColumns[i].lastElementChild;
+    if (moved) moved.classList.add('arrived');
+}
+
 function dragEnter(column) {
-    listColumns[column].classList.add("over");
-    currentColumn = column;
+    if (!dragging) return;
+    listColumns.forEach((list, i) => list.classList.toggle('over', i === column));
 }
 
 function drag(e) {
-    draggedItem = e.target;
+    draggedItem = e.currentTarget;
     dragging = true;
+    e.dataTransfer.setData('text/plain', draggedItem.textContent);
+    e.dataTransfer.effectAllowed = 'move';
+}
+
+function endDrag() {
+    listColumns.forEach(list => list.classList.remove('over'));
+    dragging = false;
+    draggedItem = null;
 }
 
 function allowDrop(e) {
-    e.preventDefault();
+    if (dragging) e.preventDefault();
 }
 
 function drop(e) {
     e.preventDefault();
-    const parent = listColumns[currentColumn];
-    
-    // Remove background color/padding
-    listColumns.forEach(column => {
-        column.classList.remove("over");
-    });
-    
-    // Add item to column
-    parent.appendChild(draggedItem);
-    
-    // Dragging complete
-    dragging = false;
-    rebuildArrays();
+    if (!draggedItem) return;
+    const card = draggedItem;
+    endDrag();
+    moveCard(card, Array.from(listColumns).indexOf(e.currentTarget));
 }
 
 // Event Listeners
