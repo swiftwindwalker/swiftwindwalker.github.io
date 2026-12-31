@@ -95,4 +95,15 @@
         <loc>https://www.ravzzy.com/motokaze/privacy-choices/</loc>
     </url>
 
+    <!-- Journal: start -->
+    <url><loc>https://www.ravzzy.com/blog/personal-news-magazine/</loc></url>
+    <url><loc>https://www.ravzzy.com/blog/rss-comeback/</loc></url>
+    <url><loc>https://www.ravzzy.com/blog/flipboard-alternative/</loc></url>
+    <url><loc>https://www.ravzzy.com/blog/free-iphone-rss-readers/</loc></url>
+    <url><loc>https://www.ravzzy.com/blog/why-i-built-soriketo/</loc></url>
+    <url><loc>https://www.ravzzy.com/blog/ai-code-review/</loc></url>
+    <url><loc>https://www.ravzzy.com/blog/background-remover/</loc></url>
+    <url><loc>https://www.ravzzy.com/blog/ai-odyssey/</loc></url>
+    <url><loc>https://www.ravzzy.com/blog/java/</loc></url>
+    <!-- Journal: end -->
 </urlset>

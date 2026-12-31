@@ -1,0 +1,79 @@
+<!-- {"title": "Build your own AI Code Review Assistant (Tutorial)", "date": "2025-04-08T14:44:26+00:00", "topic": "How-to", "cover": "ai-code-review-1.webp"} -->
+<figure><img alt="Code reviewing with AI, Code Mancer" src="/blog/media/ai-code-review-1.webp" /></figure>
+<p>This tutorial covers a complete system for analyzing code using a locally-hosted AI model (Phi-2) from Microsoft. It consists of a HTML, CSS and a JavaScript frontend interface and a Python FastAPI server backend to host your AI model.</p>
+<blockquote><a href="https://www.ravzzy.com/app/code-reviewer/home.html">https://www.ravzzy.com/app/code-reviewer/home.html</a></blockquote>
+<p>Download the source code from my GitHub Repo before proceeding to the next section.</p>
+<blockquote><a href="https://github.com/ravzzy/ai-code-reviewer">https://github.com/ravzzy/ai-code-reviewer</a></blockquote>
+<p>Now let me explain the key things that are required for building this.</p>
+<p><strong>Part 1: Frontend (JavaScript)</strong></p>
+<p><strong>Overview</strong></p>
+<p>The JavaScript code creates an interactive web interface that:</p>
+<ol><li>Allows users to input code and settings</li><li>Communicates with the backend server</li><li>Displays analysis results</li></ol>
+<p><strong>Key Components</strong></p>
+<p><strong>1. Initial Setup (DOMContentLoaded)</strong></p>
+<p>javascript</p>
+<pre>document.addEventListener(&#39;DOMContentLoaded&#39;, function () {<br>    // Code runs when the page is fully loaded</pre>
+<p><strong>2. Max Length Dropdown</strong></p>
+<p>javascript</p>
+<pre>const maxLengthSelect = document.getElementById(&#39;max-length&#39;);<br>for (let i = 30; i &lt;= 500; i += 30) {<br>    const option = document.createElement(&#39;option&#39;);<br>    option.value = i;<br>    option.textContent = i;<br>    if (i === 150) option.selected = true; // Default value<br>    maxLengthSelect.appendChild(option);<br>}</pre>
+<ul><li>Creates a dropdown with options from 30 to 500 (in steps of 30)</li><li>Sets 150 as the default selection as that gives a decent response from the phi-2 model.</li></ul>
+<p><strong>3. Server URL Configuration</strong></p>
+<p>javascript</p>
+<pre>const serverUrlInput = document.getElementById(&#39;server-url&#39;);<br>if (!serverUrlInput.value) {<br>    serverUrlInput.value = &#39;http://localhost:8000&#39;;<br>}</pre>
+<ul><li>Sets default server URL to localhost:8000 if none specified</li><li>Allow the user to run their AI model on any port of their choice.</li></ul>
+<p><strong>4. Analyze Button Handler</strong></p>
+<p>javascript</p>
+<pre>analyzeBtn.addEventListener(&#39;click&#39;, async function () {<br>    // Collects inputs<br>    const serverUrl = serverUrlInput.value;<br>    const language = document.getElementById(&#39;language&#39;).value;<br>    const maxLength = document.getElementById(&#39;max-length&#39;).value;<br>    const code = document.getElementById(&#39;code-input&#39;).value;<br>    <br>    // Makes API calls to /health and /analyze endpoints<br>    // Displays results or errors<br>});</pre>
+<ul><li>Handles the main input to analysis process</li><li>Performs input validation</li><li>Shows loading state</li><li>Makes API requests</li><li>Handles errors and displays results</li></ul>
+<p><strong>5. Copy Results</strong></p>
+<p>javascript</p>
+<pre>copyBtn.addEventListener(&#39;click&#39;, function () {<br>    navigator.clipboard.writeText(resultElement.textContent)<br>        .then(() =&gt; alert(&#39;Result copied to clipboard!&#39;));<br>});</pre>
+<ul><li>Copies analysis results to clipboard</li></ul>
+<p><strong>6. Instructions Toggle</strong></p>
+<p>javascript</p>
+<pre>toggleInstructionsBtn.addEventListener(&#39;click&#39;, function () {<br>    instructionsContent.style.display = <br>        instructionsContent.style.display === &#39;none&#39; ? &#39;block&#39; : &#39;none&#39;;<br>});</pre>
+<ul><li>Shows/hides setup instructions</li></ul>
+<p><strong>7. Frontend Setup</strong></p>
+<p>Create an HTML file with:</p>
+<ul><li>Server URL input (id=”server-url”)</li><li>Language select (id=”language”)</li><li>Max length select (id=”max-length”)</li><li>Code textarea (id=”code-input”)</li><li>Analyze button (id=”analyze-btn”)</li><li>Result container (id=”result-container”)</li><li>Copy button (id=”copy-btn”)</li><li>Instructions toggle (id=”toggle-instructions”)</li></ul>
+<p>Include the JavaScript file in the html along with necessary css.</p>
+<p><strong>Part 2: Backend (Python Server)</strong></p>
+<p><strong>Overview</strong></p>
+<p>The Python server uses FastAPI to:</p>
+<ol><li>Load the Phi-2 AI model from Microsoft, which can be downloaded from Huggingface Repo.</li><li>Process code analysis requests</li><li>Provide real-time progress updates</li></ol>
+<p><strong>Key Components</strong></p>
+<p><strong>1. Server Setup</strong></p>
+<p>python</p>
+<pre>app = FastAPI()<br>app.add_middleware(CORSMiddleware, ...)  # Enables CORS</pre>
+<p><strong>2. Model Loading</strong></p>
+<p>python</p>
+<pre>@app.on_event(&quot;startup&quot;)<br>async def startup_event():<br>    global model, tokenizer<br>    model_path = &quot;/MS-phi-2-Models&quot;<br>    tokenizer = AutoTokenizer.from_pretrained(model_path)<br>    model = AutoModelForCausalLM.from_pretrained(<br>        model_path,<br>        trust_remote_code=True,<br>        device_map=&quot;auto&quot;<br>    )</pre>
+<ul><li>Loads the Phi-2 model on server startup</li><li>Uses GPU if available (via torch)</li></ul>
+<p><strong>3. Analysis Endpoint</strong></p>
+<p>python</p>
+<pre>@app.post(&quot;/analyze&quot;)<br>async def analyze_code(request: CodeAnalysisRequest):<br>    prompt = f&quot;Find all the errors in {request.language} code:\n\n{request.code}\n\n...&quot;<br>    inputs = tokenizer(prompt, return_tensors=&quot;pt&quot;)<br>    outputs = model.generate(**inputs, max_new_tokens=progress.total)<br>    analysis = tokenizer.decode(outputs[0])<br>    return {&quot;analysis&quot;: analysis}</pre>
+<ul><li>Main endpoint for code analysis</li><li>Generates AI analysis using Phi-2</li><li>Returns results to frontend</li></ul>
+<p><strong>4. Progress Tracking</strong></p>
+<p>python</p>
+<pre>class GenerationProgress:<br>    def update_progress(self, current, text):<br>        # Tracks token generation progress<br>        # Calculates speed and ETA</pre>
+<pre>@app.websocket(&quot;/ws/progress&quot;)<br>async def websocket_progress(websocket: WebSocket):<br>    # Sends real-time updates to frontend</pre>
+<ul><li>Monitors analysis progress</li><li>Provides WebSocket updates</li></ul>
+<p><strong>5. Health Check</strong></p>
+<p>python</p>
+<pre>@app.get(&quot;/health&quot;)<br>async def health_check():<br>    return {<br>        &quot;status&quot;: &quot;ok&quot;,<br>        &quot;model_loaded&quot;: bool(model),<br>        &quot;device&quot;: str(model.device)<br>    }</pre>
+<ul><li>Verifies server and model status</li></ul>
+<p><strong>Setup Instructions</strong></p>
+<ol><li><strong>Backend Setup</strong></li></ol>
+<p>Read the detailed setup from</p>
+<blockquote><a href="https://github.com/ravzzy/ai-code-reviewer/blob/main/README.md">https://github.com/ravzzy/ai-code-reviewer/blob/main/README.md</a></blockquote>
+<ol><li>Install Python 3.10+</li><li>Install dependencies:</li></ol>
+<p>bash</p>
+<pre>pip install fastapi uvicorn transformers torch safetensors</pre>
+<ol><li>Download Phi-2 model files from Hugging Face</li><li>Update model_path in server.py</li><li>Run the server:</li></ol>
+<p>bash</p>
+<pre>uvicorn server:app --host 0.0.0.0 --port 8000</pre>
+<p><strong>Usage</strong></p>
+<ol><li>Start the server</li><li>Open the HTML page in a browser</li><li>Enter code and settings</li><li>Click “Analyze”</li><li>View and copy results</li></ol>
+<p>This system provides a private, local AI code reviewer using the Phi-2 model, with no external data sharing required.</p>
+<blockquote><em>My</em> articles are open to everyone; If this article helped you, feel free to <em>👏</em> clap to help others discover this content, share with your fellow devs, and let me know your thoughts in the comments.</blockquote>
+<blockquote><strong>If you found this article helpful, consider supporting me with a coffee! Your support keeps me motivated to write more. </strong><a href="https://buymeacoffee.com/ravzzy"><strong>☕😊 Buy Me a Coffee</strong></a></blockquote>

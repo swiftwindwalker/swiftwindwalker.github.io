@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building my first AI tool: background remover | Ravzzy</title>
+<meta name="description" content="Creating my first AI tool felt like stepping into a sci-fi novel except instead of battling rogue robots, I was wrestling with neural networks and browser-based…">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "url": "https://www.ravzzy.com/blog/background-remover/", "name": "Building my first AI tool: background remover", "description": "Creating my first AI tool felt like stepping into a sci-fi novel except instead of battling rogue robots, I was wrestling with neural networks and browser-based…", "image": "https://www.ravzzy.com/blog/media/background-remover-1.webp", "author": {"@type": "Person", "name": "Ravzzy", "url": "https://www.ravzzy.com/"}, "headline": "Building my first AI tool: background remover", "datePublished": "2025-04-05T12:20:54+00:00", "articleSection": "Behind the build", "mainEntityOfPage": "https://www.ravzzy.com/blog/background-remover/", "isPartOf": {"@type": "Blog", "url": "https://www.ravzzy.com/blogs.html", "name": "The Journal"}}</script>
+<link rel="canonical" href="https://www.ravzzy.com/blog/background-remover/">
+<link rel="alternate" type="application/rss+xml" title="Ravzzy Journal" href="/blog/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.ravzzy.com/blog/background-remover/">
+<meta property="og:title" content="Building my first AI tool: background remover">
+<meta property="og:description" content="Creating my first AI tool felt like stepping into a sci-fi novel except instead of battling rogue robots, I was wrestling with neural networks and browser-based…">
+<meta property="og:image" content="https://www.ravzzy.com/blog/media/background-remover-1.webp">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+try {
+  document.documentElement.dataset.theme = localStorage.getItem('journalTheme') ||
+    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+} catch {}
+</script>
+<link rel="stylesheet" href="/css/sidebar.css">
+<link rel="stylesheet" href="/css/navbar.css">
+<link rel="stylesheet" href="/css/journal.css">
+<script defer src="/js/journal.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-VS2WHLJQNE"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments)}
+gtag('js', new Date());
+gtag('config', 'G-VS2WHLJQNE');
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2818648950841660" crossorigin="anonymous"></script>
+</head>
+<body id="top">
+<header><a class="brand" href="/">ravzzy<span>.</span></a>
+<button class="theme" hidden type="button" role="switch" aria-label="Dark mode" aria-checked="false">
+  <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+</button>
+<div id="navbar-container" class="navbar-container"><nav class="navbar">
+    <ul class="nav-menu">
+        <li class="shuffle-text"><a href="/index.html">Homepage</a></li>
+        <li class="shuffle-text"><a href="/social.html">Social</a></li>
+        <li class="shuffle-text"><a href="/my-projects.html">My Projects</a></li>
+        <li class="shuffle-text"><a href="/my-apps.html">My Apps</a></li>
+        <li class="shuffle-text"><a href="/blogs.html" aria-current="page">Blogs</a></li>
+    </ul>
+</nav></div>
+<button type="button" class="menu-btn" aria-expanded="false" aria-controls="sidebar-container" aria-label="Toggle navigation">☰</button>
+<div id="sidebar-container" class="sidebar-container" inert><div class="sidebar">
+    <div class="menu-items">
+        <a href="/index.html" class="menu-link">Home</a>
+        <a href="/social.html" class="menu-link">Social</a>
+        <a href="/my-projects.html" class="menu-link">My Projects</a>
+        <a href="/my-apps.html" class="menu-link">My Apps</a>
+        <a href="/blogs.html" aria-current="page" class="menu-link">Blogs</a>
+    </div>
+</div></div>
+</header>
+<main><div class="progress"></div><article>
+    <div class="back"><a href="/blogs.html#stories">← All stories</a><small>Behind the build / 03</small></div>
+    <h1>Building my first AI tool: background remover</h1>
+    <div class="byline">By Ravzzy · <time datetime="2025-04-05T12:20:54+00:00">05 Apr 2025</time> · 4 min read</div>
+    <div class="story"><figure><img decoding="async" loading="lazy" alt="" src="/blog/media/background-remover-1.webp" /></figure>
+<p>Creating my first AI tool felt like stepping into a sci-fi novel except instead of battling rogue robots, I was wrestling with neural networks and browser-based processing. The result?</p>
+<blockquote><strong>A background remover at </strong><a href="https://www.ravzzy.com/app/remove-background/home.html"><strong>ravzzy.com</strong></a><strong>, GhostCut AI</strong></blockquote>
+<p>that lets users strip away image backgrounds anonymously in seconds. It’s a small but mighty step into the world of AI, and the journey taught me as much about technology as it did about perseverance. Here’s the story of how it came to be, the tech that makes it tick, and where I see it heading in the future.</p>
+<p><strong>The Learning Phase: From Curiosity to Code</strong></p>
+<p>My journey began with a simple question: Could I make image editing easier for everyone? I’d seen tools like Adobe Express and remove.bg transform photos with a click, but I wanted to create something of my own something that prioritized user privacy by processing everything in the browser. That’s when I stumbled upon U-2-Net, a deep learning model designed for high-quality image segmentation, perfect for background removal.</p>
+<p>I wasn’t a machine learning expert. My background was in web development, with a decent grasp of JavaScript and Python. Diving into AI felt like learning a new language — except this one spoke in tensors and gradients. I started with <a href="https://www.tensorflow.org/js">TensorFlow.js</a>, a library that lets you run machine learning models directly in the browser. The idea of avoiding server uploads (and the privacy concerns that come with them) was a big motivator. I spent nights poring over documentation, watching YouTube tutorials, and experimenting with U-2-Net’s pre-trained model, which I found through a GitHub repository by <a href="https://github.com/xuebinqin/U-2-Net">xuebinqin.</a></p>
+<p>The learning curve was steep. I struggled with converting the U-2-Net model for TensorFlow.js ensuring the model.json and related files were correctly pathed was a headache. I also had to optimize performance; early versions were sluggish, taking 10 mins to process a single image. Through trial and error, I learned to balance model complexity with speed, eventually getting it down to a few seconds per image. Forums like Stack Overflow became my lifelines, as did the TensorFlow community on GitHub. Every bug fixed felt like a small victory, and every clean background removal felt like a triumph.</p>
+<p><strong>The Technology: How GhostCut AI Works</strong></p>
+<p>GhostCut AI, as I named the tool, leverages the U-2-Net model, a convolutional neural network (CNN) designed for salient object detection. Unlike traditional image segmentation, which often struggles with complex edges like hair or fur, U-2-Net excels at capturing fine details. It uses a two-level nested U-structure (hence the name) to process images at multiple scales, ensuring both global context and local precision.</p>
+<p><strong>Here’s the tech stack in a nutshell:</strong></p>
+<ul><li><strong>TensorFlow.js</strong>: Runs the model in the browser, keeping all processing local. This means no images are uploaded to a server, ensuring user anonymity, a core feature I’m proud of.</li><li><strong>U-2-Net Model</strong>: Pre-trained on thousands of images, it identifies the foreground object and separates it from the background. I fine-tuned it slightly to handle common image formats like JPEG and PNG more efficiently.</li><li><strong>JavaScript &amp; HTML5:</strong> The front end is simple but functional, with a drag-and-drop interface for users to upload images. The processed result is displayed instantly, with an option to download the transparent PNG.</li></ul>
+<p>The magic happens when a user uploads an image. The model analyzes the pixel data, creates a mask of the foreground object, and removes the background, leaving a clean cutout. It’s not perfect images with low contrast or overlapping subjects can trip it up but for most use cases, it delivers professional-quality results in under a minute depending on your computing power.</p>
+<figure><img decoding="async" loading="lazy" alt="" src="/blog/media/background-remover-2.webp" /></figure>
+<p><strong>Want to Dive Deeper?</strong></p>
+<p>If you’re curious about the code behind GhostCut AI and want to learn how it all comes together, I’ve made the project available on GitHub. Check out the repository <a href="https://github.com/ravzzy/remove-background">here</a> to explore the implementation, tinker with the U-2-Net model, or even contribute to its growth. Happy coding!</p>
+<p><strong>Reflections on the Journey</strong></p>
+<p>Building GhostCut AI was my first foray into AI, and it taught me that innovation is as much about grit as it is about genius. I went from barely understanding neural networks to deploying a functional tool that solves a real problem. The process wasn’t glamorous there were late nights, endless debugging, and moments of doubt but seeing users appreciate the tool made it all worthwhile.</p>
+<p>The future of AI is a canvas of possibilities, and tools like GhostCut AI are just the beginning. Whether you’re a creator, a developer, or just someone with a curious mind, there’s never been a better time to dive in. My advice? Start small, embrace the messiness of learning, and build something that matters to you. The <a href="/blog/ai-odyssey/">AI odyssey </a>is waiting and it’s more accessible than you think.</p>
+<blockquote>My<em> articles are open to everyone; If this article helped you, feel free to </em>👏<em> clap to help others discover this content, share with your fellow devs, and let me know your thoughts in the comments.</em></blockquote>
+<blockquote><strong><em>If you found this article helpful, consider supporting me with a coffee! Your support keeps me motivated to write more. </em></strong><a href="https://buymeacoffee.com/ravzzy"><strong><em>☕😊 Buy Me a Coffee</em></strong></a></blockquote>
+</div>
+    <section class="discussion"><h2>Afterthoughts<span>.</span></h2>
+
+    <form hidden data-slug="background-remover">
+    <label>Display name<input required maxlength="48" autocomplete="nickname"></label>
+    <label>Your comment<textarea required maxlength="800" rows="4"></textarea></label>
+    <p>Continue to GitHub to review and submit. You’ll need an account. Your issue will be public immediately. I’ll review it before adding your name and comment here.</p>
+    <button class="read" type="submit">Continue to GitHub ↗</button></form></section>
+    <a class="next-story" href="/blog/ai-odyssey/"><small>Next story ↗</small><h2>Embarking on the AI Odyssey</h2></a></article></main>
+<footer><a href="/blogs.html">The Journal</a><a href="/blog/feed.xml">RSS ↗</a><a href="/my-apps.html">My Apps ↗</a><a href="/social.html">Social ↗</a><a href="#top">Back to top ↑</a></footer>
+</body></html>

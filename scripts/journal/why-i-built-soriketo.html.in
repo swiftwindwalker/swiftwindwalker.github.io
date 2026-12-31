@@ -1,0 +1,48 @@
+<!-- {"title": "Why I Built a News App That Will Remain Free and Ad-Free Forever", "date": "2026-12-13T20:16:45+00:00", "topic": "Behind the build", "cover": "why-i-built-soriketo-1.webp"} -->
+<p><em>Introducing Soriketo — a personal news magazine for people who simply want to read.</em></p>
+<p>Somewhere along the way, reading the news stopped feeling like reading the news.</p>
+<figure><img alt="" src="/blog/media/why-i-built-soriketo-1.webp" /></figure>
+<p>What should have been a quiet moment with a cup of coffee became an exercise in navigating advertisements, subscription prompts, intrusive notifications and endless recommendations.</p>
+<p>Open an article. Close a pop-up. Scroll past an advertisement. Dismiss another notification.</p>
+<p>By the time you actually get to the story, the experience has already lost some of its charm.</p>
+<p>It made me wonder: what if a news app simply allowed you to read?</p>
+<p>That question became the foundation of <strong>Soriketo</strong>.</p>
+<h3>A little less noise</h3>
+<p>Soriketo (soh-ree-keh-toh) is a personal news magazine and RSS reader designed for iPhone and iPad.</p>
+<p>Its philosophy is simple:</p>
+<p><em>The joy of discovering something wonderful, without the noise.</em></p>
+<p>I wanted to create something that felt less like another social media feed and more like opening a beautifully arranged magazine.</p>
+<p>Something you could enjoy over your morning coffee, during a quiet evening or whenever curiosity takes you somewhere unexpected.</p>
+<p><a href="https://www.ravzzy.com/soriketo/">Discover Soriketo</a></p>
+<h3>Your interests. Your edition.</h3>
+<p>Not everyone wants to read the same headlines.</p>
+<p>Some people are fascinated by space exploration. Others enjoy technology, photography, science, travel, gaming or independent journalism.</p>
+<p>Soriketo allows you to choose the topics and publishers that matter to you, creating a personal edition around your interests.</p>
+<p>You can also add your own RSS and Atom feeds, bringing independent blogs and publications into the same reading experience.</p>
+<p>The intention isn’t to tell you what you should care about. It’s to give you a comfortable space to explore what you already find interesting.</p>
+<figure><img alt="" src="/blog/media/why-i-built-soriketo-2.webp" /></figure>
+<h3>Designed around reading</h3>
+<p>Soriketo brings together several things I believe belong in a modern reading app:</p>
+<ul><li>A visually rich, magazine-style edition.</li><li>Customisable topics and news sources.</li><li>Support for RSS and Atom feeds.</li><li>A clean native reading experience for supported articles.</li><li>Offline access to previously prepared stories.</li><li>Saved articles and personal collections.</li><li>Adjustable typography and reading preferences.</li><li>Light and dark appearances.</li><li>Support for both iPhone and iPad.</li></ul>
+<p>You can even save interesting links from Safari and other apps, gradually building your own little reading library.</p>
+<figure><img alt="" src="/blog/media/rss-comeback-3.webp" /></figure>
+<h3>Why there are no advertisements</h3>
+<p>I made a deliberate decision not to include advertisements in Soriketo.</p>
+<p>There are no premium reading features hidden behind a subscription, either.</p>
+<p>You don’t need to create an account to start reading.</p>
+<p>My commitment is to keep Soriketo free and ad-free for its lifetime.</p>
+<p>There is an optional Tip Jar for anyone who wishes to support its development, but contributing does not unlock exclusive features or provide a different reading experience.</p>
+<p>Of course, publishers remain in control of their own content. Their websites may contain advertisements or require subscriptions, and Soriketo does not bypass those restrictions.</p>
+<h3>Reading should feel personal again</h3>
+<p>Technology doesn’t always need to demand more of our attention.</p>
+<p>Sometimes, the best thing an app can do is quietly get out of the way.</p>
+<p>Soriketo is my small contribution towards that idea.</p>
+<p>It isn’t trying to replace every news platform or social network. It’s simply offering another way to discover and enjoy stories.</p>
+<p>A quieter one.</p>
+<p>If that sounds like something you would enjoy, I’d love for you to give it a try.</p>
+<p><strong>Soriketo: News &amp; RSS Reader</strong></p>
+<p>Free. Ad-free. No mandatory account. No subscription.</p>
+<p><a href="https://apps.apple.com/app/id6836763438">Download Soriketo on the App Store</a></p>
+<p><a href="https://www.ravzzy.com/soriketo/">Visit the official website</a></p>
+<p><em>The joy of discovering something wonderful, without the noise.</em></p>
+<p>I’m Ravzzy, the indie developer behind Soriketo. Feedback and suggestions are always welcome.</p>
