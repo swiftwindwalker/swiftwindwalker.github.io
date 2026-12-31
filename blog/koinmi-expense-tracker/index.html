@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I Wanted an Expense Tracker, Not Another Subscription | Ravzzy</title>
+<meta name="description" content="A debit card payment, a credit card bill and the small accounting decisions behind Koinmi, my local-first iPhone expense tracker.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "url": "https://www.ravzzy.com/blog/koinmi-expense-tracker/", "name": "I Wanted an Expense Tracker, Not Another Subscription", "description": "A debit card payment, a credit card bill and the small accounting decisions behind Koinmi, my local-first iPhone expense tracker.", "image": "https://www.ravzzy.com/koinmi/assets/screenshots/overview-light-lilac.webp", "author": {"@type": "Person", "name": "Ravzzy", "url": "https://www.ravzzy.com/"}, "headline": "I Wanted an Expense Tracker, Not Another Subscription", "datePublished": "2026-12-31T07:18:00+00:00", "articleSection": "Behind the build", "mainEntityOfPage": "https://www.ravzzy.com/blog/koinmi-expense-tracker/", "isPartOf": {"@type": "Blog", "url": "https://www.ravzzy.com/blogs.html", "name": "The Journal"}}</script>
+<link rel="canonical" href="https://www.ravzzy.com/blog/koinmi-expense-tracker/">
+<link rel="alternate" type="application/rss+xml" title="Ravzzy Journal" href="/blog/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.ravzzy.com/blog/koinmi-expense-tracker/">
+<meta property="og:title" content="I Wanted an Expense Tracker, Not Another Subscription">
+<meta property="og:description" content="A debit card payment, a credit card bill and the small accounting decisions behind Koinmi, my local-first iPhone expense tracker.">
+<meta property="og:image" content="https://www.ravzzy.com/koinmi/assets/screenshots/overview-light-lilac.webp">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+try {
+  document.documentElement.dataset.theme = localStorage.getItem('journalTheme') ||
+    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+} catch {}
+</script>
+<link rel="stylesheet" href="/css/sidebar.css">
+<link rel="stylesheet" href="/css/navbar.css">
+<link rel="stylesheet" href="/css/journal.css">
+<script defer src="/js/journal.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-VS2WHLJQNE"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments)}
+gtag('js', new Date());
+gtag('config', 'G-VS2WHLJQNE');
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2818648950841660" crossorigin="anonymous"></script>
+</head>
+<body id="top">
+<header><a class="brand" href="/">ravzzy<span>.</span></a>
+<button class="theme" hidden type="button" role="switch" aria-label="Dark mode" aria-checked="false">
+  <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+</button>
+<div id="navbar-container" class="navbar-container"><nav class="navbar">
+    <ul class="nav-menu">
+        <li class="shuffle-text"><a href="/index.html">Homepage</a></li>
+        <li class="shuffle-text"><a href="/social.html">Social</a></li>
+        <li class="shuffle-text"><a href="/my-projects.html">My Projects</a></li>
+        <li class="shuffle-text"><a href="/my-apps.html">My Apps</a></li>
+        <li class="shuffle-text"><a href="/blogs.html" aria-current="page">Blogs</a></li>
+    </ul>
+</nav></div>
+<button type="button" class="menu-btn" aria-expanded="false" aria-controls="sidebar-container" aria-label="Toggle navigation">☰</button>
+<div id="sidebar-container" class="sidebar-container" inert><div class="sidebar">
+    <div class="menu-items">
+        <a href="/index.html" class="menu-link">Home</a>
+        <a href="/social.html" class="menu-link">Social</a>
+        <a href="/my-projects.html" class="menu-link">My Projects</a>
+        <a href="/my-apps.html" class="menu-link">My Apps</a>
+        <a href="/blogs.html" aria-current="page" class="menu-link">Blogs</a>
+    </div>
+</div></div>
+</header>
+<main><div class="progress"></div><article>
+    <div class="back"><a href="/blogs.html#stories">← All stories</a><small>Behind the build / 15</small></div>
+    <h1>I Wanted an Expense Tracker, Not Another Subscription</h1>
+    <div class="byline">By Ravzzy · <time datetime="2026-12-31T07:18:00+00:00">31 Dec 2026</time> · 2 min read</div>
+    <div class="story"><p>I’ve just filled up the bike and paid by debit card. Quick question. How much money is on the card?</p>
+<p>I’d have to open my banking app to tell you. And if I’ve got two cards linked to that account, I’d better not add the two balances together. I’m fairly sure the bank won’t honour my maths.</p>
+<h2>One balance, several ways to spend it</h2>
+<p>This is the sort of detail that made me want to build Koinmi. I want to know which card I used. I also want the balance on the account behind both of them to make sense when I open my banking app.</p>
+<p>In Koinmi I can give each debit card its own label and link both to the same bank account. I can look back at how I paid without keeping a second, fictional balance up to date.</p>
+<figure class="plate"><div class="shots"><img decoding="async" loading="lazy" src="/koinmi/assets/screenshots/overview-light-lilac.webp" alt="Koinmi account overview in lilac"><img decoding="async" loading="lazy" src="/koinmi/assets/screenshots/activity-light.webp" alt="Activity showing individual transactions"></div><figcaption>Two views of the same ledger. I want to be able to get from a balance to the individual entry that looks wrong.</figcaption></figure>
+<h2>The most expensive part of a credit card bill</h2>
+<p>Counting it twice. Imagine buying a week’s groceries on a card in December and paying the bill from your bank in January. Enter both as expenses and you’ve apparently eaten two weeks’ worth of groceries. I’d quite like to know where the other half went.</p>
+<p>The purchase belongs in groceries. I record the settlement as a transfer from the bank to the card. The date the bank balance drops still matters, particularly when several cards have different billing days. It just answers a different question from “how much did I spend on food?”</p>
+<h2>So who pays for the app?</h2>
+<p>The answer matters in an expense tracker. I don’t want to discover a recurring payment halfway through entering a month’s worth of transactions.</p>
+<p>Koinmi’s free version includes accounts, transaction editing, budgets and savings goals. It can show ads. A one-off Ad-Free purchase removes them. Pro is also a one-off purchase and includes ad removal alongside the extra tools. If all you want is to get rid of the adverts, you don’t have to buy Pro.</p>
+<figure class="plate"><div class="shots"><img decoding="async" loading="lazy" src="/koinmi/assets/screenshots/plan-light.webp" alt="Koinmi planning screen"><img decoding="async" loading="lazy" src="/koinmi/assets/screenshots/insights-light.webp" alt="Koinmi spending insights"></div><figcaption>Planning ahead and looking back. Both are rather easier when the card payment hasn’t doubled the shopping bill.</figcaption></figure>
+<p>The ledger lives on your device. That comes with a responsibility I’d rather spell out now. Keep a backup somewhere you’ll be able to reach if you lose the phone. The advertising services are separate from the ledger, and I’ve explained both in the <a href="/koinmi/">Koinmi privacy and product notes</a>.</p>
+<p>My test for a new expense tracker is fairly modest. Try one ordinary purchase, one transfer and one card payment. If you can explain all three balances the following morning, you’re off to a good start.</p>
+<div class="endnote"><a href="https://apps.apple.com/app/apple-store/id6835047784?pt=129805434&amp;ct=blog-koinmi-origin&amp;mt=8">Koinmi on the App Store ↗</a></div>
+<p class="further">Read next · <a href="/blog/apps-and-attention/">Why I treat adverts differently in my two apps</a></p>
+</div>
+    <section class="discussion"><h2>Afterthoughts<span>.</span></h2>
+
+    <form hidden data-slug="koinmi-expense-tracker">
+    <label>Display name<input required maxlength="48" autocomplete="nickname"></label>
+    <label>Your comment<textarea required maxlength="800" rows="4"></textarea></label>
+    <p>Continue to GitHub to review and submit. You’ll need an account. Your issue will be public immediately. I’ll review it before adding your name and comment here.</p>
+    <button class="read" type="submit">Continue to GitHub ↗</button></form></section>
+    <a class="next-story" href="/blog/soriketo-safari/"><small>Next story ↗</small><h2>Bringing My Favourite Reading Experience to Safari</h2></a></article></main>
+<footer><a href="/blogs.html">The Journal</a><a href="/blog/feed.xml">RSS ↗</a><a href="/my-apps.html">My Apps ↗</a><a href="/social.html">Social ↗</a><a href="#top">Back to top ↑</a></footer>
+</body></html>

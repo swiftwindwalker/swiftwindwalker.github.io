@@ -13,6 +13,12 @@ for name in ('navbar','sidebar'):
     menu=Path('html',name+'.html').read_text().strip()
     header=header.replace('{{'+name+'}}',menu.replace('href="/blogs.html"', 'href="/blogs.html" aria-current="page"'))
 comments=json.loads((source/'comments.json').read_text())
+def media(name):
+    path=name if name.startswith('/') else '/blog/media/'+name
+    assert path.startswith(('/blog/media/','/soriketo/assets/','/koinmi/assets/'))
+    assert '..' not in Path(path).parts and Path(path[1:]).is_file(),path
+    return path
+
 posts=[]
 def text(s):
     return ' '.join(unescape(re.sub('<[^>]*>',' ',s)).split())
@@ -23,13 +29,13 @@ for path in sorted(source.glob('*.html.in')):
     info,body=path.read_text().split('\n',1)
     p=json.loads(info.removeprefix('<!-- ').removesuffix(' -->'))
     date=datetime.fromisoformat(p['date'])
-    assert date.tzinfo and Path('blog/media',p['cover']).is_file()
+    assert date.tzinfo and media(p['cover'])
     for img in re.findall(r'<img[^>]+src="([^"]+)"',body):
-        assert img.startswith('/blog/media/') and Path(img[1:]).is_file(),img
+        media(img)
     body=body.replace('<img ','<img decoding="async" loading="lazy" ')
     paragraph=text(re.search('<p>(.*?)</p>',body,re.S)[1])
     summary=paragraph if len(paragraph)<170 else paragraph[:163].rsplit(' ',1)[0]+'…'
-    p.update(url='/blog/'+slug+'/',body=body,summary=esc(summary),title=esc(p['title']),
+    p.update(url='/blog/'+slug+'/',body=body,summary=esc(p.get('description',summary)),title=esc(p['title']),
              topic=esc(p['topic']),stamp=date,day=date.strftime('%d %b %Y'),minutes=max(1,round(len(text(body).split())/210)))
     posts.append(p)
 posts.sort(key=lambda p:p['stamp'], reverse=True)
@@ -37,7 +43,7 @@ def page(url,title,desc,cover,body,post=None):
     kind='article' if post else 'website'
     data={'@context':'https://schema.org','@type':'BlogPosting' if post else 'Blog',
           'url':root+url,'name':unescape(title),'description':unescape(desc),
-          'image':root+'/blog/media/'+cover,
+          'image':root+media(cover),
           'author':{'@type':'Person','name':'Ravzzy','url':root+'/'}}
     if post:
         data.update(headline=unescape(title), datePublished=post['date'],
@@ -46,7 +52,7 @@ def page(url,title,desc,cover,body,post=None):
     else:
         data['blogPost']=[{'@type':'BlogPosting','url':root+a['url'],
                            'headline':unescape(a['title']),'datePublished':a['date'],
-                           'image':root+'/blog/media/'+a['cover'],'author':data['author']} for a in posts]
+                           'image':root+media(a['cover']),'author':data['author']} for a in posts]
     schema=json.dumps(data,ensure_ascii=False).replace('<',r'\u003c')
     return f'''<!doctype html>
 <html lang="en"><head>
@@ -61,17 +67,19 @@ def page(url,title,desc,cover,body,post=None):
 <meta property="og:url" content="{root}{url}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="{root}/blog/media/{cover}">
+<meta property="og:image" content="{root}{media(cover)}">
 <meta name="twitter:card" content="summary_large_image">
 {header}<main>{body}</main>
 <footer><a href="/blogs.html">The Journal</a><a href="/blog/feed.xml">RSS ↗</a><a href="/my-apps.html">My Apps ↗</a><a href="/social.html">Social ↗</a><a href="#top">Back to top ↑</a></footer>
 </body></html>'''.replace('<body>','<body id="top">')
 
 host='''<div class="portrait"><div class="sun"></div><button class="host" aria-label="Animate Ravzzy. Drag or use arrow keys to turn"></button></div>'''
+# The visible stories reuse these slots in reading order after filtering.
+layout=('lead','side','side','feature','pair','pair','brief','brief')
 def card(p,i):
-    return f'''<a class="entry{' lead' if i==0 else ' side' if i<3 else ''}" data-topic="{p['topic']}" href="{p['url']}">
+    return f'''<a class="entry {layout[i%len(layout)]}" data-topic="{p['topic']}" href="{p['url']}">
     <small>{len(posts)-i:02} / {p['topic']}</small>
-    <div class="cover"><img loading="{'eager' if not i else 'lazy'}" alt="" src="/blog/media/{p['cover']}"></div>
+    <div class="cover{p.get('style','')}"><img loading="{'eager' if not i else 'lazy'}" alt="" src="{media(p['cover'])}"></div>
     <div class="details"><small>{p['day']} · {p['minutes']} min read</small><h2>{p['title']}</h2><p>{p['summary']}</p></div>
     <span class="arrow" aria-hidden="true">↗</span></a>'''
 topics=''.join(f'<button aria-pressed="false">{x}</button>' for x in dict.fromkeys(p['topic'] for p in posts))
@@ -111,12 +119,13 @@ for i,p in enumerate(posts):
     dest.mkdir(exist_ok=True,parents=True)
     (dest/'index.html').write_text(page(p['url'],p['title'],p['summary'],p['cover'],body,p))
     full=p['body'].replace('src="/','src="'+root+'/').replace('href="/','href="'+root+'/')
-    cover='/blog/media/'+p['cover']
+    cover=media(p['cover'])
+    mime='image/jpeg' if cover.endswith('.jpg') else 'image/webp'
     size=Path(cover[1:]).stat().st_size
     assert ']]>' not in full
     feed.append(f"""<item><title>{p['title']}</title><link>{root}{p['url']}</link><guid>{root}{p['url']}</guid><pubDate>{format_datetime(p['stamp'])}</pubDate><category>{p['topic']}</category>
-<enclosure url="{root}{cover}" length="{size}" type="image/webp"/>
-<media:content url="{root}{cover}" medium="image" type="image/webp"/>
+<enclosure url="{root}{cover}" length="{size}" type="{mime}"/>
+<media:content url="{root}{cover}" medium="image" type="{mime}"/>
 <media:thumbnail url="{root}{cover}"/>
 <description>{esc(full)}</description><content:encoded><![CDATA[{full}]]></content:encoded></item>""")
 Path('blog/feed.xml').write_text('\n'.join(feed)+'</channel></rss>')

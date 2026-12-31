@@ -85,6 +85,7 @@
   new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;motion()}).observe(host);
   const entries=[...document.querySelectorAll('.entry')];
   const buttons=[...document.querySelectorAll('.filters button')];
+  const slots=entries.map(entry=>entry.className);
   const input=$('.tools input');
   let filter=buttons[0];
   function render(){
@@ -94,9 +95,7 @@
       entry.hidden=(filter!==buttons[0] && entry.dataset.topic!==filter.textContent) ||
         !entry.textContent.toLowerCase().includes(query);
       if(entry.hidden)continue;
-      entry.classList.toggle('lead',count===0);
-      entry.classList.toggle('side',count===1 || count===2);
-      count++;
+      entry.className=slots[count++];
     }
     $('.spread').classList.toggle('single',count===1);
     $('#count').textContent=count+(count===1?' story':' stories');
@@ -112,3 +111,15 @@
   });
   render();
 })();
+
+document.querySelectorAll('.endnote a').forEach(link=>{
+  link.addEventListener('click',()=>{
+    if(typeof window.gtag!=='function')return;
+    const url=new URL(link.href);
+    window.gtag('event','journal_store_click',{
+      article_path:location.pathname,
+      store_product:url.pathname.split('/').pop(),
+      store_campaign:url.searchParams.get('ct')
+    });
+  });
+});

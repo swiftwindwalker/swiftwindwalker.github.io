@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building Apps That Respect Your Attention | Ravzzy</title>
+<meta name="description" content="Why I built a way to skip stories in Soriketo and hide balances in Koinmi, and why the two apps have different approaches to advertising.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "url": "https://www.ravzzy.com/blog/apps-and-attention/", "name": "Building Apps That Respect Your Attention", "description": "Why I built a way to skip stories in Soriketo and hide balances in Koinmi, and why the two apps have different approaches to advertising.", "image": "https://www.ravzzy.com/soriketo/assets/screens/143-skipping.webp", "author": {"@type": "Person", "name": "Ravzzy", "url": "https://www.ravzzy.com/"}, "headline": "Building Apps That Respect Your Attention", "datePublished": "2026-12-31T07:13:00+00:00", "articleSection": "Behind the build", "mainEntityOfPage": "https://www.ravzzy.com/blog/apps-and-attention/", "isPartOf": {"@type": "Blog", "url": "https://www.ravzzy.com/blogs.html", "name": "The Journal"}}</script>
+<link rel="canonical" href="https://www.ravzzy.com/blog/apps-and-attention/">
+<link rel="alternate" type="application/rss+xml" title="Ravzzy Journal" href="/blog/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.ravzzy.com/blog/apps-and-attention/">
+<meta property="og:title" content="Building Apps That Respect Your Attention">
+<meta property="og:description" content="Why I built a way to skip stories in Soriketo and hide balances in Koinmi, and why the two apps have different approaches to advertising.">
+<meta property="og:image" content="https://www.ravzzy.com/soriketo/assets/screens/143-skipping.webp">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+try {
+  document.documentElement.dataset.theme = localStorage.getItem('journalTheme') ||
+    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+} catch {}
+</script>
+<link rel="stylesheet" href="/css/sidebar.css">
+<link rel="stylesheet" href="/css/navbar.css">
+<link rel="stylesheet" href="/css/journal.css">
+<script defer src="/js/journal.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-VS2WHLJQNE"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments)}
+gtag('js', new Date());
+gtag('config', 'G-VS2WHLJQNE');
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2818648950841660" crossorigin="anonymous"></script>
+</head>
+<body id="top">
+<header><a class="brand" href="/">ravzzy<span>.</span></a>
+<button class="theme" hidden type="button" role="switch" aria-label="Dark mode" aria-checked="false">
+  <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+</button>
+<div id="navbar-container" class="navbar-container"><nav class="navbar">
+    <ul class="nav-menu">
+        <li class="shuffle-text"><a href="/index.html">Homepage</a></li>
+        <li class="shuffle-text"><a href="/social.html">Social</a></li>
+        <li class="shuffle-text"><a href="/my-projects.html">My Projects</a></li>
+        <li class="shuffle-text"><a href="/my-apps.html">My Apps</a></li>
+        <li class="shuffle-text"><a href="/blogs.html" aria-current="page">Blogs</a></li>
+    </ul>
+</nav></div>
+<button type="button" class="menu-btn" aria-expanded="false" aria-controls="sidebar-container" aria-label="Toggle navigation">☰</button>
+<div id="sidebar-container" class="sidebar-container" inert><div class="sidebar">
+    <div class="menu-items">
+        <a href="/index.html" class="menu-link">Home</a>
+        <a href="/social.html" class="menu-link">Social</a>
+        <a href="/my-projects.html" class="menu-link">My Projects</a>
+        <a href="/my-apps.html" class="menu-link">My Apps</a>
+        <a href="/blogs.html" aria-current="page" class="menu-link">Blogs</a>
+    </div>
+</div></div>
+</header>
+<main><div class="progress"></div><article>
+    <div class="back"><a href="/blogs.html#stories">← All stories</a><small>Behind the build / 10</small></div>
+    <h1>Building Apps That Respect Your Attention</h1>
+    <div class="byline">By Ravzzy · <time datetime="2026-12-31T07:13:00+00:00">31 Dec 2026</time> · 2 min read</div>
+    <div class="story"><p>I’d like you to spend considerably less time in one of my apps.</p>
+<p>If you open Koinmi to record a cup of coffee and you’re still there ten minutes later, either you’ve developed a sudden interest in your monthly spending or I’ve made a very simple job unnecessarily difficult.</p>
+<p>With Soriketo, ten minutes might be exactly what you wanted. You’ve found a good essay and the coffee’s gone cold.</p>
+<h2>What does “finished” look like?</h2>
+<p>As a solution architect I’m used to diagrams that end in a very satisfying little box. Transaction complete. Request processed. The awkward bit with a reading app is deciding where that box goes.</p>
+<p>Think about the last newspaper you read. Did you read the gardening column? Did you go back and explicitly mark it as read? I’m guessing you turned the page.</p>
+<p>That small distinction is why I care about skipping in Soriketo. I might browse a whole Edition and open three stories. The other headlines have had their chance. I want a way to move on without telling the app I’ve read every word.</p>
+<figure class="plate"><div class="shots"><img decoding="async" loading="lazy" src="/soriketo/assets/screens/143-skipping.webp" alt="Soriketo controls for previously browsed stories"><img decoding="async" loading="lazy" src="/soriketo/assets/screens/pinstory.webp" alt="Saved stories in PINSTORY"></div><figcaption>Two ways of being done. Move past stories you’ve browsed, or put a promising one aside for later.</figcaption></figure>
+<h2>The person sitting next to you</h2>
+<p>An expense tracker has a different problem. Imagine opening it to check whether you recorded lunch while a colleague is looking over your shoulder. The figure they can see most clearly might be the balance of your current account.</p>
+<p>Koinmi lets you turn the phone face down to hide the amounts and repeat the gesture to bring them back. It’s a small courtesy in a shared space. For controlling who can actually open the app, there’s a separate app lock.</p>
+<figure class="plate"><div class="shots"><img decoding="async" loading="lazy" src="/koinmi/assets/screenshots/overview-dark-natural.webp" alt="Koinmi account cards in dark mode"><img decoding="async" loading="lazy" src="/koinmi/assets/screenshots/settings-light.webp" alt="Settings in Koinmi"></div><figcaption>The overview and privacy settings in Koinmi. Hiding an amount and locking the app solve different problems.</figcaption></figure>
+<h2>There’s an obvious question about ads</h2>
+<p>Soriketo is free and ad-free. The free version of Koinmi can show advertising. I know how that sounds in an essay about attention.</p>
+<p>My line with Soriketo is the page itself. I’ve asked readers to bring me writing they care about, and I don’t want to sell space between those stories. With Koinmi I’ve made a different compromise. There can be native ads in Activity, Plan and Insights. A single purchase removes them, without having to buy the rest of the Pro tools.</p>
+<p>You might draw that line somewhere else. I think you should know where I’ve drawn it before trusting either app with a part of your day.</p>
+<p>There’s a metric I wish I could put next to time spent in an app. Did you get back to what you were doing before you picked up the phone? In the case of the coffee, preferably while it’s still hot.</p>
+<div class="endnote"><a href="https://apps.apple.com/app/apple-store/id6835047784?pt=129805434&amp;ct=blog-attention&amp;mt=8">Koinmi on the App Store ↗</a><a href="https://apps.apple.com/app/apple-store/id6836763438?pt=129805434&amp;ct=blog-attention&amp;mt=8">Soriketo on the App Store ↗</a></div>
+<p class="further">Read next · <a href="/blog/koinmi-expense-tracker/">Why paying a card bill can double your grocery spending</a></p>
+</div>
+    <section class="discussion"><h2>Afterthoughts<span>.</span></h2>
+
+    <form hidden data-slug="apps-and-attention">
+    <label>Display name<input required maxlength="48" autocomplete="nickname"></label>
+    <label>Your comment<textarea required maxlength="800" rows="4"></textarea></label>
+    <p>Continue to GitHub to review and submit. You’ll need an account. Your issue will be public immediately. I’ll review it before adding your name and comment here.</p>
+    <button class="read" type="submit">Continue to GitHub ↗</button></form></section>
+    <a class="next-story" href="/blog/personal-news-magazine/"><small>Next story ↗</small><h2>How to Create Your Own Personal News Magazine on iPhone and iPad — For Free</h2></a></article></main>
+<footer><a href="/blogs.html">The Journal</a><a href="/blog/feed.xml">RSS ↗</a><a href="/my-apps.html">My Apps ↗</a><a href="/social.html">Social ↗</a><a href="#top">Back to top ↑</a></footer>
+</body></html>

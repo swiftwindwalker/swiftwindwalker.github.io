@@ -1,0 +1,20 @@
+<!-- {"title": "Building Apps That Respect Your Attention", "topic": "Behind the build", "description": "Why I built a way to skip stories in Soriketo and hide balances in Koinmi, and why the two apps have different approaches to advertising.", "date": "2026-12-31T07:13:00+00:00", "cover": "/soriketo/assets/screens/143-skipping.webp", "style": " phone-art"} -->
+<p>I’d like you to spend considerably less time in one of my apps.</p>
+<p>If you open Koinmi to record a cup of coffee and you’re still there ten minutes later, either you’ve developed a sudden interest in your monthly spending or I’ve made a very simple job unnecessarily difficult.</p>
+<p>With Soriketo, ten minutes might be exactly what you wanted. You’ve found a good essay and the coffee’s gone cold.</p>
+<h2>What does “finished” look like?</h2>
+<p>As a solution architect I’m used to diagrams that end in a very satisfying little box. Transaction complete. Request processed. The awkward bit with a reading app is deciding where that box goes.</p>
+<p>Think about the last newspaper you read. Did you read the gardening column? Did you go back and explicitly mark it as read? I’m guessing you turned the page.</p>
+<p>That small distinction is why I care about skipping in Soriketo. I might browse a whole Edition and open three stories. The other headlines have had their chance. I want a way to move on without telling the app I’ve read every word.</p>
+<figure class="plate"><div class="shots"><img src="/soriketo/assets/screens/143-skipping.webp" alt="Soriketo controls for previously browsed stories"><img src="/soriketo/assets/screens/pinstory.webp" alt="Saved stories in PINSTORY"></div><figcaption>Two ways of being done. Move past stories you’ve browsed, or put a promising one aside for later.</figcaption></figure>
+<h2>The person sitting next to you</h2>
+<p>An expense tracker has a different problem. Imagine opening it to check whether you recorded lunch while a colleague is looking over your shoulder. The figure they can see most clearly might be the balance of your current account.</p>
+<p>Koinmi lets you turn the phone face down to hide the amounts and repeat the gesture to bring them back. It’s a small courtesy in a shared space. For controlling who can actually open the app, there’s a separate app lock.</p>
+<figure class="plate"><div class="shots"><img src="/koinmi/assets/screenshots/overview-dark-natural.webp" alt="Koinmi account cards in dark mode"><img src="/koinmi/assets/screenshots/settings-light.webp" alt="Settings in Koinmi"></div><figcaption>The overview and privacy settings in Koinmi. Hiding an amount and locking the app solve different problems.</figcaption></figure>
+<h2>There’s an obvious question about ads</h2>
+<p>Soriketo is free and ad-free. The free version of Koinmi can show advertising. I know how that sounds in an essay about attention.</p>
+<p>My line with Soriketo is the page itself. I’ve asked readers to bring me writing they care about, and I don’t want to sell space between those stories. With Koinmi I’ve made a different compromise. There can be native ads in Activity, Plan and Insights. A single purchase removes them, without having to buy the rest of the Pro tools.</p>
+<p>You might draw that line somewhere else. I think you should know where I’ve drawn it before trusting either app with a part of your day.</p>
+<p>There’s a metric I wish I could put next to time spent in an app. Did you get back to what you were doing before you picked up the phone? In the case of the coffee, preferably while it’s still hot.</p>
+<div class="endnote"><a href="https://apps.apple.com/app/apple-store/id6835047784?pt=129805434&amp;ct=blog-attention&amp;mt=8">Koinmi on the App Store ↗</a><a href="https://apps.apple.com/app/apple-store/id6836763438?pt=129805434&amp;ct=blog-attention&amp;mt=8">Soriketo on the App Store ↗</a></div>
+<p class="further">Read next · <a href="/blog/koinmi-expense-tracker/">Why paying a card bill can double your grocery spending</a></p>
