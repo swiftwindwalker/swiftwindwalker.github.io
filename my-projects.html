@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/css/sidebar.css">
     <link rel="stylesheet" href="/css/navbar.css">
-    <title>My Projects</title>
     <!-- Primary Meta Tags -->
     <title>My Projects | Ravzzy</title>
     <meta name="title" content="My Projects | Ravzzy">
@@ -19,7 +18,7 @@
     <meta property="og:title" content="My Projects | Ravzzy">
     <meta property="og:description"
         content="Explore a curated list of creative and technical projects by Ravzzy — from web apps and games to design experiments and open-source contributions.">
-    <meta property="og:image" content="https://www.brainvire.com/blog/wp-content/uploads/2023/06/Unlocking-The-Potential-Of-AI-Artificial-Intelligence-Project-Ideas-For-Business-Transformation.jpg">
+    <meta property="og:image" content="https://www.ravzzy.com/imgs/projects/speed.webp">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
@@ -27,12 +26,11 @@
     <meta name="twitter:title" content="My Projects | Ravzzy">
     <meta name="twitter:description"
         content="Explore a curated list of creative and technical projects by Ravzzy — from web apps and games to design experiments and open-source contributions.">
-    <meta name="twitter:image" content="https://www.brainvire.com/blog/wp-content/uploads/2023/06/Unlocking-The-Potential-Of-AI-Artificial-Intelligence-Project-Ideas-For-Business-Transformation.jpg">
+    <meta name="twitter:image" content="https://www.ravzzy.com/imgs/projects/speed.webp">
 
     <!-- Additional Tags -->
     <meta name="author" content="Ravzzy">
     <meta name="robots" content="index, follow">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="canonical" href="https://www.ravzzy.com/my-projects.html">
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-VS2WHLJQNE"></script>
@@ -50,579 +48,141 @@
     <script type="module" src="/js/navbar.js"></script>
     <script type="module" src="/js/sidebar.js"></script>
     <link rel="shortcut icon" href="/imgs/favicon.png" type="image/x-icon" />
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/projects.css">
+    <script defer src="/js/projects.js"></script>
 </head>
-<style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&display=swap');
-    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@400;500&display=swap');
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100;300;400;500;700;900&family=Urbanist:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
-
-    body {
-        font-family: 'Inter', sans-serif;
-        overflow-x: hidden;
-    }
-
-    h1,
-    .headline {
-        font-family: 'Playfair Display', serif;
-    }
-
-    body {
-        padding: 0;
-        margin: 0;
-        background-color: #f1f1f1;
-        color: black;
-        font-family: 'DM Mono', monospace;
-    }
-
-
-    .card-list {
-        position: relative;
-        width: 100vw;
-        display: flex;
-        padding: 1.5rem;
-        overflow-x: scroll;
-        justify-content: center;
-    }
-
-    .card {
-        height: 68vh;
-        width: 22vw;
-        min-width: 12vw;
-        padding: 1.5rem;
-        border-radius: 16px;
-        background: #17141d;
-        /*box-shadow: -1rem 0 3rem #000;*/
-        box-shadow: -1rem 0 3rem rgba(230, 22, 24, 0.5);
-        display: flex;
-        flex-direction: column;
-        transition: .2s;
-        margin: 0;
-        scroll-snap-align: start;
-        clear: both;
-        position: relative;
-    }
-
-    .card-list::-webkit-scrollbar {
-        width: 0px;
-        height: 0px;
-    }
-
-    .card-list::-webkit-scrollbar-thumb {
-        background: #201c29;
-        border-radius: 10px;
-        box-shadow: inset 2px 2px 2px hsla(0, 0%, 100%, .25), inset -2px -2px 2px rgba(0, 0, 0, .25);
-    }
-
-    .card-list::-webkit-scrollbar-track {
-        background: linear-gradient(90deg, #201c29, #201c29 1px, #17141d 0, #17141d);
-    }
-
-    .card:hover {
-        transform: translateY(-1rem);
-    }
-
-    .card:focus-within~.card,
-    .card:hover~.card {
-        transform: translateX(130px);
-    }
-
-    .card:not(:first-child) {
-        margin-left: -130px;
-    }
-
-    .card-header {
-        margin-bottom: auto;
-    }
-
-    .card-header p {
-        font-size: 14px;
-        margin: 0;
-        color: #7a7a8c;
-    }
-
-    .card-header h2 {
-        font-size: 20px;
-        margin: .25rem 0 auto;
-        text-decoration: none;
-        color: inherit;
-        border: 0;
-        display: inline-block;
-        cursor: pointer;
-    }
-
-    .card-header h2:hover {
-        background: linear-gradient(90deg, #ff8a00, #e52e71);
-        text-shadow: none;
-        -webkit-text-fill-color: transparent;
-        -webkit-background-clip: text;
-        background-clip: text;
-    }
-
-    .card-author {
-        margin: 3rem 0 0;
-        display: grid;
-        grid-template-columns: 75px 1fr;
-        align-items: center;
-        position: relative;
-    }
-
-    .author-avatar {
-        grid-area: auto;
-        align-self: start;
-        position: relative;
-        box-sizing: border-box;
-    }
-
-    .author-avatar img {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        filter: grayscale(100%);
-        display: block;
-        overflow: hidden;
-        margin: 16px 10px;
-    }
-
-    .author-name {
-        color: #f1f1f1;
-        grid-area: auto;
-        box-sizing: border-box;
-    }
-
-    .author-name-prefix {
-        font-style: normal;
-        font-weight: 700;
-        color: #7a7a8c;
-    }
-
-    .half-circle {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 60px;
-        height: 48px;
-        fill: none;
-        stroke: #ff8a00;
-        stroke-width: 8;
-        stroke-linecap: round;
-        pointer-events: none;
-    }
-
-    .tags {
-        margin: 1rem 0 2rem;
-        padding: .5rem 0 1rem;
-        line-height: 2;
-        margin-bottom: 0;
-    }
-
-    .tags a {
-        font-style: normal;
-        font-weight: 700;
-        font-size: .5rem;
-        color: #7a7a8c;
-        text-transform: uppercase;
-        font-size: .66rem;
-        border: 3px solid #28242f;
-        border-radius: 2rem;
-        padding: .2rem .85rem .25rem;
-        position: relative;
-        text-decoration: none;
-    }
-
-    .tags a:hover {
-        background: linear-gradient(90deg, #ff8a00, #e52e71);
-        text-shadow: none;
-        -webkit-text-fill-color: transparent;
-        -webkit-background-clip: text;
-        -webkit-box-decoration-break: clone;
-        background-clip: text;
-        border-color: white;
-    }
-
-
-    .footer {
-        text-transform: uppercase;
-        margin-top: 2vh;
-        height: 5vh;
-        font-weight: 400;
-        font-size: 0.7rem;
-        text-align: center;
-    }
-
-    .social-handle {
-        position: fixed;
-        /* Fix it to the screen */
-        bottom: 20px;
-        /* Distance from the bottom of the page */
-        right: 20px;
-        /* Distance from the right of the page */
-        display: block;
-        /* Hide initially */
-        justify-content: space-around;
-        align-items: center;
-        gap: 4px;
-        z-index: 10;
-        /* Ensure it's on top of other content */
-    }
-
-    .social-handle a {
-        display: inline-block;
-    }
-
-    .social-handle i {
-        font-size: 15px;
-        color: #333;
-        /* Default color for icons */
-        border: 0.5px solid #000;
-        border-radius: 50%;
-        padding: 4px;
-        transition: all 0.3s ease;
-    }
-
-    .social-handle i:hover {
-        color: #ff2759;
-        /* Hover color */
-        border-color: #ff2759;
-        /* Hover border color */
-        transform: scale(1.4);
-        /* Increase the size by 20% */
-        z-index: 20;
-        /* Ensure the hovered icon is on top */
-    }
-
-
-    /* Specific color for each icon */
-    .fa-github {
-        color: black !important;
-        /* Facebook blue */
-    }
-
-    .fa-facebook {
-        color: #3b5998 !important;
-        /* Facebook blue */
-    }
-
-    .fa-twitter {
-        color: #1da1f2 !important;
-        /* Twitter blue */
-    }
-
-    .fa-instagram {
-        color: #e4405f !important;
-        /* Instagram pinkish red */
-    }
-
-    .fa-youtube {
-        color: #ff0000 !important;
-        /* YouTube red */
-    }
-
-    .fa-linkedin {
-        color: #0077b5 !important;
-        /* LinkedIn blue */
-    }
-
-    .fa-medium {
-        color: black !important;
-        /* LinkedIn blue */
-    }
-
-    @media (max-width: 768px) and (orientation: portrait) {
-
-        .html,
-        body {
-            font-size: 0.8rem;
-            overflow-x: hidden;
-            overflow-y: scroll;
-        }
-
-        .card-list {
-            margin-top: 2vh;
-            flex-direction: column;
-            align-items: center;
-            padding: 1rem;
-        }
-
-        .card {
-            width: 70vw;
-            min-height: 50vh;
-            height: auto;
-            margin: 0 0 2rem;
-        }
-
-
-        .card:hover {
-            transform: translateY(0);
-        }
-
-        .card:focus-within~.card,
-        .card:hover~.card {
-            transform: translateX(0);
-        }
-
-        .card:not(:first-child) {
-            margin-left: 0;
-        }
-
-    }
-
-
-    @media (max-width: 900px) and (orientation: landscape) {
-
-        .html,
-        body {
-            font-size: 0.8rem;
-            overflow: hidden;
-        }
-
-        .card-header p {
-            font-size: 6px;
-        }
-
-        .card-header h2 {
-            font-size: 8px;
-            margin: .1rem 0 auto;
-        }
-
-
-        .card-author {
-            margin: 0.5rem 0 0;
-            grid-template-columns: 50px 1fr;
-        }
-
-        .author-avatar img {
-            width: 25px;
-            height: 25px;
-            margin: 8px 5px;
-        }
-
-        .author-name {
-            font-size: 10px;
-        }
-
-        .author-name-prefix {
-            font-style: normal;
-            font-weight: 400;
-            color: #7a7a8c;
-        }
-
-        .half-circle {
-            width: 36px;
-            height: 24px;
-            stroke-width: 2;
-
-        }
-
-        .card {
-            width: 20vw;
-            height: 50vh;
-
-            margin: 0 0 0.1rem;
-        }
-
-        .card:focus-within~.card,
-        .card:hover~.card {
-            transform: translateX(90px);
-        }
-
-        .card:not(:first-child) {
-            margin-left: -90px;
-        }
-
-    }
-</style>
-
 <body>
-    <div id="navbar-container" class="navbar-container"></div> <!-- Navbar will be inserted here via js-->
-    <button class="menu-btn">☰</button>
-    <div id="sidebar-container" class="sidebar-container"></div> <!-- Sidebar will be inserted here via js -->
-    <header class="text-center py-6 border-b border-gray-200 px-4">
-        <h1 class="text-4xl sm:text-4xl font-semibold headline tracking-widest">My Projects</h1>
-        <p class="uppercase text-xs mt-2 tracking-wider text-gray-500">Click on the tile header, you must. Explore my
-            projects, you will.</p>
-    </header>
-    <section class="card-list">
-        <article class="card">
-            <header class="card-header">
-                <a href="/app/speedtest/home.html" style="text-decoration: none;">
-                    <h2 style=color:white;>Speed Test</h2>
-                    <p><br>A lightweight, privacy-focused internet speed test that runs directly
-                        in your browser without ads.</p>
-                </a>
-
-            </header>
-            <div class="card-author">
-                <a href="/app/speedtest/home.html" class="author-avatar">
-                    <img src="/imgs/speed-test-icon.webp" alt="Speed Test Icon">
-                </a>
-                <svg class="half-circle" viewBox="0 0 106 57">
-                    <path d="M102 4c0 27.1-21.9 49-49 49S4 31.1 4 4"></path>
-                </svg>
-                <div class="author-name">
-                    <div class="author-name-prefix">Author</div>
-                    Ravzzy
-                </div>
-            </div>
-        </article>
-
-        <article class="card">
-            <header class="card-header">
-                <a href="/app/remove-background/home.html" style="text-decoration: none;">
-                    <h2 style="color:white;">GhostCut AI</h2>
-                    <p><br>A fast, AI-powered tool that removes backgrounds from images
-                        instantly—no downloads, accounts, or watermarks. Just upload, edit, and download in seconds.</p>
-                </a>
-            </header>
-            <div class="card-author">
-                <a href="/app/remove-background/home.html" class="author-avatar">
-                    <img src="/imgs/ghost-cut-ai.webp" alt="Ghostcut AI Icon">
-                </a>
-                <svg class="half-circle" viewBox="0 0 106 57">
-                    <path d="M102 4c0 27.1-21.9 49-49 49S4 31.1 4 4"></path>
-                </svg>
-                <div class="author-name">
-                    <div class="author-name-prefix">Author</div>
-                    Ravzzy
-                </div>
-            </div>
-        </article>
-        <article class="card">
-            <header class="card-header">
-                <a href="/app/kanban-board/home.html" style="text-decoration: none;">
-                    <h2 style=" color:white;">Kanban Board</h2>
-                    <p><br>An HTML-based Kanban board is a simple, interactive task management
-                        tool that helps users organize and track their tasks visually.</p>
-                </a>
-            </header>
-            <div class="card-author">
-                <a href="/app/kanban-board/home.html" class="author-avatar">
-                    <img src="/imgs/kanban-board-icon.webp" alt="Kanban Board Icon">
-                </a>
-                <svg class="half-circle" viewBox="0 0 106 57">
-                    <path d="M102 4c0 27.1-21.9 49-49 49S4 31.1 4 4"></path>
-                </svg>
-                <div class="author-name">
-                    <div class="author-name-prefix">Author</div>
-                    Ravzzy
-                </div>
-            </div>
-        </article>
-        <article class="card">
-            <header class="card-header">
-                <a href="/games/galaxy-crusaders.html" style="text-decoration: none;">
-                    <h2 style="color:white;">Galaxy Crusaders</h2>
-                    <p><br>A thrilling single-player HTML5 space defense game where you're the
-                        galaxy's last hope. You'll command a lone starship, battling relentless waves of alien forces to
-                        protect the cosmos.</p>
-                </a>
-            </header>
-            <div class="card-author">
-                <a href="/games/galaxy-crusaders.html" class="author-avatar">
-                    <img src="/imgs/galaxy-crusaders.png" alt="Galaxy Crusaders Icon">
-                </a>
-                <svg class="half-circle" viewBox="0 0 106 57">
-                    <path d="M102 4c0 27.1-21.9 49-49 49S4 31.1 4 4"></path>
-                </svg>
-                <div class="author-name">
-                    <div class="author-name-prefix">Author</div>
-                    Ravzzy
-                </div>
-            </div>
-        </article>
-        <article class="card">
-            <header class="card-header">
-                <a href="/app/code-reviewer/home.html" style="text-decoration: none;">
-                    <h2 style="color:white;">Code Mancer</h2>
-                    <p><br>An AI-powered code review assistant running Microsoft's Phi-2 locally on your machine for
-                        private,
-                        anonymous, no-ads and secure code analysis without sharing your code online.
-                    </p>
-                </a>
-
-            </header>
-            <div class="card-author">
-                <a href="/app/code-reviewer/home.html" class="author-avatar">
-                    <img src="/imgs/code-mancer.jpg" alt="Code Mancer Icon">
-                </a>
-                <svg class="half-circle" viewBox="0 0 106 57">
-                    <path d="M102 4c0 27.1-21.9 49-49 49S4 31.1 4 4"></path>
-                </svg>
-                <div class="author-name">
-                    <div class="author-name-prefix">Author</div>
-                    Ravzzy
-                </div>
-            </div>
-        </article>
-        <article class="card">
-            <header class="card-header">
-                <a href="/games/augmented-reality.html" style="text-decoration: none;">
-                    <h2 style="color:white;">HoloView AR</h2>
-                    <p><br>Experience cutting-edge augmented reality—tap 'View in AR' to place these 3D holograms in
-                        your real world! Watch as animated characters come to life in your room through your
-                        smartphone camera.
-                    </p>
-                </a>
-
-            </header>
-            <div class="card-author">
-                <a href="/games/augmented-reality.htm" class="author-avatar">
-                    <img src="/imgs/haloview-ar.jpg" alt="HoloView AR Icon">
-                </a>
-                <svg class="half-circle" viewBox="0 0 106 57">
-                    <path d="M102 4c0 27.1-21.9 49-49 49S4 31.1 4 4"></path>
-                </svg>
-                <div class="author-name">
-                    <div class="author-name-prefix">Author</div>
-                    Ravzzy
-                </div>
-            </div>
-        </article>
-        <article class="card">
-            <header class="card-header">
-                <a href="/app/chandigarh-tourist-map/home.html" style="text-decoration: none;">
-                    <h2 style="color:white;">Chandigarh Tourist Map</h2>
-                    <p><br>The Chandigarh Tourist Map guides visitors to top attractions and eateries with an
-                        interactive, free map. Easily navigate to the best sights and dining spots.
-                    </p>
-                </a>
-
-            </header>
-            <div class="card-author">
-                <a href="/app/chandigarh-tourist-map/home.html" class="author-avatar">
-                    <img src="/imgs/chd-tourist-map.jpg" alt="Chandigarh Tourist Map Icon">
-                </a>
-                <svg class="half-circle" viewBox="0 0 106 57">
-                    <path d="M102 4c0 27.1-21.9 49-49 49S4 31.1 4 4"></path>
-                </svg>
-                <div class="author-name">
-                    <div class="author-name-prefix">Author</div>
-                    Ravzzy
-                </div>
-            </div>
-        </article>
-    </section>
+  <header>
+    <a class="brand" href="/">ravzzy<em>.</em></a>
+    <div id="navbar-container" class="navbar-container"></div>
+    <button class="menu-btn" aria-label="Toggle navigation">☰</button>
+    <div id="sidebar-container" class="sidebar-container"></div>
+  </header>
+  <div class="bar">
+    <h1>My Projects</h1>
+    <div class="progress" aria-hidden="true"></div>
+    <button class="mode" hidden>View index</button>
+  </div>
+  <main tabindex="0" aria-label="Projects">
+    <article id="speed" aria-label="Speed Test">
+      <div class="copy">
+        <small><b>01</b> / 07　—　Network</small>
+        <h2>Speed<br> Test<em>.</em></h2>
+        <p>How fast is your connection? Check it right here in your browser, without ads.</p>
+        <a class="launch" href="/app/speedtest/home.html">Run speed test <span aria-hidden="true">↗︎</span></a>
+      </div>
+      <div class="print" aria-hidden="true">
+        <img src="/imgs/projects/speed.webp" width="616" height="616" alt="" fetchpriority="high">
+        <i>01</i>
+      </div>
+    </article>
+    <article id="ghostcut" aria-label="GhostCut AI">
+      <div class="copy">
+        <small><b>02</b> / 07　—　Image editing</small>
+        <h2>GhostCut<br> AI<em>.</em></h2>
+        <p>Drop in a photo and lift the subject out of its background. Download the cutout without a watermark.</p>
+        <a class="launch" href="/app/remove-background/home.html">Remove background <span aria-hidden="true">↗︎</span></a>
+      </div>
+      <div class="print" aria-hidden="true">
+        <img src="/imgs/projects/ghostcut.webp" width="616" height="616" alt="" decoding="async">
+        <i>02</i>
+      </div>
+    </article>
+    <article id="kanban" aria-label="Kanban Board">
+      <div class="copy">
+        <small><b>03</b> / 07　—　Productivity</small>
+        <h2>Kanban<br> Board<em>.</em></h2>
+        <p>Take a project from a loose list of ideas to a finished job. Drag each task across the board as you go.</p>
+        <a class="launch" href="/app/kanban-board/home.html">Open board <span aria-hidden="true">↗︎</span></a>
+      </div>
+      <div class="print" aria-hidden="true">
+        <img src="/imgs/projects/kanban.webp" width="616" height="616" alt="" decoding="async">
+        <i>03</i>
+      </div>
+    </article>
+    <article id="galaxy" aria-label="Galaxy Crusaders">
+      <div class="copy">
+        <small><b>04</b> / 07　—　Arcade</small>
+        <h2>Galaxy<br> Crusaders<em>.</em></h2>
+        <p>One ship. An entire alien fleet. Take the controls and see how many waves you can survive.</p>
+        <a class="launch" href="/games/galaxy-crusaders.html">Play game <span aria-hidden="true">↗︎</span></a>
+      </div>
+      <div class="print" aria-hidden="true">
+        <img src="/imgs/projects/galaxy.webp" width="616" height="616" alt="" decoding="async">
+        <i>04</i>
+      </div>
+    </article>
+    <article id="code" aria-label="Code Mancer">
+      <div class="copy">
+        <small><b>05</b> / 07　—　Developer tools</small>
+        <h2>Code<br> Mancer<em>.</em></h2>
+        <p>Get a second pair of eyes on your code. Phi-2 reviews it locally, keeping your source on your device.</p>
+        <a class="launch" href="/app/code-reviewer/home.html">Review code <span aria-hidden="true">↗︎</span></a>
+      </div>
+      <div class="print" aria-hidden="true">
+        <img src="/imgs/projects/code.webp" width="616" height="616" alt="" decoding="async">
+        <i>05</i>
+      </div>
+    </article>
+    <article id="holoview" aria-label="HoloView AR">
+      <div class="copy">
+        <small><b>06</b> / 07　—　Augmented reality</small>
+        <h2>HoloView<br> AR<em>.</em></h2>
+        <p>Give an animated character a place in your room. Open the gallery on your phone and choose a model to meet in AR.</p>
+        <a class="launch" href="/games/augmented-reality.html">Explore models <span aria-hidden="true">↗︎</span></a>
+      </div>
+      <div class="print" aria-hidden="true">
+        <img src="/imgs/projects/holoview.webp" width="616" height="616" alt="" decoding="async">
+        <i>06</i>
+      </div>
+    </article>
+    <article id="chandigarh" aria-label="Chandigarh Tourist Map">
+      <div class="copy">
+        <small><b>07</b> / 07　—　Travel</small>
+        <h2>Chandigarh<br> Tourist Map<em>.</em></h2>
+        <p>Plan a day in Chandigarh. Pick a landmark, find a place to eat nearby and chart your own route through the city.</p>
+        <a class="launch" href="/app/chandigarh-tourist-map/home.html">Explore map <span aria-hidden="true">↗︎</span></a>
+      </div>
+      <div class="print" aria-hidden="true">
+        <img src="/imgs/projects/chandigarh.webp" width="616" height="616" alt="" decoding="async">
+        <i>07</i>
+      </div>
+    </article>
+  </main>
+  <footer>
+    <div class="steps" hidden>
+      <button aria-label="Previous project">↑</button><button aria-label="Next project">↓</button>
+      <small>Scroll</small>
+    </div>
+    <div class="rail" role="group" aria-label="Select project">
+      <a href="#speed" title="Speed Test" aria-label="Speed Test"><img src="/imgs/projects/speed.webp" alt=""></a>
+      <a href="#ghostcut" title="GhostCut AI" aria-label="GhostCut AI"><img src="/imgs/projects/ghostcut.webp" alt=""></a>
+      <a href="#kanban" title="Kanban Board" aria-label="Kanban Board"><img src="/imgs/projects/kanban.webp" alt=""></a>
+      <a href="#galaxy" title="Galaxy Crusaders" aria-label="Galaxy Crusaders"><img src="/imgs/projects/galaxy.webp" alt=""></a>
+      <a href="#code" title="Code Mancer" aria-label="Code Mancer"><img src="/imgs/projects/code.webp" alt=""></a>
+      <a href="#holoview" title="HoloView AR" aria-label="HoloView AR"><img src="/imgs/projects/holoview.webp" alt=""></a>
+      <a href="#chandigarh" title="Chandigarh Tourist Map" aria-label="Chandigarh Tourist Map"><img src="/imgs/projects/chandigarh.webp" alt=""></a>
+    </div>
     <div class="social-handle">
-        <a href="https://github.com/ravzzy" target="_blank">
+        <a href="https://github.com/ravzzy" aria-label="GitHub" rel="noopener" target=_blank>
             <i class="fa-brands fa-github"></i>
         </a>
-        <a href="https://www.instagram.com/swiftwindwalker" target="_blank">
+        <a href="https://www.instagram.com/swiftwindwalker" aria-label="Instagram Swiftwindwalker" rel="noopener" target=_blank>
             <i class="fa-brands fa-instagram"></i>
         </a>
-        <a href="https://www.facebook.com/motoravzzy" target="_blank">
+        <a href="https://www.facebook.com/motoravzzy" aria-label="Facebook" rel="noopener" target=_blank>
             <i class="fa-brands fa-facebook"></i>
         </a>
-        <a href="https://www.instagram.com/motoravzzy" target="_blank">
+        <a href="https://www.instagram.com/motoravzzy" aria-label="Instagram Motoravzzy" rel="noopener" target=_blank>
             <i class="fa-brands fa-instagram"></i>
         </a>
-        <a href="https://www.youtube.com/ravzzy" target="_blank">
+        <a href="https://www.youtube.com/ravzzy" aria-label="YouTube" rel="noopener" target=_blank>
             <i class="fa-brands fa-youtube"></i>
         </a>
-        <a href="https://medium.com/@ravzzy" target="_blank">
+        <a href="https://medium.com/@ravzzy" aria-label="Medium" rel="noopener" target=_blank>
             <i class="fa-brands fa-medium"></i>
         </a>
     </div>
-    <div class="footer"> &copy;2025 ravzzy</div>
+  </footer>
 </body>
-
 </html>
