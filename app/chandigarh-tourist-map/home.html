@@ -47,489 +47,29 @@
     <script type="module" src="/js/onload.js"></script>
     <script type="module" src="/js/navbar.js"></script>
     <link rel="shortcut icon" href="/imgs/favicon.png" type="image/x-icon" />
-    <style>
-        :root {
-            --primary: #4361ee;
-            --primary-light: #4895ef;
-            --secondary: #3f37c9;
-            --accent: #4cc9f0;
-            --success: #4ade80;
-            --warning: #fbbf24;
-            --danger: #f87171;
-            --light: #f1f1f1;
-            --dark: #1e293b;
-            --gray: #94a3b8;
-            --radius: 8px;
-            --shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
-            --panel-width: 350px;
-            --panel-transition: transform 0.3s ease-in-out;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Poppins', sans-serif;
-            color: var(--dark);
-            line-height: 1.6;
-            overflow: hidden;
-        }
-
-        #map {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            width: 100%;
-            z-index: 1;
-        }
-
-        /* Header and Filter Dropdown */
-        .header-container {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            max-width: 400px;
-            width: 100%;
-        }
-
-        .app-header {
-            background: white;
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            padding: 10px 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .app-header h1 {
-            font-size: 1.2rem;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .filter-toggle {
-            background: white;
-            border: none;
-            padding: 8px 12px;
-            border-radius: var(--radius);
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.9rem;
-            cursor: pointer;
-            box-shadow: var(--shadow);
-        }
-
-        .filter-toggle i {
-            color: var(--primary);
-        }
-
-        .filter-dropdown {
-            background: white;
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            padding: 15px;
-            display: none;
-            max-height: 70vh;
-            overflow-y: auto;
-        }
-
-        .filter-dropdown.active {
-            display: block;
-        }
-
-        .filter-actions {
-            display: flex;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-        }
-
-        .filter-actions button {
-            background: #e2e8f0;
-            border: none;
-            padding: 0.5rem;
-            border-radius: 4px;
-            font-size: 0.8rem;
-            cursor: pointer;
-            flex: 1;
-        }
-
-        .filter-options {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 0.75rem;
-        }
-
-        .filter-option {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 0.5rem;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: var(--radius);
-            cursor: pointer;
-        }
-
-        .filter-option input {
-            width: 18px;
-            height: 18px;
-            accent-color: var(--primary);
-        }
-
-        .filter-label {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.9rem;
-        }
-
-        .filter-label i {
-            color: var(--primary);
-            width: 20px;
-            text-align: center;
-        }
-
-        /* Attractions Panel */
-        .attractions-container {
-            position: absolute;
-            right: 0;
-            top: 0;
-            bottom: 0;
-            width: var(--panel-width);
-            background: #f1f1f1;
-            box-shadow: var(--shadow);
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            transform: translateX(calc(var(--panel-width) - 40px));
-            transition: var(--panel-transition);
-
-        }
-
-        .attractions-container.open {
-            transform: translateX(0);
-        }
-
-        .attractions-handle {
-            position: absolute;
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 30px;
-            height: 80px;
-            background: var(--primary);
-            border-radius: var(--radius) 0 0 var(--radius);
-            box-shadow: var(--shadow);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            z-index: 10;
-            color: white;
-            margin-left: 5px;
-        }
-
-        .attractions-handle i {
-            color: var(--primary);
-            font-size: 1.2rem;
-        }
-
-        .attractions-handle i,
-        .map-control-btn i {
-            transition: all 0.3s ease;
-        }
-
-        .attractions-content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            margin-left: 40px;
-            overflow: hidden;
-        }
-
-        .attractions-header {
-            padding: 15px;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        .attractions-header h3 {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 1rem;
-        }
-
-        #count {
-            font-size: 0.9rem;
-            color: var(--gray);
-            font-weight: normal;
-        }
-
-        .attractions-list {
-            flex: 1;
-            overflow-y: auto;
-            padding: 0 15px 15px;
-        }
-
-        .attraction-item {
-            padding: 15px 0;
-            border-bottom: 1px solid #e2e8f0;
-            cursor: pointer;
-        }
-
-        .attraction-item:last-child {
-            border-bottom: none;
-        }
-
-        .attraction-item:hover {
-            background: var(--light);
-        }
-
-        .attraction-item h4 {
-            color: var(--dark);
-            margin-bottom: 0.5rem;
-            font-size: 1rem;
-        }
-
-        .attraction-meta {
-            display: flex;
-            gap: 1rem;
-            font-size: 0.85rem;
-            color: var(--gray);
-            margin-bottom: 0.75rem;
-            flex-wrap: wrap;
-        }
-
-        .attraction-meta span {
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
-        }
-
-        .attraction-image {
-            width: 100%;
-            height: 120px;
-            object-fit: cover;
-            border-radius: var(--radius);
-            margin-bottom: 0.75rem;
-        }
-
-        /* Map Controls */
-        .map-controls {
-            position: absolute;
-            left: 20px;
-            bottom: 20px;
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .map-control-btn {
-            background: var(--primary);
-            border: none;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: var(--shadow);
-            cursor: pointer;
-            color: white;
-        }
-
-        .map-legend {
-            position: absolute;
-            bottom: 20px;
-            right: 20px;
-            background: rgba(255, 255, 255, 0.9);
-            padding: 0.75rem 1rem;
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            z-index: 10;
-            font-size: 0.85rem;
-        }
-
-        .map-legend div {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 0.25rem;
-        }
-
-        .map-legend i {
-            width: 20px;
-            text-align: center;
-            color: var(--primary);
-        }
-
-        /* Heatmap Button Styles */
-        #heatmap-btn.active {
-            background: var(--danger);
-        }
-
-        /* Heatmap legend style */
-        .heatmap-legend {
-            padding: 6px 8px;
-            background: rgba(255, 255, 255, 0.8);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            line-height: 1.4;
-        }
-
-        .heatmap-legend h4 {
-            margin: 0 0 5px;
-            color: var(--dark);
-            font-size: 0.9rem;
-        }
-
-        .heatmap-legend div {
-            display: flex;
-            align-items: center;
-            margin-bottom: 2px;
-        }
-
-        .heatmap-legend i {
-            width: 20px;
-            height: 10px;
-            margin-right: 5px;
-            display: inline-block;
-        }
-
-        /* Mobile Responsiveness */
-        @media (max-width: 768px) {
-            :root {
-                --panel-width: 100%;
-            }
-
-            .app-header h1 {
-                font-size: 1rem;
-
-            }
-
-            .app-header {
-                width: calc(var(--panel-width) - 50px);
-            }
-
-            .attractions-container {
-                transform: translateX(calc(var(--panel-width) - 20px));
-            }
-
-            .attractions-handle {
-                width: 15px;
-                height: 80px;
-            }
-
-            /*
-            .attractions-container.open {
-                transform: translateX(15%);
-            } 
-
-            .attractions-handle {
-                left: -40px;
-                border-radius: 0 var(--radius) var(--radius) 0;
-            }
-
-            .attractions-content {
-                margin-left: 40px;
-            } */
-        }
-
-        /* Popup Styles */
-        .leaflet-popup-content {
-            width: 280px !important;
-            margin: 1rem !important;
-        }
-
-        .leaflet-popup-content-wrapper {
-            border-radius: var(--radius) !important;
-            box-shadow: var(--shadow) !important;
-        }
-
-        .leaflet-popup-content h3 {
-            color: var(--primary);
-            margin-bottom: 0.75rem;
-            font-size: 1.1rem;
-        }
-
-        .leaflet-popup-content img {
-            width: 100%;
-            height: 150px;
-            object-fit: cover;
-            border-radius: var(--radius);
-            margin-bottom: 0.75rem;
-        }
-
-        .popup-meta {
-            display: flex;
-            gap: 1rem;
-            font-size: 0.85rem;
-            color: var(--gray);
-            margin-bottom: 0.75rem;
-            flex-wrap: wrap;
-        }
-
-        .popup-meta span {
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
-        }
-
-        .popup-description {
-            margin-bottom: 1rem;
-            font-size: 0.9rem;
-        }
-
-        .popup-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            background: var(--primary);
-            color: white;
-            padding: 0.5rem 1rem;
-            border-radius: var(--radius);
-            text-decoration: none;
-            font-size: 0.85rem;
-        }
-
-        /* Marker Clusters */
-        .marker-cluster {
-            background: rgba(67, 97, 238, 0.2) !important;
-        }
-
-        .marker-cluster div {
-            background: var(--primary) !important;
-            color: white !important;
-        }
-    </style>
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <link rel="stylesheet" href="guide.css">
+    <script type="module" src="/js/sidebar.js"></script>
 </head>
-
 <body>
-    <div id="map"></div>
-    <div id="navbar-container" class="navbar-container"></div> <!-- Navbar will be inserted here via js-->
-
-    <!-- Header and Filter Dropdown -->
-    <div class="header-container">
-        <div class="app-header">
-            <h1><i class="fas fa-map-marked-alt"></i> Chandigarh: Places of Interest</h1>
-            <button class="filter-toggle" id="filter-toggle">
-                <i class="fas fa-filter"></i> Filters
-            </button>
-        </div>
-
+    <header>
+        <a class="brand" href="/">ravzzy<span>.</span></a>
+        <div id="navbar-container" class="navbar-container"></div>
+        <button class="menu-btn" aria-label="Toggle navigation">☰</button>
+        <div id="sidebar-container" class="sidebar-container"></div>
+    </header>
+    <main>
+        <section class="mast">
+            <img src="/imgs/projects/chandigarh.webp" alt="">
+            <div>
+                <small>City guide &nbsp; / &nbsp; 30.73° N &nbsp; 76.78° E</small>
+                <h1>Chandigarh<span>.</span></h1>
+            </div>
+        </section>
+        <div class="tools">
+            <label><i class="fas fa-search"></i><input id="query" type="search" aria-label="Search places" placeholder="Search places or sectors"></label>
+            <button id="filter-toggle" aria-expanded="false" aria-controls="filter-dropdown"><i class="fas fa-sliders"></i> Filters</button>
+            <button id="attractions-handle" aria-expanded="true" aria-controls="places">Map only</button>
         <div class="filter-dropdown" id="filter-dropdown">
             <div class="filter-actions">
                 <button id="select-all">Select All</button>
@@ -537,21 +77,13 @@
             </div>
             <div class="filter-options" id="filter-options"></div>
         </div>
-    </div>
-
-    <!-- Attractions Panel -->
-    <div class="attractions-container" id="attractions-container">
-        <div class="attractions-handle" id="attractions-handle">
-            <i id="chevron-handle" class="fa-solid fa-chevron-left"></i>
         </div>
-        <div class="attractions-content">
-            <div class="attractions-header">
-                <h3><i class="fas fa-list"></i> POI <span id="count">(0)</span></h3>
-            </div>
-            <div class="attractions-list" id="attractions-list"></div>
-        </div>
-    </div>
-
+        <aside id="places">
+            <div class="key"><strong aria-live="polite">Places <span id="count"></span></strong> Photos &amp; illustrations</div>
+            <div id="attractions-list"></div>
+        </aside>
+        <section class="atlas" aria-label="Interactive city map">
+            <div id="map"></div>
     <!-- Map Controls -->
     <div class="map-controls">
         <button class="map-control-btn" id="locate-btn" title="Locate me">
@@ -561,36 +93,10 @@
             <i class="fas fa-fire"></i>
         </button>
     </div>
-
-
-    <!-- Map Legend -->
-    <!--<div class="map-legend">
-        <div><i class="fas fa-utensils"></i> Restaurants</div>
-        <div><i class="fas fa-hotel"></i> Hotels</div>
-        <div><i class="fas fa-coffee"></i> Cafe</div>
-        <div><i class="fas fa-burger"></i> Fast Food</div>
-        <div><i class="fas fa-landmark"></i> Historical</div>
-        <div><i class="fas fa-toilet"></i> Toilets</div>
-        <div><i class="fas fa-shopping-bag"></i> Shopping</div>
-        <div><i class="fas fa-university"></i> Museums</div>
-        <div><i class="fas fa-pray"></i> Religious</div>
-        <div><i class="fas fa-tree"></i> Parks</div>
-    </div> -->
-
-    <!-- Heatmap Legend -->
-    <!-- <div class="map-legend heatmap-legend" id="heatmap-legend" style="display: none;">
-        <h4>Heatmap Intensity</h4>
-        <div><i style="background: blue;"></i> Low</div>
-        <div><i style="background: cyan;"></i> Medium</div>
-        <div><i style="background: lime;"></i> High</div>
-        <div><i style="background: yellow;"></i> Very High</div>
-        <div><i style="background: red;"></i> Extreme</div>
-    </div> -->
-
+        </section>
+    </main>
     <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
-    <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
     <script>
         // Initialize the map
         const map = L.map('map').setView([30.7333, 76.7794], 13);
@@ -662,7 +168,7 @@
                 name: "Rock Garden, Sector 1",
                 location: [30.752879975542868, 76.80649565932481],
                 type: "historical",
-                image: "https://chandigarhtourism.gov.in/uploads/IMG_37281.jpg",
+                image: "guide/1.webp",
                 description: "Sculpture garden built with industrial waste.",
                 website: "https://chandigarhtourism.gov.in/pages/page/rock-garden",
                 openingHours: "9:00 AM - 6:00 PM",
@@ -705,7 +211,7 @@
                 name: "Natural History Museum, Sector 10",
                 location: [30.748104214525036, 76.7858826857841],
                 type: "museum",
-                image: "https://chdmuseum.gov.in//admin/uploads/background/6803a23d1c4810484ed6679342c00771.jpg",
+                image: "guide/4.webp",
                 description: "The museum has four major sections entitled as Redefining Our Past, Cyclorama of Evolution of life, Dinosaur of India, and Human Evolution",
                 website: "https://chdmuseum.gov.in/home/naturalhistorymuseum",
                 openingHours: "10:00 AM - 4:30 PM",
@@ -785,7 +291,7 @@
                 location: [30.740557697307565, 76.78211117490336],
                 type: "shopping",
                 price: "low",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu0zcy8hKPqZFjdLH-rDAGFPdHc9zh_0E6LG0saTI-AXWFEZngimsWW5BndkXT8GBNHh_jFblzuehUOqWdS3CTI1qJpYfGz3mR5xFQm3GXn4TlLY8e0SmAAsbL2Xqwq08Cilhqne=w400-h300-k-no",
+                image: "guide/11.webp",
                 description: "Sector 17 Plaza is a popular shopping and entertainment hub. It is known for its open spaces, branded stores, local boutiques and various dining options.",
                 openingHours: "10:00 AM – 8:00 PM",
                 rating: "4.6/5"
@@ -796,7 +302,7 @@
                 location: [30.754748654319272, 76.79404869036004],
                 type: "park",
                 price: "low",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu3kEhUOaXyP0S2x5tdxAwXdsCB6QFKeV97xlqfp1gEs6Vnigrb-52PUDXWdjcUUfHFt993T5eHhU1OXjBSSHTaS7CTWo_CCxH27CazKKqUSaa0fEz_GpC8Czt1JSFSYfNHr6m9FQg=w400-h464-k-no",
+                image: "guide/12.webp",
                 description: "Leisure Valley is a beautiful park located in Chandigarh, India. It is known for its lush greenery, well-maintained gardens, and serene atmosphere. The park is a popular spot for picnics, jogging, and leisurely walks.",
                 openingHours: "5:00 AM – 9:00 PM",
                 rating: "4.5/5"
@@ -838,7 +344,7 @@
                 location: [30.729612596967787, 76.80135065842619],
                 type: "cafe",
                 price: "moderate",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu1ItMP4QpEazdO4hohfJg-OZovqN3hmVAtaHoTSbMWx2N1192LXPoYW8R8nvIKtf5qKqAn_NCblUSpfhXQMM7uV3rZ2H63u8_3GJdq9GbHk3IJrxtfrxtX9hoz0LTAa_taMT_aj=w400-h300-k-no",
+                image: "guide/16.webp",
                 openingHours: "11:00 AM – 11:00 PM",
                 description: "A popular bakery and cafe known for its delicious pizzas, pastries and cakes.",
                 rating: "4.5/5"
@@ -848,7 +354,7 @@
                 name: "Terraced Garden, Sector 33",
                 location: [30.71443241034554, 76.77166724002808],
                 type: "park",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu058sjE-hyTysScp82no9TMiDHJcseZLiU1ax_j3ntrwlnEjFhmuw_fo02U5-bJFEdGhEO9HvRx3JBuqW99LQcG75HP2QtfiF0qRusPjeVQi3cU0VCT-1iLxpl-nnUfGCCehUvnOw=w400-h300-k-no",
+                image: "guide/17.webp",
                 description: "Tranquil terraced garden with a musical fountain, walking paths & seasonal flower festivals.",
                 openingHours: "5:30 AM – 9:00 PM",
                 rating: "4.5/5"
@@ -858,7 +364,7 @@
                 name: "Chandigarh Architecture Museum, Sector 10",
                 location: [30.748132464272324, 76.78701059155921],
                 type: "museum",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu2U-q0OXBN7Y8dPjJPTQQqaI9R7TS5e9SqL1g01DLn7SKj0py42V_NsuMvVC-5bB2bi3dWIJ1QQJZTgJIwm0OXXWFDZrwbU0iDHJnfIBmvoVo10_1RZ5pUnioisIpuGYEk3uQYj=w400-h299-k-no",
+                image: "guide/18.webp",
                 description: "Museum showcasing Chandigarh's architectural history. Museum highlighting the effect that Le Corbusier's famous works of architecture had on the city.",
                 openingHours: "9:45 AM – 4:30 PM",
                 website: "https://chandigarhtourism.gov.in/pages/museums/chandigarh_architecture_museum",
@@ -869,7 +375,7 @@
                 name: "Fateh Burj - Baba Banda Singh Bahadur War Memorial, Sector 93, SAS Nagar",
                 location: [30.703724291076465, 76.66835972315894],
                 type: "historical",
-                image: "https://lh3.googleusercontent.com/gps-cs-s/AB5caB_XExLnqBMqzoGkWAIKxKg5rPUCXnX0NR7lkt96-W1OmQAkmk-BE-X3cv6op6R2Uby7zEf0Hbr9MtgAV8MXLysbrxbqamAWAU6npsGCASMBwZr0RVMJdKRiaHR_3YkBoN-UK76R=s1360-w1360-h1020",
+                image: "guide/19.webp",
                 description: "100-m. minaret dedicated to the Sikh military commander Baba Banda Singh Bahadur.",
                 openingHours: "9:00 AM – 8:00 PM",
                 rating: "4.5/5"
@@ -903,7 +409,7 @@
                 name: "Swagath, Sector 26",
                 location: [30.728485944115278, 76.80254755716716],
                 type: "restaurant",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu3lg33bwG1aXaDLG15BRGLkCXxpxJ6m7gBswrJpPVo1HVavZVLbJE-Jk4tzTk8KUPDLLAlJfgTeRFIL9Jy-nC5xldGsMJR1_43BCAWeG51OoLHR7E8sIXTGR-Zp7Plya8w_1FEbXg=w400-h286-k-no",
+                image: "guide/22.webp",
                 description: "A wide variety of regional Indian seafood dishes served in a refined, earth-toned dining room.",
                 price: "high",
                 openingHours: "11 AM – 2 AM",
@@ -927,7 +433,7 @@
                 name: "Kake Da Hotel, Sector 28",
                 location: [30.719082797608593, 76.80163740697917],
                 type: "restaurant",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu0KxJ3MtAlzllviHG93qq-bdChtDSdfAeHhIU2ZWkA9idvmrTif6Bxf1TzhAwT9ncBePVMHQhmPkhDBY-a9ZIkX133cJSbzPOVwLEjIDc4Xp7UqQPfVNLu71rUM6-qXUkx6hcYazA=w400-h533-k-no",
+                image: "guide/24.webp",
                 description: "Punjabi restaurant known for its delicious North Indian cuisine.",
                 price: "medium",
                 openingHours: "11 AM – 2 AM",
@@ -974,7 +480,7 @@
                 location: [30.75199323543729, 76.81192811946956],
                 type: "park",
                 price: "low",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu33cItp59s8auT8FhceJLrWI9ncHkEi4wuwBsHqO6O3vj7OqYcnxo7oarMkE83l7bqki8XGbQ1HEPrKX_cN4dZV252i350F-ZFHMHoTj2v1WHP9f-F4HQfboXIrnFIdcUigZ2Jw=w400-h300-k-no",
+                image: "guide/28.webp",
                 description: "A beautiful park with a variety of birds and lush greenery.",
                 website: "https://chandigarhtourism.in/city-forest-chandigarh",
                 openingHours: "8:00 AM – 6:00 PM",
@@ -985,7 +491,7 @@
                 name: "Sagar Ratna, Sector 66, SAS Nagar",
                 location: [30.657436877201143, 76.73904142046356],
                 type: "restaurant",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu0xef28uIrk7OsIJo51PADzs7ynAA-Yz4CxsXiuskAFrrMSq103YjgcqfTmpv-y-Abgf9tjeujAtCCnbvcavLqb9jA5iH4RUU8-1arhjx5-6q8kUN5WXmu8LMlweSw1oBrEVSPwtg=w400-h225-k-no",
+                image: "guide/29.webp",
                 description: "Famous for its South Indian cuisine, especially dosa and idli.",
                 price: "high",
                 openingHours: "11 AM – 11 PM",
@@ -1099,7 +605,7 @@
                 name: "Brothers Amritsari Kulcha Hub, Sector 9",
                 location: [30.743169394976583, 76.78969035153654],
                 type: "fastfood",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu0TvmCA6DmxZFFRTz58bd02GyNG13mW_AqukhN0zWmBUHkoAA_Jy0_RnZ1vz9pAWPvn7Bzj92cpWSIdB-SgDC4YciU48XJb0lSoCQ7Xh-zWvt4bLLUfy5ntyXyXh-ST0Z5GXeA=w400-h301-k-no",
+                image: "guide/39.webp",
                 description: "Famous for its Amritsari Kulcha.",
                 price: "medium",
                 openingHours: "8:30 AM – 10:00 PM",
@@ -1121,7 +627,7 @@
                 name: "Caffe Sicily, Sector 7",
                 location: [30.73217499150743, 76.80382874292928],
                 type: "cafe",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu2BfDQFGZ7cZBmDe1FYXE1ZGqECg1yJ0XIPWn6nZ461lmxBbIa5_qxBrIuZBaQwRVYdZuw9MLGshevDVXV7dylvYg9noKxcvY-SKXXwELexRI3_3NWZXwuvE4u4FEe8xO5hSisC=w400-h300-k-no",
+                image: "guide/41.webp",
                 description: "Charming cafe with a menu of Italian & Indian dishes, plus coffee & desserts in a cozy setting.",
                 price: "high",
                 openingHours: "10:30 AM – 11:30 PM",
@@ -1277,7 +783,7 @@
                 name: "Amrit Confectioners, Sector 59, SAS Nagar",
                 location: [30.714685151377225, 76.71771133998541],
                 type: "restaurant",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu3LSsoO2JQAoykvcrkB8S86nQXM38clNKh2qM5SvgxCQ9BdXRwo6zr_21NMX_cO4oOCtV8wZ3YUTdRGxtW4BvRmbsCZ5Roi1zIcmFZcT4S-6bJzFxrUlb4z1QTwCThF8XE4fhI0=w400-h302-k-no",
+                image: "guide/55.webp",
                 description: "Famous for its Sweets and North Indian cuisines, especially paneer dishes.",
                 website: "https://amritconfectioners.com/",
                 openingHours: "09:00 AM – 10:30 PM",
@@ -1289,7 +795,7 @@
                 name: "Sundarams, Sector 26",
                 location: [30.725930784272407, 76.80492064187352],
                 type: "restaurant",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu06Wm6zDn90729qkeQuY30MDVneFb9tqkIC6cLz5mPdA-JE2WSqw3BG8JqfBMWbq5tZmNsWL4IN_Z9XNRfVOv6uV7H60ONL4rHeoehkql0o3Qee44dE3wOUjU0M5iWp0KWA093e=w400-h533-k-no",
+                image: "guide/56.webp",
                 description: "Famous South Indian restaurant known for its authentic South Indian cuisine. Great place for filter coffee and dosa.",
                 website: "https://sundaramsfoods.com/",
                 openingHours: "09:00 AM – 10:30 PM",
@@ -1324,7 +830,7 @@
                 type: "activities",
                 price: "medium",
                 openingHours: "4 PM – 10 PM",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu2SGtvvv34Wu_hTFOfj_dhctS5voPL9CgA_fhSb7hQ1iT89Gk7wbhgB8jU6pNwEFUbKuyR17TESAPiQ2L47Nz0JuGuSa_ryXqCcK64y0b58_SO6Jx-03SHr2SFPLVF1Tg2JzpkiVw=w400-h225-k-no",
+                image: "guide/59.webp",
                 description: "Chandigarh Sports Complex is a popular destination for sports enthusiasts. The complex offers a range of facilities for table tennis, swimming, squash, and badminton, making it a great place to stay active and enjoy various sports.",
                 rating: "4.3/5"
             },
@@ -1334,7 +840,7 @@
                 location: [30.73824025711689, 76.78066120613052],
                 type: "activities",
                 price: "low",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu3wFbBwpOrSQiwEZN2R3KgzF5V3btWx1klFwzxGOnzUm9_bQYDg0EUBHxk61G_ur6l5_WUTBqSw3uT3zzkOqIJdtQqbwN5gQTZuA5J_S2jLd9iJuvDnR6RS5YaEUnYytwyql9Kg=w400-h300-k-no",
+                image: "guide/60.webp",
                 description: "Chandigarh Skatepark is a popular destination for skateboarders and BMX riders. The park features ramps, rails, and other obstacles for skaters of all skill levels. It's a great place to practice tricks and meet fellow enthusiasts.",
                 rating: "4.9/5"
             },
@@ -1344,7 +850,7 @@
                 location: [30.737779666852106, 76.77929765095841],
                 type: "activities",
                 price: "low",
-                image: "https://tidasports.com/wp-content/uploads/2024/03/4407image_cropper_1701931430111.jpg",
+                image: "guide/61.webp",
                 description: "Chandigarh Football Astroturf is a popular destination for football enthusiasts. The facility features a well-maintained artificial turf pitch, making it suitable for year-round play. It's a great place to join local leagues or simply enjoy a casual game with friends.",
                 rating: "4.9/5"
             },
@@ -1364,7 +870,7 @@
                 name: "105Arts, House 105, Sector 11",
                 location: [30.760752111101294, 76.78535659511373],
                 type: "museum",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu1VTyW53L6SDCUU0MRhCcF48QeK3S0uy4mPcUcHpIT8YPDaxV5qmrkCwR7FSA1jbDGyXrEb2cHvET6ivNtlzUq9wfic4Xt8nGQsSFeTdY_EWEJ_6lGmisoXssUAbyEMVHvJcmCRTA=w400-h533-k-no",
+                image: "guide/63.webp",
                 description: "Art gallery showcasing contemporary art, photography & installations in a modern space.",
                 website: "https://www.105arts.com/",
                 openingHours: "12 PM - 6 PM",
@@ -1400,7 +906,7 @@
                 price: "high",
                 openingHours: "6 AM – 10:30 PM",
                 website: "https://www.chandigarhgolfclub.in/",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu3VGPnxbwEdZmY6dk4EwVqWveHh5G28x6YFLK7w_tCQO1wn_8uJ3bXKTb_QUvNftJ1zi5UauLstgKCUsBuZd7XGurKj0k9tq18BDzMvO2ix8Bbrj6KERyA657jk2Bzu_vEeyYdw=w400-h300-k-no",
+                image: "guide/66.webp",
                 description: "Chandigarh Golf Club is a premier golf destination in Chandigarh. The club features a well-maintained 18-hole golf course, making it suitable for both beginners and experienced players. It's a great place to enjoy a round of golf amidst beautiful surroundings. Arguably the most sought after membership in Chandigarh.You would of course need membership, or be invited here by a member.",
                 rating: "4.5/5"
             },
@@ -1412,7 +918,7 @@
                 price: "high",
                 openingHours: "6 AM – 9 PM",
                 website: "https://www.clta.in/coaching-program/",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu1aRgQsUXpSyq1nVAW46SAkSPCE2_43VI6wyWla3T4f_2ohmQ5YrLP472oSzGGIvBBtCPG-7M5bbJFSRRz6Na9MGVW0t0HvddLKCWSi6vpc9T3Y1gJSD1Kl2aXWvUxEvY23HDVM6Q=w400-h300-k-no",
+                image: "guide/67.webp",
                 description: "Chandigarh Lawn Tennis Association (CLTA) is a premier tennis destination in Chandigarh. The association features well-maintained courts and offers coaching programs for players of all skill levels. It's a great place to learn and enjoy the sport of tennis.",
                 rating: "4.1/5"
             },
@@ -1442,7 +948,7 @@
                 location: [30.72260817946161, 76.79641165404496],
                 type: "activities",
                 price: "low",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu3wUHRO87hMgIQnHwYmcn2oKfnQr_EfJ636UleBU_feTKIHFc1Pe8eNO3gp_EyIrB83oLONlIc3ukg6yyMVfPeQqfIGmGCRWy5-gB6D5Byp_7tmB6fR5wsSMpZVBLObevN5oDVc=w400-h318-k-no",
+                image: "guide/70.webp",
                 description: "Football field with Astroturf, located inside the Rainbow International School.",
                 rating: "4.5/5"
             },
@@ -1452,7 +958,7 @@
                 location: [30.71958296141629, 76.80162497982877],
                 type: "activities",
                 price: "medium",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu0FrSwd_83J0R9eWvfmB0_ovQKbAWiulLBbmv8XD67yu-19mGnuPcQXr05RXM9KeyYXM8wZoLZq8conTqft4Zr3_HglRLYm7k9XZlDCu9BHxAVA9PMkl4i9tXeWE01ucpVQ1dM=w400-h711-k-no",
+                image: "guide/71.webp",
                 description: "Royal Cue Club is a popular budget friendly destination for billiards and snooker enthusiasts. The club offers well-maintained tables and a friendly atmosphere for players of all skill levels.",
                 rating: "4.0/5"
             },
@@ -1511,7 +1017,7 @@
                 price: "medium",
                 website: "https://hopupindia.com/chandigarh/",
                 openingHours: "11:00 AM – 11:00 PM",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu1jhds8yzdDdywqfZm70nT7GwcabEVItEqmqV1PWGE3fbq8-zQJfuyUhcXlaOs2_v2lB67s5z2dj3GrnY6_T9t1qOuwWOu4zj_q2ZfSisd_7CA1lFgM6zRgQyoZHxTDQl4f0IL_=w400-h533-k-no",
+                image: "guide/76.webp",
                 description: "HopUp is a trampoline park that offers a fun and active experience for all ages. With a variety of trampolines, foam pits, GoKarting and obstacle courses, it's a great place to jump around and have a blast. The park also hosts events and parties, making it a popular destination for families and friends looking for an exciting day out.",
                 rating: "4.8/5"
             },
@@ -1521,7 +1027,7 @@
                 location: [30.619126394631046, 76.82425731669505],
                 type: "shopping",
                 price: "medium",
-                image: "https://lh3.googleusercontent.com/p/AF1QipPZlkWFFOIOw1IfTJQY3B6nvXuYZsjrb3R8JuO1=w400-h186-k-no",
+                image: "guide/77.webp",
                 description: "Decathlon is a popular sports and outdoor equipment store that offers a wide range of products for various sports and activities. From clothing to gear, Decathlon provides everything you need for an active lifestyle. The store is known for its affordable prices and quality products, making it a go-to destination for sports enthusiasts.",
                 website: "http://www.decathlon.in/",
                 openingHours: "10:00 AM - 09:00 PM",
@@ -1581,7 +1087,7 @@
                 type: "shopping",
                 price: "low",
                 openingHours: "10 AM – 10 PM",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu24Va6b8ALaYEcd0RyS_0JYbmmCUr1QcvSY7wd5VJgPDpVO5tCaC6EKx7FqwAPPHBW3TyMRO61UWzl69v_tKb5gLimAistlpMIN9UCC1-txveX1UzKVsxbnMm_BeqnE5UIbfmg4bg=w400-h531-k-no",
+                image: "guide/82.webp",
                 description: "Popular budget shopping destination with a variety of shops selling clothes, accessories & electronics.",
                 rating: "4.2/5"
             },
@@ -1592,7 +1098,7 @@
                 type: "shopping",
                 price: "medium",
                 openingHours: "10 AM – 8 PM",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu11mbBBUVRL22WLTAwfegQZPFw4QYXEaZbWobshJZooyGRC_0NIqnp_CxgXutDcXD-IsnEcg0qRv0dVNq50rnlKoshO0HikU2bXhm5fExsIZQdybeTU-lWcJyA_ryxF3cQ8Ruzm3aGoEuL2=w400-h279-k-no",
+                image: "guide/83.webp",
                 description: "Popular budget shopping destination with a variety of shops selling laptops, accessories & electronics.",
                 rating: "4.3/5"
             },
@@ -1614,7 +1120,7 @@
                 type: "shopping",
                 price: "medium",
                 openingHours: "10:30 AM – 9 PM",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu2NMbsyByVccIWJ7uBSTPJhW7J6Wh7WAe1anNJ-kjAesWZUeLA6OOj9E4dI7UyuKtOi6TxIYgzBCPKENwrSBAmH7Tos_tzxkrJ1yzZYuZ39pE9aGAeZDxnGMrh5h38aQailQtEM=w400-h300-k-no",
+                image: "guide/85.webp",
                 description: "Popular budget shopping destination with a variety of shops selling mobile phones, accessories & electronics.",
                 rating: "4.1/5"
             },
@@ -1636,7 +1142,7 @@
                 type: "shopping",
                 price: "low",
                 openingHours: "6 AM – 6 PM",
-                image: "https://lh3.googleusercontent.com/p/AF1QipPTwiXvgOTmgiUv0nIog1fuOw_2IrgiJSjW8dk=w400-h225-k-no",
+                image: "guide/87.webp",
                 description: "Although every sector has its own shops, Sector 26E serves as the central hub for all the wholesalers and retail stores selling vegetables, grains, pulses, spices, and more.",
                 rating: "4.0/5"
             },
@@ -1658,7 +1164,7 @@
                 type: "shopping",
                 price: "medium",
                 openingHours: "9 AM – 8 PM",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu2ZhwUmFeB--nqyoYQuwMmQf5ZcFcq7XSojpeDcnMf7ipOKGepyrPXHg8G0QoEv0hAvwxrmivPp4bpRJVFTm5AlUd4FH9fCIpq6WcBO75IZxMpogLaSvtI0RVWWRfZTzGUKV-c=w400-h300-k-no",
+                image: "guide/89.webp",
                 description: "Furniture Market (non branded) is a popular destination for home furnishings. The market features a variety of shops selling furniture, decor, and accessories. It's a great place to find everything you need to furnish your home, from sofas to dining sets.",
                 rating: "4.1/5"
             },
@@ -1691,7 +1197,7 @@
                 type: "activities",
                 price: "low",
                 openingHours: "8 AM – 8 PM, Sunday closed",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu2mx8xjNycpLa2VhUjE_JHC4ogJgibqTRMqYMaTyWivO0JHEyFWEF5DQRJTVhMZgxnKa43LRDyzMZeUnq0Xnl8xC9083-Fm5HpgkvYA4-vl962q7wuAQCWRUkWceRLIf1e-1yLCQg=w400-h335-k-no",
+                image: "guide/92.webp",
                 description: "Central State Library is a well-known library in Chandigarh. The library features a vast collection of books, periodicals, and digital resources. It's a great place for students and researchers to study and access information. The library also hosts events and workshops, making it a hub for learning and knowledge sharing. For issuing books, you need to fill a form and pay a nominal fee. The library is located on the 2nd floor of the building.",
                 rating: "4.5/5"
             },
@@ -1759,7 +1265,7 @@
                 location: [30.748327320739904, 76.78158404793308],
                 type: "activities",
                 price: "medium",
-                image: "https://lh3.googleusercontent.com/gpms-cs-s/AIMqDu2ENKThCWbZekpoOR69OwBWCTgGqQac0OioFI3Bz5qgp786nfw1E9D64yXj2rbwy-GfM4LkOCQT-Gh951gtG0WaebziEZ7_zMy_Jp3v0nc5-U70rDJKX_DUL7Mk9zpRjd13619G8Q=w400-h300-k-no",
+                image: "guide/museum.webp",
                 description: "Punjab Kala Bhawan is a cultural center that promotes the arts and culture of Punjab. The venue hosts a variety of events, including art exhibitions, music performances, and dance shows. It's a great place to experience the rich cultural heritage of Punjab and enjoy artistic performances.",
                 rating: "4.6/5"
             }
@@ -1769,6 +1275,23 @@
 
 
         ];
+
+        function placeImage(place, lazy = false) {
+            const backup = 'guide/' + place.type + '.webp';
+            const src = place.image || backup;
+            return `<img class="attraction-image" src="${src}" alt="" referrerpolicy="no-referrer"
+                ${lazy ? 'loading="lazy"' : ''} ${src !== backup ? 'data-backup="' + backup + '"' : ''}>`;
+        }
+
+        document.addEventListener('error', event => {
+            const img = event.target;
+            if (img instanceof HTMLImageElement && img.dataset.backup) {
+                const backup = img.dataset.backup;
+                delete img.dataset.backup;
+                img.src = backup;
+            }
+        }, true);
+
 
 
 
@@ -1815,20 +1338,20 @@
                 // UPDATED POPUP CONTENT WITH CONSISTENT BUTTONS
                 let popupContent = `
             <h3>${attraction.name}</h3>
-            ${attraction.image ? `<img src="${attraction.image}" alt="${attraction.name}" style="width:100%;height:150px;object-fit:cover;border-radius:8px;margin-bottom:10px;">` : ''}
+            ${placeImage(attraction)}
             <div class="popup-meta">
                 <span><i class="fas fa-${attractionTypes[attraction.type].icon}"></i> ${attraction.type.charAt(0).toUpperCase() + attraction.type.slice(1)}</span>
                 ${attraction.rating ? `<span><i class="fas fa-star"></i> ${attraction.rating}</span>` : ''}
                 ${attraction.openingHours ? `<span><i class="fas fa-clock"></i> ${attraction.openingHours}</span>` : ''}
             </div>
             <p class="popup-description">${attraction.description}</p>
-            <div class="popup-actions" style="display: flex; gap: 10px; margin-top: 15px;">
+            <div class="popup-actions">
         `;
 
                 // Add Open in Maps button (now blue like website button)
                 popupContent += `
             <a href="https://www.google.com/maps/search/?api=1&query=${attraction.location[0]},${attraction.location[1]}" 
-               target="_blank" class="popup-link" style="background: var(--primary); color: white; text-decoration: none; padding: 8px 12px; border-radius: var(--radius); display: inline-flex; align-items: center; gap: 6px;">
+               target="_blank" class="popup-link">
                 <i class="fas fa-map-marked-alt"></i> Open in Maps
             </a>
         `;
@@ -1836,7 +1359,7 @@
                 // Add website button if available
                 if (attraction.website) {
                     popupContent += `
-                <a href="${attraction.website}" target="_blank" class="popup-link" style="background: var(--primary); color: white; text-decoration: none; padding: 8px 12px; border-radius: var(--radius); display: inline-flex; align-items: center; gap: 6px;">
+                <a href="${attraction.website}" target="_blank" class="popup-link">
                     <i class="fas fa-external-link-alt"></i> Official Website
                 </a>
             `;
@@ -1845,7 +1368,7 @@
                 popupContent += `</div>`;
 
                 // Bind popup to marker
-                marker.bindPopup(popupContent);
+                marker.bindPopup(popupContent, {maxWidth: 275, minWidth: 180});
 
                 // Store marker with its type and id
                 allMarkers.push({
@@ -1866,21 +1389,25 @@
                 <span><i class="fas fa-${attractionTypes[attraction.type].icon}"></i> ${attraction.type.charAt(0).toUpperCase() + attraction.type.slice(1)}</span>
                 ${attraction.rating ? `<span><i class="fas fa-star"></i> ${attraction.rating}</span>` : ''}
             </div>
-            ${attraction.image ? `<img src="${attraction.image}" alt="${attraction.name}" class="attraction-image">` : ''}
-            <div class="attraction-actions" style="display: flex; gap: 10px; margin-top: 12px;">
+            ${placeImage(attraction, true)}
+            <div class="attraction-actions">
                 <a href="https://www.google.com/maps/search/?api=1&query=${attraction.location[0]},${attraction.location[1]}" 
-                   target="_blank" style="background: var(--primary); color: white; text-decoration: none; padding: 6px 10px; border-radius: var(--radius); display: inline-flex; align-items: center; gap: 5px; font-size: 0.85rem; flex: 1; justify-content: center;">
-                    <i class="fas fa-map-marked-alt" style="font-size: 0.9rem;"></i> Maps
+                   target="_blank">
+                    <i class="fas fa-map-marked-alt"></i> Maps
                 </a>
                 ${attraction.website ? `
-                <a href="${attraction.website}" target="_blank" style="background: var(--primary); color: white; text-decoration: none; padding: 6px 10px; border-radius: var(--radius); display: inline-flex; align-items: center; gap: 5px; font-size: 0.85rem; flex: 1; justify-content: center;">
-                    <i class="fas fa-external-link-alt" style="font-size: 0.9rem;"></i> Website
+                <a href="${attraction.website}" target="_blank">
+                    <i class="fas fa-external-link-alt"></i> Website
                 </a>
                 ` : ''}
             </div>
         `;
 
-                item.addEventListener('click', () => {
+                item.querySelector('h4').innerHTML = '<button>' + attraction.name + '</button>';
+                item.addEventListener('click', event => {
+                    if (event.target.closest('a')) return;
+                    document.querySelector('.selected')?.classList.remove('selected');
+                    item.classList.add('selected');
                     map.setView(attraction.location, 16);
                     marker.openPopup();
                 });
@@ -1891,33 +1418,6 @@
 
             updateVisibleAttractions();
         }
-        // Update visible attractions based on selected filters
-        function updateVisibleAttractions() {
-            const selectedTypes = Array.from(document.querySelectorAll('.filter:checked')).map(f => f.value);
-            let visibleCount = 0;
-
-            // Update map markers visibility
-            allMarkers.forEach(markerObj => {
-                if (selectedTypes.includes(markerObj.type)) {
-                    markerObj.marker.addTo(map);
-                    visibleCount++;
-                } else {
-                    markerObj.marker.remove();
-                }
-            });
-
-            // Update list items visibility
-            allListItems.forEach(item => {
-                if (selectedTypes.includes(item.dataset.type)) {
-                    item.style.display = 'block';
-                } else {
-                    item.style.display = 'none';
-                }
-            });
-
-            updateAttractionCount(visibleCount);
-        }
-
         // Update the displayed count of visible attractions
         function updateAttractionCount(count) {
             document.getElementById('count').textContent = `(${count})`;
@@ -1930,67 +1430,25 @@
         filterToggle.addEventListener('click', (e) => {
             e.stopPropagation();
             filterDropdown.classList.toggle('active');
+
+            filterToggle.setAttribute('aria-expanded', filterDropdown.classList.contains('active'));
         });
-
-        // Close filter dropdown when clicking outside
-        document.addEventListener('click', (e) => {
-            if (!filterDropdown.contains(e.target) && e.target !== filterToggle) {
-                filterDropdown.classList.remove('active');
-            }
+        function closeFilters() {
+            filterDropdown.classList.remove('active');
+            filterToggle.setAttribute('aria-expanded', 'false');
+        }
+        document.addEventListener('click', e => {
+            if (!filterDropdown.contains(e.target)) closeFilters();
         });
-        // Toggle attractions panel
-        // Wait for DOM to be fully loaded
-        document.addEventListener('DOMContentLoaded', function () {
-            // Get references to elements
-            const attractionsContainer = document.getElementById('attractions-container');
-            const attractionsHandle = document.getElementById('attractions-handle');
-
-            // Only proceed if all required elements exist
-            if (!attractionsContainer || !attractionsHandle) {
-                console.error('Required elements not found in DOM');
-                return;
-            }
-
-            function toggleAttractionsPanel() {
-                console.log('Toggling panel...');
-                const isNowOpen = attractionsContainer.classList.toggle('open');
-                updateChevronIcons(isNowOpen);
-            }
-
-            function updateChevronIcons(isPanelOpen) {
-                const handleIcon = document.getElementById('chevron-handle');
-
-                if (handleIcon) {
-                    const iconName = isPanelOpen ? 'chevron-right' : 'chevron-left';
-
-                    // Font Awesome auto-replaces <i> with <svg>, so we update data-icon
-                    handleIcon.setAttribute('data-icon', iconName);
-
-                    // Optional: also update class to help with fallback
-                    handleIcon.classList.remove('fa-chevron-right', 'fa-chevron-left');
-                    handleIcon.classList.add(`fa-${iconName}`);
-
-                } else {
-                    console.warn('Chevron icons not found');
-                }
-            }
-
-            // Initialize the panel state
-            function initializePanel() {
-                // Ensure panel starts closed
-                attractionsContainer.classList.remove('open');
-
-                // Set initial icons
-                updateChevronIcons(false);
-
-                // Set up event listeners
-                attractionsHandle.addEventListener('click', toggleAttractionsPanel);
-            }
-
-            // Initialize the panel
-            initializePanel();
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeFilters();
         });
-
+        document.getElementById('attractions-handle').addEventListener('click', function () {
+            const hidden = document.body.classList.toggle('collapsed');
+            this.textContent = hidden ? 'Show list' : 'Map only';
+            this.setAttribute('aria-expanded', !hidden);
+            map.invalidateSize();
+        });
         // Select All/Deselect All functionality
         document.getElementById('select-all').addEventListener('click', () => {
             document.querySelectorAll('.filter').forEach(filter => {
@@ -2033,38 +1491,34 @@
             }
         });
 
-        // Add this to your existing JavaScript code:
 
-        // Heatmap layer variable
-
-        // Heatmap variables
-        let heatmapLayer = null;
+        let heatmapLayer;
         let heatmapActive = false;
-        let currentHeatmapType = null;
+        const query = document.getElementById('query');
+        query.addEventListener('input', updateVisibleAttractions);
+        document.getElementById('heatmap-btn').addEventListener('click', function () {
+            heatmapActive = !heatmapActive;
+            this.setAttribute('aria-pressed', heatmapActive);
+            updateVisibleAttractions();
+        });
 
-        // Function to generate heatmap data
-        function generateHeatmapData(typeFilter = null) {
-            return attractions
-                .filter(attraction => !typeFilter || attraction.type === typeFilter)
-                .map(attraction => [attraction.location[0], attraction.location[1], 1]);
-        }
-
-        // Function to toggle heatmap view
-        function toggleHeatmap(type = null) {
-            // Remove existing heatmap if any
-            if (heatmapLayer) {
-                map.removeLayer(heatmapLayer);
-                heatmapLayer = null;
-                //document.getElementById('heatmap-legend').style.display = 'none';
-            }
-
-            // If toggling off, just return
-            if (!heatmapActive) return;
-
-            // Generate heatmap data
-            const heatmapData = generateHeatmapData(type);
-
-            // Create new heatmap layer
+        function updateVisibleAttractions() {
+            const types = new Set(Array.from(document.querySelectorAll('.filter:checked'), f => f.value));
+            const term = query.value.trim().toLowerCase();
+            const points = [];
+            attractions.forEach((place, i) => {
+                const visible = types.has(place.type) && place.name.toLowerCase().includes(term);
+                const marker = allMarkers[i].marker;
+                allListItems[i].hidden = !visible;
+                if (visible) {
+                    marker.addTo(map);
+                    points.push([...place.location, 1]);
+                } else marker.remove();
+            });
+            if (heatmapLayer) map.removeLayer(heatmapLayer);
+            heatmapLayer = null;
+            if (heatmapActive && points.length) {
+                const heatmapData = points;
             heatmapLayer = L.heatLayer(heatmapData, {
                 radius: 25,
                 blur: 15,
@@ -2072,60 +1526,14 @@
                 gradient: { 0.4: 'blue', 0.6: 'cyan', 0.7: 'lime', 0.8: 'yellow', 1.0: 'red' }
             }).addTo(map);
 
-            //document.getElementById('heatmap-legend').style.display = 'block';
-        }
 
-        // Add event listener for heatmap button
-        document.getElementById('heatmap-btn').addEventListener('click', function () {
-            heatmapActive = !heatmapActive;
-            this.classList.toggle('active');
-
-            const selectedTypes = Array.from(document.querySelectorAll('.filter:checked')).map(f => f.value);
-            currentHeatmapType = selectedTypes.length === 1 ? selectedTypes[0] : null;
-            toggleHeatmap(currentHeatmapType);
-        });
-
-        // Update your filter change handler to also update heatmap if active
-        function updateVisibleAttractions() {
-            const selectedTypes = Array.from(document.querySelectorAll('.filter:checked')).map(f => f.value);
-            let visibleCount = 0;
-
-            // Update map markers visibility
-            allMarkers.forEach(markerObj => {
-                if (selectedTypes.includes(markerObj.type)) {
-                    markerObj.marker.addTo(map);
-                    visibleCount++;
-                } else {
-                    markerObj.marker.remove();
-                }
-            });
-
-            // Update list items visibility
-            allListItems.forEach(item => {
-                if (selectedTypes.includes(item.dataset.type)) {
-                    item.style.display = 'block';
-                } else {
-                    item.style.display = 'none';
-                }
-            });
-
-            // Update heatmap if active
-            // Add this at the end:
-            if (heatmapActive) {
-                const selectedTypes = Array.from(document.querySelectorAll('.filter:checked')).map(f => f.value);
-                currentHeatmapType = selectedTypes.length === 1 ? selectedTypes[0] : null;
-                toggleHeatmap(currentHeatmapType);
             }
-            updateAttractionCount(visibleCount);
-
+            updateAttractionCount(points.length);
+            document.getElementById('attractions-list').classList.toggle('empty', !points.length);
         }
 
-        // Initialize the app
         initializeFilters();
         initializeAttractions();
-
-
     </script>
 </body>
-
 </html>
