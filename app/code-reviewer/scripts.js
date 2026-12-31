@@ -16,6 +16,30 @@ document.addEventListener('DOMContentLoaded', function () {
         serverUrlInput.value = 'http://localhost:8000';
     }
 
+    const editor = document.getElementById('code-input');
+    const numbers = document.getElementById('numbers');
+    const position = document.getElementById('position');
+    const state = document.getElementById('state');
+    let lines = 0;
+    function updateCursor() {
+        const before = editor.value.slice(0, editor.selectionStart);
+        position.textContent = 'Ln ' + before.split('\n').length + '　Col ' +
+            (before.length - before.lastIndexOf('\n'));
+    }
+    function updateGutter() {
+        const count = editor.value.split('\n').length;
+        if (count !== lines) {
+            lines = count;
+            numbers.textContent = Array.from({length:lines}, (_,i) => i+1).join('\n');
+        }
+        numbers.scrollTop = editor.scrollTop;
+        updateCursor();
+    }
+    editor.addEventListener('input', updateGutter);
+    editor.addEventListener('scroll', () => { numbers.scrollTop = editor.scrollTop; });
+    for (const event of ['keyup','click','select']) editor.addEventListener(event, updateCursor);
+    updateGutter();
+
     // Analyze button handler
     const analyzeBtn = document.getElementById('analyze-btn');
     analyzeBtn.addEventListener('click', async function () {
@@ -34,7 +58,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Set loading state
         analyzeBtn.disabled = true;
-        analyzeBtn.textContent = 'Analyzing...';
+        analyzeBtn.textContent = 'Analyzing…';
+        document.body.classList.add('running');
+        state.textContent = 'Checking server…';
         resultContainer.style.display = 'none';
 
         try {
@@ -59,6 +85,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 throw new Error('Model not loaded on server');
             }
 
+            state.textContent = 'Reviewing your code…';
             // Send analysis request
             const startTime = performance.now();
             console.log('Sending request to model hosted server:', startTime);
@@ -86,7 +113,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             const data = await response.json();
-            console.log('Analysis successful:', data);
 
             // Display results
             resultElement.textContent = data.analysis;
@@ -104,7 +130,11 @@ document.addEventListener('DOMContentLoaded', function () {
         } finally {
             // Reset button state
             analyzeBtn.disabled = false;
-            analyzeBtn.textContent = 'Analyze';
+            analyzeBtn.textContent = 'Analyze code';
+            document.body.classList.remove('running');
+            state.textContent = 'Code goes to the server above.';
+            resultContainer.focus({preventScroll:true});
+            resultContainer.scrollIntoView({block:'nearest'});
         }
     });
 
@@ -123,6 +153,7 @@ document.addEventListener('DOMContentLoaded', function () {
     instructionsContent.style.display = 'none'; // Start collapsed
 
     toggleInstructionsBtn.addEventListener('click', function () {
+        toggleInstructionsBtn.setAttribute('aria-expanded', String(instructionsContent.style.display === 'none'));
         if (instructionsContent.style.display === 'none') {
             instructionsContent.style.display = 'block';
         } else {
@@ -132,7 +163,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Populate instructions content
     instructionsContent.innerHTML = `
-        <h2>An AI-powered code review assistant running Phi-2 locally on your machine for private, anonymous, no-ads and secure code analysis without sharing your code online.</h2>
+        <p>Start your local Phi-2 server before reviewing code. If you enter a remote URL, your code will be sent to that server.</p>
       <h3>Serving the Phi-2 Model Locally with FastAPI</h3>
       <ol>
           <li>Ensure Python: Version 3.8 or higher (recommended: 3.10) is installed on your machine</li>

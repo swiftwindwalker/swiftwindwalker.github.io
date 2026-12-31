@@ -10,9 +10,6 @@
   <link rel="canonical" href="https://www.ravzzy.com/app/code-reviewer/home.html">
   <link rel="stylesheet" href="/css/sidebar.css">
   <link rel="stylesheet" href="/css/navbar.css">
-  <link href="https://db.onlinewebfonts.com/c/f1133d34c861b65dbfcd58acb2df0b4e?family=Schelter+Grotesk+NF+W01+Rg"
-    rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
     crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -27,32 +24,41 @@
   <script type="module" src="/js/onload.js"></script>
   <script type="module" src="/js/navbar.js"></script>
   <script type="module" src="/js/sidebar.js"></script>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=studio1">
   <link rel="shortcut icon" href="/imgs/code-mancer.jpg" type="image/x-icon" />
 </head>
 
 <body>
-  <div id="navbar-container" class="navbar-container"></div> <!-- Navbar will be inserted here via js-->
-  <button class="menu-btn">☰</button>
-  <div id="sidebar-container" class="sidebar-container"></div> <!-- Sidebar will be inserted here via js -->
   <header>
-    <div class="container">
-      <h1>CodeMancer - An AI-powered code review assistant</h1>
-
-      <div class="instructions">
-        <div class="instructions-header">
-          <button id="toggle-instructions">+</button>
-          <h2>Pre-requisites</h2>
+    <a class="brand" href="/">ravzzy<em>.</em></a>
+    <div id="navbar-container" class="navbar-container"></div>
+    <button class="menu-btn" aria-label="Toggle navigation">☰</button>
+    <div id="sidebar-container" class="sidebar-container"></div>
+  </header>
+  <main>
+    <div class="bar">
+      <a href="/my-projects.html#code">← My Projects</a>
+      <span>05 / Developer tools</span>
+    </div>
+    <div class="studio">
+      <section class="intro">
+        <h1>Code<br> Mancer<em>.</em></h1>
+        <p>Get a second opinion on your code from Phi-2 running on your own machine.</p>
+        <div class="art" aria-hidden="true">
+          <img src="/imgs/projects/code.webp" alt="" width="616" height="616">
+          <span>&lt;/&gt;</span><span>{ }</span>
         </div>
-        <div id="instructions-content">
-          <!-- Instructions will be populated by JavaScript -->
+      </section>
+      <section class="review" aria-label="Code review">
+        <div class="settings">
+          <button id="toggle-instructions" aria-controls="instructions-content" aria-expanded="false">Server setup</button>
+          <div id="instructions-content"></div>
+          <label for="server-url">Server URL</label>
+          <input type="text" id="server-url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="http://localhost:8000">
         </div>
-      </div>
-
-      <label for="server-url">Local Server URL:</label>
-      <input type="text" id="server-url" placeholder="http://localhost:8000">
-
-      <label for="language">Select Language:</label>
+        <div class="editor">
+          <div class="toolbar">
+            <label for="language">Language
       <select id="language">
         <option value="java">Java</option>
         <option value="c">C</option>
@@ -65,56 +71,59 @@
         <option value="css">CSS</option>
       </select>
 
-      <label for="max-length">Max Tokens:</label>
-      <select id="max-length">
-        <!-- Options will be populated by JavaScript -->
-      </select>
-
-      <label for="code-input">Paste Your Code Here:</label>
-      <textarea id="code-input" placeholder="Enter your code..."></textarea>
-
-      <button id="analyze-btn">Analyze Code</button>
-
-      <div id="result-container">
-        <h2>Analysis Result</h2>
-        <pre id="result"></pre>
-        <div class="copy-btn-container">
-          <button id="copy-btn">Copy to Clipboard</button>
+            </label>
+            <label for="max-length">Max tokens
+              <select id="max-length"></select>
+            </label>
+          </div>
+          <div class="source">
+            <pre id="numbers" aria-hidden="true">1</pre>
+            <textarea id="code-input" aria-label="Code to review" placeholder="Paste your code here…" wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off"></textarea>
+          </div>
+          <div class="readout"><label for="code-input">Source code</label><span id="position">Ln 1　Col 1</span></div>
         </div>
-      </div>
-
+        <div class="run">
+          <small id="state" role="status">Code goes to the server above.</small>
+          <button class="primary" id="analyze-btn">Analyze code</button>
+        </div>
+        <section id="result-container" tabindex="-1" aria-labelledby="review-title">
+          <div class="result-head">
+            <h2 id="review-title">Review<em>.</em></h2>
+            <button id="copy-btn">Copy result</button>
+          </div>
+          <pre id="result" aria-live="polite"></pre>
+        </section>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <div class="support">
+      <div><strong>Support my work<em>.</em></strong><p>Help keep Code Mancer free and ad-free.</p></div>
+      <a href="https://www.paypal.me/erravz" target="_blank" rel="noopener">
+        <img src="/imgs/paypal_button.png" alt="Donate with PayPal">
+      </a>
+    </div>
       <div class="social-handle">
-        <a href="https://github.com/ravzzy" target="_blank">
+        <a href="https://github.com/ravzzy" aria-label="GitHub" rel="noopener" target=_blank>
           <i class="fa-brands fa-github"></i>
         </a>
-        <a href="https://www.instagram.com/swiftwindwalker" target="_blank">
+        <a href="https://www.instagram.com/swiftwindwalker" aria-label="Instagram Swiftwindwalker" rel="noopener" target=_blank>
           <i class="fa-brands fa-instagram"></i>
         </a>
-        <a href="https://www.facebook.com/motoravzzy" target="_blank">
+        <a href="https://www.facebook.com/motoravzzy" aria-label="Facebook" rel="noopener" target=_blank>
           <i class="fa-brands fa-facebook"></i>
         </a>
-        <a href="https://www.instagram.com/motoravzzy" target="_blank">
+        <a href="https://www.instagram.com/motoravzzy" aria-label="Instagram Motoravzzy" rel="noopener" target=_blank>
           <i class="fa-brands fa-instagram"></i>
         </a>
-        <a href="https://www.youtube.com/ravzzy" target="_blank">
+        <a href="https://www.youtube.com/ravzzy" aria-label="YouTube" rel="noopener" target=_blank>
           <i class="fa-brands fa-youtube"></i>
         </a>
-        <a href="https://medium.com/@ravzzy" target="_blank">
+        <a href="https://medium.com/@ravzzy" aria-label="Medium" rel="noopener" target=_blank>
           <i class="fa-brands fa-medium"></i>
         </a>
       </div>
-      <div class="donate-me">
-        <h3>Support My Work</h3>
-        <p>If you find this tool useful, consider donating to support its development and maintenance. Thank you! ❤️</p>
-        <a href="https://www.paypal.me/erravz" target="_blank">
-          <img src="/imgs/paypal_button.png" alt="Donate with PayPal" />
-        </a>
-      </div>
-      <div class="footer"> &copy;2025 ravzzy</div>
-
-    </div>
-    <script src="scripts.js"></script>
-
+  </footer>
+  <script src="scripts.js?v=studio1"></script>
 </body>
-
 </html>
