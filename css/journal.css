@@ -202,3 +202,6 @@ header{position:sticky;top:0;z-index:12;background:var(--paper);justify-content:
   .shots{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory}
   .shots img:not(:only-child),.shots img:first-child:nth-last-child(3),.shots img:first-child:nth-last-child(3)~img{width:67%;flex-shrink:0;scroll-snap-align:center}
 }
+
+.story .illustration img{height:auto;max-height:none;width:100%;max-width:680px}
+.story pre code{font:inherit}

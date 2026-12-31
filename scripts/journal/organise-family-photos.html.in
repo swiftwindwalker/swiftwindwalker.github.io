@@ -1,0 +1,22 @@
+<!-- {"title": "How to Organise Family Photos So Someone Else Can Find Them", "topic": "How-to", "description": "A weekend project for a chaotic photo library. Start with one event, save the names behind the pictures and test the album on somebody else.", "date": "2026-12-31T10:26:00+00:00", "cover": "photos.webp"} -->
+<p>Somebody asks for the photograph of Grandma in the enormous sunglasses. You know the one. She’s sitting outside, there’s a paper cup on the table and somebody’s thumb is in the corner.</p>
+<p>Was it a wedding? A birthday? Which summer? This is a dreadful moment to discover that the most accurate thing you know about the photograph is that it was taken at 4.37 pm.</p>
+<figure class="illustration"><img src="/blog/media/photos.webp" width="622" height="412" alt="A mountain lake pouring out of an old photograph in a red shoebox"></figure>
+<h2>Keep the thumb</h2>
+<p>A perfectly respectable way to spend a weekend is to sort 40,000 photographs by year and delete the blurry ones. Here’s a smaller job I’d tackle first. Make a collection of twenty photographs that another person in the family can find, understand and take away.</p>
+<p>The twenty can include the badly framed one. If it’s the only picture of two people together, a thumbnail of somebody’s thumb seems a reasonable price.</p>
+<p>Start with a single event. Pick one that somebody else remembers well enough to disagree with you about. Leave the originals where they are and work with copies in a new folder. Give it a name you’d actually say out loud, something like <em>The picnic when the table collapsed</em>. Add a year if you’re sure of it.</p>
+<h2>Write the back of the photograph</h2>
+<p>Old prints have a useful feature. You can turn them over. A pencilled name on the back of a print can save an astonishing amount of detective work.</p>
+<p>For a digital album I’d put a plain text file called <strong>Start here.txt</strong> beside the pictures. Write four or five lines about the day. Then give the interesting frames a line each. Here’s a fictional example.</p>
+<blockquote>Picnic, probably summer 1998. The date on the scan is when we borrowed the scanner.<br><br>07.jpg · June is on the left. The sunglasses belong to the photographer.<br><br>08.jpg · Same table, about thirty seconds later. This explains the paper cups in every picture afterwards.</blockquote>
+<p>“Probably” is doing a lot of useful work there. A confidently wrong date tends to travel further than the person who could correct it. I’d leave the uncertainty in.</p>
+<h2>Ask for a correction</h2>
+<p>Send a private copy to someone who was there, with permission from the people involved. Ask one small question. Who lent June the glasses? That’s a much easier invitation to accept than “Could you help organise all the family photographs?”</p>
+<p>Then try the handover. Can the recipient open the folder without your account? Can they match the notes to the pictures? Can they find June a week later by searching for sunglasses? If a sharing service has renamed every file, you’ve just found a problem while it’s still small enough to fix.</p>
+<p>Keep a separate backup and check that it opens. The family group chat shouldn’t be the only surviving copy.</p>
+<h2>What would count as ambitious?</h2>
+<p>Dan Luu’s <a href="https://danluu.com/ambitious/">essay on ambition in software</a> made me wonder which seemingly modest jobs I’d be willing to set a much harder standard for.</p>
+<p>A library that can sort a million images is impressive. I’d be delighted with one that could survive a change of phone, a forgotten password and the loss of the one relative who knew everybody’s name.</p>
+<p>For this weekend, I’d settle for the name.</p>
+<p class="further">Read next · <a href="/blog/airport-pickup/">How to make a plan that survives a late flight</a></p>

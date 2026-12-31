@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV vs JSON for AI Prompts: I Counted the Same 100 Rows Four Ways | Ravzzy</title>
+<meta name="description" content="A reproducible token count for CSV, compact JSON, pretty JSON and an array of rows using o200k_base and cl100k_base. The last six tokens are the interesting bit.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "url": "https://www.ravzzy.com/blog/json-vs-csv-token-count/", "name": "CSV vs JSON for AI Prompts: I Counted the Same 100 Rows Four Ways", "description": "A reproducible token count for CSV, compact JSON, pretty JSON and an array of rows using o200k_base and cl100k_base. The last six tokens are the interesting bit.", "image": "https://www.ravzzy.com/blog/media/tokens.webp", "author": {"@type": "Person", "name": "Ravzzy", "url": "https://www.ravzzy.com/"}, "headline": "CSV vs JSON for AI Prompts: I Counted the Same 100 Rows Four Ways", "datePublished": "2026-12-31T10:24:00+00:00", "articleSection": "Engineering", "mainEntityOfPage": "https://www.ravzzy.com/blog/json-vs-csv-token-count/", "isPartOf": {"@type": "Blog", "url": "https://www.ravzzy.com/blogs.html", "name": "The Journal"}}</script>
+<link rel="canonical" href="https://www.ravzzy.com/blog/json-vs-csv-token-count/">
+<link rel="alternate" type="application/rss+xml" title="Ravzzy Journal" href="/blog/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.ravzzy.com/blog/json-vs-csv-token-count/">
+<meta property="og:title" content="CSV vs JSON for AI Prompts: I Counted the Same 100 Rows Four Ways">
+<meta property="og:description" content="A reproducible token count for CSV, compact JSON, pretty JSON and an array of rows using o200k_base and cl100k_base. The last six tokens are the interesting bit.">
+<meta property="og:image" content="https://www.ravzzy.com/blog/media/tokens.webp">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+try {
+  document.documentElement.dataset.theme = localStorage.getItem('journalTheme') ||
+    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+} catch {}
+</script>
+<link rel="stylesheet" href="/css/sidebar.css">
+<link rel="stylesheet" href="/css/navbar.css">
+<link rel="stylesheet" href="/css/journal.css">
+<script defer src="/js/journal.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-VS2WHLJQNE"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments)}
+gtag('js', new Date());
+gtag('config', 'G-VS2WHLJQNE');
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2818648950841660" crossorigin="anonymous"></script>
+</head>
+<body id="top">
+<header><a class="brand" href="/">ravzzy<span>.</span></a>
+<button class="theme" hidden type="button" role="switch" aria-label="Dark mode" aria-checked="false">
+  <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+</button>
+<div id="navbar-container" class="navbar-container"><nav class="navbar">
+    <ul class="nav-menu">
+        <li class="shuffle-text"><a href="/index.html">Homepage</a></li>
+        <li class="shuffle-text"><a href="/social.html">Social</a></li>
+        <li class="shuffle-text"><a href="/my-projects.html">My Projects</a></li>
+        <li class="shuffle-text"><a href="/my-apps.html">My Apps</a></li>
+        <li class="shuffle-text"><a href="/blogs.html" aria-current="page">Blogs</a></li>
+    </ul>
+</nav></div>
+<button type="button" class="menu-btn" aria-expanded="false" aria-controls="sidebar-container" aria-label="Toggle navigation">☰</button>
+<div id="sidebar-container" class="sidebar-container" inert><div class="sidebar">
+    <div class="menu-items">
+        <a href="/index.html" class="menu-link">Home</a>
+        <a href="/social.html" class="menu-link">Social</a>
+        <a href="/my-projects.html" class="menu-link">My Projects</a>
+        <a href="/my-apps.html" class="menu-link">My Apps</a>
+        <a href="/blogs.html" aria-current="page" class="menu-link">Blogs</a>
+    </div>
+</div></div>
+</header>
+<main><div class="progress"></div><article>
+    <div class="back"><a href="/blogs.html#stories">← All stories</a><small>Engineering / 17</small></div>
+    <h1>CSV vs JSON for AI Prompts: I Counted the Same 100 Rows Four Ways</h1>
+    <div class="byline">By Ravzzy · <time datetime="2026-12-31T10:24:00+00:00">31 Dec 2026</time> · 2 min read</div>
+    <div class="story"><p>I thought this would be a fairly short article. Take a hundred rows, remove all those curly brackets, count the tokens, give CSV a small round of applause and go home.</p>
+<p>CSV did win. By six tokens.</p>
+<figure class="illustration"><img decoding="async" loading="lazy" src="/blog/media/tokens.webp" width="622" height="412" alt="A typewriter feeding a long paper ribbon covered in short lines of code"></figure>
+<h2>The missing contestant</h2>
+<p>After reading Dan Luu’s <a href="https://danluu.com/pl-tokens/">investigation of token efficiency and correctness</a>, I wanted to try a much smaller question. When I paste a table into a prompt, how much am I spending on the choice of format and how much on repeating myself?</p>
+<p>I made a hundred pretend orders. Each has an order ID, a status and a total in cents. The IDs run from 1 to 100. The status cycles through open, paid and sent. The first total is 1,000 cents and each subsequent order adds 25 cents. There’s no customer data and no randomness.</p>
+<p>Here’s the same first order twice.</p>
+<pre><code>[{"order_id":1,"status":"open","total_cents":1000}]</code></pre>
+<pre><code>[["order_id","status","total_cents"],[1,"open",1000]]</code></pre>
+<p>The second example looks like a particularly unsuccessful attempt at making the first one shorter. The trick is what happens on row two. We’ve finished writing field names for the rest of the file.</p>
+<h2>The counts</h2>
+<div class="matrix" tabindex="0" role="region" aria-label="Token counts by encoding"><table><thead><tr><th>Format</th><th>o200k_base</th><th>cl100k_base</th></tr></thead><tbody><tr><td>Indented objects</td><td>2,902</td><td>2,902</td></tr><tr><td>Compact objects</td><td>1,602</td><td>1,602</td></tr><tr><td>JSON rows with one header</td><td>712</td><td>712</td></tr><tr><td>CSV with one header</td><td>706</td><td>706</td></tr></tbody></table></div>
+<p>Removing indentation saved 1,300 tokens. Keeping JSON and writing the keys just once saved another 890. Switching that last version to CSV saved six, under one per cent. Both encodings happened to agree on all four strings.</p>
+<p>That result is useful to me because I can keep a JSON parser, represent missing values explicitly and still get almost all the savings on this particular table.</p>
+<h2>Repeat the experiment</h2>
+<p>I used Node.js and <a href="https://www.npmjs.com/package/js-tiktoken/v/1.0.21">js-tiktoken 1.0.21</a>. Install it with <code>npm install js-tiktoken@1.0.21</code>, save the following as <code>count.cjs</code> and run <code>node count.cjs</code>.</p>
+<pre><code>const {getEncoding}=require(&#x27;js-tiktoken&#x27;)&#10;const rows=Array.from({length:100},(_,i)=&gt;({order_id:i+1,status:[&#x27;open&#x27;,&#x27;paid&#x27;,&#x27;sent&#x27;][i%3],total_cents:1000+25*i}))&#10;const formats=[JSON.stringify(rows,null,2),JSON.stringify(rows),JSON.stringify([Object.keys(rows[0]),...rows.map(r=&gt;Object.values(r))]),[&#x27;order_id,status,total_cents&#x27;,...rows.map(r=&gt;Object.values(r).join(&#x27;,&#x27;))].join(&#x27;\n&#x27;)]&#10;for(const key of [&#x27;o200k_base&#x27;,&#x27;cl100k_base&#x27;]){&#10;const enc=getEncoding(key)&#10;console.log(key,formats.map(x=&gt;enc.encode(x).length))&#10;}&#10;</code></pre>
+<p>The CSV has line feeds between rows and no trailing newline. My simple join works here because none of the values contain commas, quotes or line breaks. Please use a proper CSV writer for real orders.</p>
+<h2>The question I haven’t answered</h2>
+<p>Does the model still pick the right column when a row is missing a value? I haven’t run a model on these prompts. This measures the input strings alone, with no instructions, chat overhead or output tokens. It tells us nothing about answer quality or a particular provider’s bill.</p>
+<p>Before changing a production prompt I’d try a deliberately awkward row. Leave the total blank, put a comma in a product name and ask for the ID of the largest paid order. Check the answer against a calculation outside the model.</p>
+<p>If six tokens are all that separate two formats, I’ll take the one that makes a broken row easier to spot.</p>
+<p class="further">Read next · <a href="/blog/astra-3d-model-test/">What survives when you move the camera?</a></p>
+</div>
+    <section class="discussion"><h2>Afterthoughts<span>.</span></h2>
+
+    <form hidden data-slug="json-vs-csv-token-count">
+    <label>Display name<input required maxlength="48" autocomplete="nickname"></label>
+    <label>Your comment<textarea required maxlength="800" rows="4"></textarea></label>
+    <p>Continue to GitHub to review and submit. You’ll need an account. Your issue will be public immediately. I’ll review it before adding your name and comment here.</p>
+    <button class="read" type="submit">Continue to GitHub ↗</button></form></section>
+    <a class="next-story" href="/blog/soriketo-reddit/"><small>Next story ↗</small><h2>I Built an RSS Reader. Reddit Helped Turn It Into Something Much Bigger.</h2></a></article></main>
+<footer><a href="/blogs.html">The Journal</a><a href="/blog/feed.xml">RSS ↗</a><a href="/my-apps.html">My Apps ↗</a><a href="/social.html">Social ↗</a><a href="#top">Back to top ↑</a></footer>
+</body></html>

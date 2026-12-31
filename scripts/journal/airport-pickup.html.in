@@ -1,0 +1,21 @@
+<!-- {"title": "What Time Should You Leave to Pick Someone Up at the Airport?", "topic": "Curiosity", "description": "A worked airport pickup plan for checked bags, uncertain arrival times and long drives. Choose a meeting point and a signal that actually works.", "date": "2026-12-31T10:25:00+00:00", "cover": "pickup.webp"} -->
+<p>“Landed.”</p>
+<p>An excellent message to receive from somebody you love. A fairly terrible instruction to start the car.</p>
+<p>There’s a version of that message sent from a plane with its doors open, by a passenger in row two with a small backpack. There’s another sent from the last row, somewhere on the tarmac, by the proud owner of a bright yellow suitcase that will be the very last thing to appear on the belt.</p>
+<figure class="illustration"><img src="/blog/media/pickup.webp" width="622" height="412" alt="A yellow suitcase circling a baggage carousel between two small aeroplanes"></figure>
+<h2>Work backwards from the same door</h2>
+<p>Imagine a 35-minute journey from your house to a legal meeting point at the airport, including parking and walking. The passenger expects to reach it between 20 and 60 minutes after landing. These are example numbers. Substitute your own airport, route and luggage situation.</p>
+<p>If you leave as soon as the plane lands, you arrive at minute 35. In the quick version, your passenger waits 15 minutes. In the slow version, you wait 25.</p>
+<p>Leave five minutes later and you arrive at minute 40. Either person could now wait as much as 20 minutes. That’s the midpoint of the two extremes, which makes it a decent choice if both of you mind waiting equally and you care about the worst case.</p>
+<div class="matrix" role="region" aria-label="Pickup timing examples" tabindex="0"><table><thead><tr><th>Leave after landing</th><th>Reach meeting point</th><th>Passenger ready at 20 min</th><th>Passenger ready at 60 min</th></tr></thead><tbody><tr><td>Immediately</td><td>35 min</td><td>They wait 15 min</td><td>You wait 25 min</td></tr><tr><td>5 min</td><td>40 min</td><td>They wait 20 min</td><td>You wait 20 min</td></tr><tr><td>20 min</td><td>55 min</td><td>They wait 35 min</td><td>You wait 5 min</td></tr></tbody></table></div>
+<h2>When fair feels ridiculous</h2>
+<p>Now change one detail. You’re collecting a parent after an overnight flight. You have a comfortable seat in arrivals and a book. They have a heavy bag and a phone on 3%.</p>
+<p>I’d arrive early. We haven’t changed a single number in the table, yet the middle row has lost most of its appeal.</p>
+<p>Reverse the situation. Your friend is quite happy to sit in the terminal with a coffee. You have a short window in a designated pickup zone where waiting is restricted. Agree that they’ll stay inside until you’re parked somewhere permitted and ready to meet. Check the airport’s rules before you leave.</p>
+<h2>A message you can actually use</h2>
+<p>If you’re ten minutes away, a message when the bag arrives might be ideal. If you’re an hour away, the very same message commits the passenger to a long wait. The best signal is one that comes roughly a journey’s length before the person is ready.</p>
+<p>I’d agree on the following while both phones still have plenty of battery.</p>
+<blockquote>Send me the terminal and a photo of the meeting point before you fly. Message again when you’re off the plane. If we lose touch, meet inside at the agreed spot and stay there. I’ll park and come in.</blockquote>
+<p>The fallback matters more to me than another ten minutes of precision. Two people wandering around a terminal looking for each other can miss by a few metres for a very long time.</p>
+<p>Kailash Awati’s <a href="https://increment.com/planning/software-development-as-a-wicked-problem/">piece on software planning</a> gets at a related difficulty. People can agree on the task long before they agree on what a good outcome looks like. I’d ask the tired person with the suitcase first.</p>
+<p class="further">Read next · <a href="/blog/shortest-supermarket-queue/">Another small calculation for people who hate waiting</a></p>

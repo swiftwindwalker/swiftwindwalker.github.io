@@ -1,4 +1,4 @@
-<!-- {"title": "Building Apps That Respect Your Attention", "topic": "Behind the build", "description": "Why I built a way to skip stories in Soriketo and hide balances in Koinmi, and why the two apps have different approaches to advertising.", "date": "2026-12-31T07:13:00+00:00", "cover": "/soriketo/assets/screens/143-skipping.webp", "style": " phone-art"} -->
+<!-- {"title": "Building Apps That Respect Your Attention", "topic": "Behind the build", "description": "Why I built a way to skip stories in Soriketo and hide balances in Koinmi, and why the two apps have different approaches to advertising.", "date": "2026-12-31T07:13:00+00:00", "cover": "apps-and-attention-cover.webp", "coverAlt": "A phone face down beside a coffee cup and clock"} -->
 <p>I’d like you to spend considerably less time in one of my apps.</p>
 <p>If you open Koinmi to record a cup of coffee and you’re still there ten minutes later, either you’ve developed a sudden interest in your monthly spending or I’ve made a very simple job unnecessarily difficult.</p>
 <p>With Soriketo, ten minutes might be exactly what you wanted. You’ve found a good essay and the coffee’s gone cold.</p>

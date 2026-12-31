@@ -1,4 +1,4 @@
-<!-- {"title": "I Wanted an Expense Tracker, Not Another Subscription", "topic": "Behind the build", "description": "A debit card payment, a credit card bill and the small accounting decisions behind Koinmi, my local-first iPhone expense tracker.", "date": "2026-12-31T07:18:00+00:00", "cover": "/koinmi/assets/screenshots/overview-light-lilac.webp", "style": " phone-art"} -->
+<!-- {"title": "I Wanted an Expense Tracker, Not Another Subscription", "topic": "Behind the build", "description": "A debit card payment, a credit card bill and the small accounting decisions behind Koinmi, my local-first iPhone expense tracker.", "date": "2026-12-31T07:18:00+00:00", "cover": "koinmi-expense-tracker-cover.webp", "coverAlt": "Gold coins falling into an open purple wallet"} -->
 <p>I’ve just filled up the bike and paid by debit card. Quick question. How much money is on the card?</p>
 <p>I’d have to open my banking app to tell you. And if I’ve got two cards linked to that account, I’d better not add the two balances together. I’m fairly sure the bank won’t honour my maths.</p>
 <h2>One balance, several ways to spend it</h2>

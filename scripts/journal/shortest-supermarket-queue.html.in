@@ -1,0 +1,20 @@
+<!-- {"title": "Why the Shortest Supermarket Queue Can Take Longer", "topic": "Curiosity", "description": "Four small baskets or one full trolley? A little arithmetic shows when the longer supermarket queue is the better bet.", "date": "2026-12-31T10:28:00+00:00", "cover": "queue.webp"} -->
+<p>You’ve got milk in one hand and a carton of eggs in the other. On the left, one person is unloading what appears to be the entire contents of a small restaurant. On the right, four people have a basket each.</p>
+<p>I’d be tempted to go right. I’d also spend the next few minutes keeping a close eye on the restaurant.</p>
+<figure class="illustration"><img src="/blog/media/queue.webp" width="622" height="412" alt="An overhead view of shoppers and three checkout belts with a bright red trolley in the middle"></figure>
+<h2>What the person with the trolley only does once</h2>
+<p>There are two clocks running at a checkout. One ticks for every item that passes the scanner. The other starts up for every customer. Someone finds a loyalty card, decides they do need a bag after all, pays, collects a receipt and makes room for the next person.</p>
+<p>Let’s give the cashier two seconds per item and allow twenty seconds per customer for everything that doesn’t overlap with scanning. I’ve made those numbers up so we can do the arithmetic in our heads. You could time your own shop and get quite different ones.</p>
+<p>The trolley contains forty items. The four baskets contain five each.</p>
+<div class="matrix" role="region" aria-label="Illustrative checkout times" tabindex="0"><table><thead><tr><th>Queue</th><th>Scanning</th><th>Customer time</th><th>Wait</th></tr></thead><tbody><tr><td>One trolley</td><td>80 seconds</td><td>20 seconds</td><td>1 min 40 sec</td></tr><tr><td>Four baskets</td><td>40 seconds</td><td>80 seconds</td><td>2 minutes</td></tr></tbody></table></div>
+<p>The trolley wins. You’ll be twenty seconds closer to putting the milk down.</p>
+<h2>How much is a person worth in tins of beans?</h2>
+<p>At our imaginary checkout, twenty seconds of customer time is worth ten items. The four baskets have three extra customers, so they can afford to have thirty fewer items and still only draw level.</p>
+<p>Here’s the quick version. Give each extra person ten imaginary tins. Four baskets with twenty real items between them now look like fifty items beside the single trolley’s forty. That’s an easier comparison to make while walking.</p>
+<p>Then change one assumption. Suppose everyone pays in a flash and the fixed part takes just eight seconds. Now the trolley takes 88 seconds and the baskets take 72. Same shoppers. Same groceries. Different winner.</p>
+<h2>What I’d watch instead</h2>
+<p>The most useful thing to observe for a few seconds might be the gap between the last beep of one shop and the first beep of the next. If the scanner barely pauses, count items. If the cashier regularly has time to straighten the chocolate bars, count people.</p>
+<p>There are plenty of ways for this little model to fall apart. The first customer may have packed half their shopping already. Forty identical cans might take one scan and a quantity key. One unlabelled courgette can send a member of staff on a small expedition.</p>
+<p>That’s what I liked about Dan Luu’s <a href="https://danluu.com/cocktail-ideas/">essay on clever-sounding ideas</a>. A surprisingly good way to improve a theory is to go and look at the rather ordinary detail on which it depends.</p>
+<p>In this case, listen for the silence between the beeps.</p>
+<p class="further">Read next · <a href="/blog/airport-pickup/">Why a landing time makes a bad pickup time</a></p>

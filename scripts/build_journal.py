@@ -30,9 +30,17 @@ for path in sorted(source.glob('*.html.in')):
     p=json.loads(info.removeprefix('<!-- ').removesuffix(' -->'))
     date=datetime.fromisoformat(p['date'])
     assert date.tzinfo and media(p['cover'])
+    # Some readers take the first inline image instead of the RSS thumbnail.
+    cover=media(p['cover'])
+    first=re.search(r'<img\b[^>]*?\bsrc="([^"]+)"',body)
+    if not first or first[1]!=cover:
+        alt=esc(p.get('coverAlt',''))
+        body=f'<figure class="illustration"><img src="{cover}" alt="{alt}"></figure>\n'+body
     for img in re.findall(r'<img[^>]+src="([^"]+)"',body):
         media(img)
     body=body.replace('<img ','<img decoding="async" loading="lazy" ')
+    if p.get('coverAlt'):
+        body=body.replace('loading="lazy"', 'loading="eager"', 1)
     paragraph=text(re.search('<p>(.*?)</p>',body,re.S)[1])
     summary=paragraph if len(paragraph)<170 else paragraph[:163].rsplit(' ',1)[0]+'…'
     p.update(url='/blog/'+slug+'/',body=body,summary=esc(p.get('description',summary)),title=esc(p['title']),
