@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" class="home-root">
+<html lang="en">
 
 <head>
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<link rel="stylesheet" href="./css/styles.css?v=scroll5" />
+	<link rel="stylesheet" href="./css/styles.css" />
 	<link rel="stylesheet" href="./css/sidebar.css">
 	<link rel="stylesheet" href="./css/navbar.css">
 
@@ -46,22 +46,21 @@
 
 		gtag('config', 'G-VS2WHLJQNE');
 	</script>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" defer
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"
 		integrity="sha512-16esztaSRplJROstbIIdwX3N97V1+pZvV33ABoG1H2OyTttBxEGkTsoIVsiP1iaTtM8b3+hu2kB6pQ4Clr5yug=="
 		crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js" defer
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"
 		integrity="sha512-Ic9xkERjyZ1xgJ5svx3y0u3xrvfT/uPkV99LBwe68xjy/mGtO+4eURHZBW2xW4SZbFrF1Tf090XqB+EVgXnVjw=="
 		crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.0/ScrollToPlugin.min.js" defer></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.0/ScrollToPlugin.min.js"></script>
 	<script type="module" src="./js/onload.js"></script>
 	<script type="module" src="./js/navbar.js"></script>
 	<script type="module" src="./js/sidebar.js"></script>
-	<script src="./js/app.js?v=full300-6" defer></script>
+	<script src="./js/app.js" defer></script>
 	<link rel="shortcut icon" href="./imgs/favicon.png" type="image/x-icon" />
 </head>
 
-<body class="home">
-	<noscript><style>.loader-overlay { display:none }</style></noscript>
+<body class="loading">
 	<!--<div class="loader">
 		<img src="./imgs/loading.png" class="loader-img" alt="Loading" loading="eager" />
 	</div> -->
@@ -69,17 +68,6 @@
 		<div class="loader-content">
 			<div class="loader-text">Good things, time they take. Patience, one must have.</div>
 			<div class="loader-percentage">0%</div>
-			<button id="retry-frames" type="button" hidden>Retry missing frames</button>
-			<script>
-				document.body.classList.add('loading');
-				document.documentElement.style.overflow = 'hidden';
-				window.homeLoaderFallback = setTimeout(() => {
-					const retry = document.getElementById('retry-frames');
-					retry.textContent = 'Reload page';
-					retry.onclick = () => location.reload();
-					retry.hidden = false;
-				}, 15000);
-			</script>
 			<!--<img src="./imgs/loading.png" class="loader-img" alt="Loading" loading="eager" /> -->
 		</div>
 	</div>
@@ -92,7 +80,7 @@
 		<h1><span class="highlight-red">RAVZZY</span>'s Digital Garage</h1>
 		<div>Designed by <a href="https://ravzzy.com">Ravzzy</a></div>
 	</nav>-->
-	<canvas id="canvas" style="pointer-events:none"> </canvas>
+	<canvas id="canvas"> </canvas>
 	<!--<section id="homepage" class ="homepage">
 		<h1>Welcome to the New Section!</h1>
 		<p>This is where you can add content that appears after the canvas section.</p>
@@ -131,7 +119,6 @@
 			</div>
 		</div>
 	</section>
-	<div class="story-track">
 	<section class="page two">
 		<div class="left">
 			<div class="fat">Tools, Designs, and Tutorials at Your <span class="highlight-red"> Fingertips</span></div>
@@ -144,8 +131,6 @@
 			<div class="thin"><span class="highlight-red bold-text">...AND MUCH MORE</span></div>
 		</div>
 	</section>
-	</div>
-	<div class="story-track">
 	<section class="page three">
 		<div class="left">
 			<div class="fat">Who am I?</div>
@@ -162,8 +147,6 @@
 			</div>
 		</div>
 	</section>
-	</div>
-	<div class="story-track">
 	<section class="page four">
 		<div class="left">
 			<div class="fat">Want to Collaborate?</div>
@@ -176,7 +159,6 @@
 			</div>
 		</div>
 	</section>
-	</div>
 	<div class="social-handle">
 		<a href="https://github.com/ravzzy" target="_blank">
 			<i class="fa-brands fa-github"></i>
