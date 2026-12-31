@@ -3,43 +3,66 @@
   const canvas = document.getElementById('canvas');
   const overlay = document.querySelector('.loader-overlay');
   const progress = overlay.querySelector('.loader-percentage');
-  clearTimeout(window.homeLoaderFallback);
+  const retry = overlay.querySelector('#retry-frames');
+  const message = overlay.querySelector('.loader-text');
+  const initialText = message.textContent;
   const ctx = canvas.getContext('2d');
   const frameCount = 300;
   const last = frameCount - 1;
   const images = new Array(frameCount);
-  let settled = 0, watchdog, ready = false;
+  const decoded = new Set();
+  const failures = new Set();
+  let watchdog, ready = false;
   function reveal() {
-    if (ready) return;
-    ready = true;
+    if (ready || decoded.size !== frameCount) return;
     clearTimeout(watchdog);
-    if (ctx) update();
+    ready = true;
+    update();
+    document.documentElement.style.overflow = '';
     document.body.classList.remove('loading');
     document.body.classList.add('loaded');
     setTimeout(() => overlay.remove(), 500);
   }
-  if (!ctx) return reveal();
-
-  // Queue every original frame immediately and keep the Image objects for scrubbing.
-  function preload() {
-    function completed() {
-      settled++;
-      progress.textContent = Math.floor(100 * settled / frameCount) + '%';
-      if (ready) return schedule(); // Late response after a stalled connection.
-      clearTimeout(watchdog);
-      if (settled === frameCount) reveal();
-      else watchdog = setTimeout(reveal, 30000);
+  function offerRetry() {
+    if (ready) return;
+    message.textContent = 'Waiting for ' + (frameCount - decoded.size) + ' animation frames.';
+    retry.hidden = false;
+  }
+  function requestFrame(i, attempt = 0) {
+    const img = new Image();
+    images[i] = img;
+    function failed() {
+      if (images[i] !== img || decoded.has(i)) return;
+      if (!attempt) return requestFrame(i, 1);
+      failures.add(i);
+      if (failures.size + decoded.size === frameCount) offerRetry();
     }
-    watchdog = setTimeout(reveal, 30000);
+    img.onerror = failed;
+    img.onload = async () => {
+      try {
+        if (img.decode) await img.decode();
+      } catch {
+        return failed();
+      }
+      if (images[i] !== img || decoded.has(i)) return;
+      if (!img.complete || !img.naturalWidth) return failed();
+      decoded.add(i);
+      progress.textContent = Math.floor(100 * decoded.size / frameCount) + '%';
+      clearTimeout(watchdog);
+      if (decoded.size === frameCount) return reveal();
+      if (!retry.hidden || failures.size + decoded.size === frameCount) offerRetry();
+      else watchdog = setTimeout(offerRetry, 30000);
+    };
+    img.src = 'imgs/male' + (i + 1) + '.png';
+  }
+  function preload() {
+    clearTimeout(watchdog);
+    failures.clear();
+    retry.hidden = true;
+    message.textContent = initialText;
+    watchdog = setTimeout(offerRetry, 30000);
     for (let i = 0; i < frameCount; i++) {
-      const img = new Image();
-      images[i] = img;
-      img.onload = completed;
-      img.onerror = () => {
-        images[i] = null;
-        completed();
-      };
-      img.src = 'imgs/male' + (i + 1) + '.png';
+      if (!decoded.has(i)) requestFrame(i);
     }
   }
   const playhead = { frame: 0 };
@@ -55,14 +78,8 @@
     scheduled = false;
     if (!ready) return;
     const goal = Math.max(0, Math.min(last, Math.round(playhead.frame)));
-    let best = goal;
-    const available = i => images[i]?.complete && images[i].naturalWidth > 0;
-    for (let offset = 1; !available(best); offset++) {
-      if (offset > last) return;
-      best = available(goal - offset) ? goal - offset : goal + offset;
-    }
-    if (best !== drawn) {
-      const img = images[best];
+    if (goal !== drawn) {
+      const img = images[goal];
       const mobile = innerWidth <= 768;
       const factor = mobile ? 2 : .8;
       const scale = img.width > canvas.width * factor
@@ -71,7 +88,7 @@
       const w = img.width * scale, h = img.height * scale;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, (canvas.width - w) / 2, canvas.height - h, w, h);
-      drawn = best;
+      drawn = goal;
     }
   }
   function resize() {
@@ -82,6 +99,13 @@
   }
   resize();
   window.addEventListener('resize', resize);
+  if (!ctx) {
+    message.textContent = 'Unable to display the animation. Try reloading this page.';
+    return;
+  }
+  clearTimeout(window.homeLoaderFallback);
+  retry.textContent = 'Retry missing frames';
+  retry.onclick = preload;
   preload();
   if (window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);

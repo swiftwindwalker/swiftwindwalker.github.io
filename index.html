@@ -56,19 +56,11 @@
 	<script type="module" src="./js/onload.js"></script>
 	<script type="module" src="./js/navbar.js"></script>
 	<script type="module" src="./js/sidebar.js"></script>
-	<script src="./js/app.js?v=scroll5" defer></script>
+	<script src="./js/app.js?v=full300-6" defer></script>
 	<link rel="shortcut icon" href="./imgs/favicon.png" type="image/x-icon" />
 </head>
 
 <body class="home">
-	<script>
-		// The page stays usable even if an external animation script stalls.
-		document.body.classList.add('loading');
-		window.homeLoaderFallback = setTimeout(() => {
-			document.body.classList.remove('loading');
-			document.body.classList.add('loaded');
-		}, 8000);
-	</script>
 	<noscript><style>.loader-overlay { display:none }</style></noscript>
 	<!--<div class="loader">
 		<img src="./imgs/loading.png" class="loader-img" alt="Loading" loading="eager" />
@@ -77,6 +69,17 @@
 		<div class="loader-content">
 			<div class="loader-text">Good things, time they take. Patience, one must have.</div>
 			<div class="loader-percentage">0%</div>
+			<button id="retry-frames" type="button" hidden>Retry missing frames</button>
+			<script>
+				document.body.classList.add('loading');
+				document.documentElement.style.overflow = 'hidden';
+				window.homeLoaderFallback = setTimeout(() => {
+					const retry = document.getElementById('retry-frames');
+					retry.textContent = 'Reload page';
+					retry.onclick = () => location.reload();
+					retry.hidden = false;
+				}, 15000);
+			</script>
 			<!--<img src="./imgs/loading.png" class="loader-img" alt="Loading" loading="eager" /> -->
 		</div>
 	</div>
