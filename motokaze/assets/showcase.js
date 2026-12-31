@@ -49,10 +49,10 @@ function showStep() {
   const steps = shots.filter(shot => shot.dataset.group === chapter);
   const current = steps[index];
   const title = current.querySelector("figcaption").textContent;
-  const image = current.querySelector("img");
-  const key = image.getAttribute("src").split("/").pop().replace(".webp", "");
+  const image = current.querySelector("img, video");
+  const key = image.hasAttribute("data-navigation") ? "live" : image.getAttribute("src").split("/").pop().replace(".webp", "");
   shots.forEach(shot => { shot.hidden = shot !== current; });
-  image.loading = "eager";
+  if (image.tagName === "IMG") image.loading = "eager";
   for (const button of filters) button.setAttribute("aria-pressed", String(button.dataset.filter === chapter));
   document.getElementById("walkthrough-title").textContent = title;
   document.getElementById("walkthrough-note").textContent = labels[key];

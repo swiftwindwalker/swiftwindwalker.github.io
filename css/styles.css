@@ -251,37 +251,40 @@ section {
 	font-weight: 800;
 }
 
-.page .thin:is(:last-child) {
+.page .thin {
+	font-size: 1rem;
+	font-weight: 400;
+	text-transform: none;
+}
+
+.page .thin:last-child {
 	margin-top: 1em;
-	font-size: 1rem;
-	font-weight: 400;
-	text-transform: none;
-
-
 }
 
-
-body>div:nth-child(5)>section>div.right>div:nth-child(1) {
-	font-size: 1rem;
-	font-weight: 400;
-	text-transform: none;
+/* Keep the scroll height in normal flow. Each panel can stick only inside its own track. */
+html.home-root,
+body.home {
+	height: auto;
+	overflow-x: clip;
 }
 
-body>div:nth-child(7)>section>div.left>div:nth-child(2) {
-	font-size: 1rem;
-	font-weight: 400;
-	text-transform: none;
+.story-track {
+	display: flow-root;
 }
 
-body>div:nth-child(7)>section>div.right>div:nth-child(1) {
-	margin-top: 1em;
-	font-size: 1rem;
-	font-weight: 400;
-	text-transform: none;
+.story-track > .page {
+	position: sticky;
+	top: 0;
+	min-height: 100vh;
+	min-height: 100svh;
 }
 
-
-
+.story-track::after {
+	content: "";
+	display: block;
+	height: 110vh;
+	height: 110svh;
+}
 
 .social-handle {
 	position: fixed;
@@ -679,11 +682,11 @@ footer>div:not(.socials) {
 	}
 
 	.left {
-		translate: 0 -50%;
+		translate: 0 min(0px, max(-50%, -16svh, 50% - 50svh));
 	}
 
 	.right {
-		translate: 0 50%;
+		translate: 0 max(0px, min(50%, 16svh, 50svh - 50%));
 	}
 
 	.right {

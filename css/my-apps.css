@@ -158,3 +158,6 @@ main { isolation:isolate }
   .dock a:is([aria-current],:hover),.nav-menu a[href="/my-apps.html"] { color:var(--red) }
   .social-handle i { color:#eee; border-color:currentColor; background:transparent }
 }
+
+video.screen { width:auto; aspect-ratio:760/1652; object-fit:contain; background:#080808 }
+#motokaze .views { display:flex; max-width:100%; align-items:center; justify-content:center }
