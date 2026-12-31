@@ -1,0 +1,95 @@
+:root {--red:#e61618;--ink:#15151b;--rule:1px solid #15151b32;--footer-text-color:var(--ink)}
+* {box-sizing:border-box}
+body {margin:0;color:var(--ink);font:500 17px/1.45 Urbanist,Arial,sans-serif}
+a,button {color:inherit;text-decoration:none;font:inherit;cursor:pointer}
+a:hover,em {color:var(--red);font-style:normal}
+:focus-visible {outline:3px solid var(--red);outline-offset:4px}
+#gameStart {min-height:100svh;max-width:1800px;margin:auto;padding:0 4vw;display:flex;flex-direction:column;background:white;overflow:clip;position:relative;z-index:2}
+header,.bar,footer,.fleet,figure,.loot {display:flex;align-items:center;justify-content:space-between}
+header {height:clamp(60px,8vh,90px);border-bottom:var(--rule)}
+.brand {font-weight:900;font-size:32px;letter-spacing:-.08em}
+header .navbar {position:static;padding:0}
+header .nav-menu {margin:0;opacity:1}
+#sidebar-container {position:absolute}
+main {flex:1;display:flex;flex-direction:column}
+.bar,small,#gameUI,#finalScore {font:12px/1.4 monospace;text-transform:uppercase;letter-spacing:.08em}
+.bar {height:50px}
+.bar span:before,.brief small:before {content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:10px}
+.launch {flex:1;display:grid;grid-template-columns:50% 50%;align-items:center;padding:2vh 0 4vh}
+.brief {padding-left:2vw;position:relative;z-index:1}
+h1,h2 {font:900 min(9.1vw,15vh,168px)/.86 Urbanist,Arial,sans-serif;letter-spacing:-.082em;margin:3vh 0}
+p {color:#50505c;max-width:36ch;margin:0 0 3vh;font-size:clamp(17px,1.4vw,23px)}
+.primary {border:none;border-radius:50px;padding:14px 26px;background:var(--ink);color:white;display:inline-flex;align-items:center;gap:40px;font-weight:700}
+.primary span {font:25px Arial}
+.primary:hover {background:var(--red)}
+.instructions {font-size:15px;max-width:42ch;margin:20px 0 0}
+kbd {border:var(--rule);padding:1px 5px;border-radius:5px}
+.art {position:relative;width:min(46vw,65svh,740px);justify-self:center;isolation:isolate}
+.art img {display:block;width:100%;height:auto;clip-path:polygon(10% 0,100% 0,100% 88%,90% 100%,0 100%,0 20%)}
+.art:before {content:'';position:absolute;inset:1% -9%;z-index:-1;background:radial-gradient(#12121c70 1px,transparent 1.4px) 0 0/6px 6px;clip-path:polygon(0 26%,95% 0,100% 72%,0 95%)}
+.art i {position:absolute;height:2px;background:var(--red);width:35%;right:-11%;bottom:16%;rotate:42deg}
+.art i:nth-child(3) {bottom:13%;right:-3%;width:26%;animation-delay:-.4s}
+.art i:last-child {width:23%;top:12%;left:-8%;animation-delay:-.8s}
+footer {gap:20px;border-top:var(--rule);padding:18px 0 max(18px,env(safe-area-inset-bottom))}
+.fleet {gap:clamp(18px,3vw,60px)}
+figure {margin:0;gap:12px}
+figure img {width:min(5vw,76px);height:auto;filter:drop-shadow(0 5px 4px #15151b29)}
+figcaption {font-size:clamp(18px,1.55vw,26px);font-weight:800;letter-spacing:-.04em}
+small {display:block;font-size:11px;letter-spacing:.07em}
+figure:first-child small {color:var(--red)}
+.loot {gap:20px;font-size:15px}
+.loot b {font-size:22px;vertical-align:middle;color:#cf2385}
+.loot span+span b {color:#b27900}
+body.playing {overflow:hidden;touch-action:none}
+#gameCanvas {position:fixed;inset:0;display:block;background:
+ radial-gradient(ellipse 75% 92% at 112% 78%,#040614 49%,#112747 54%,#306486 55%,#539baf 55.25%,#163655 55.7%,transparent 62%),
+ radial-gradient(ellipse at 9% 12%,#371334,transparent 44%),
+ radial-gradient(ellipse at 23% 78%,#142045,transparent 55%),#030511}
+#gameUI,#gameOver,#mobileControls,#fireControl {display:none}
+.playing #gameUI {position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;color:white;padding:max(15px,env(safe-area-inset-top)) 4vw 22px;background:linear-gradient(#050718dd,transparent);font-size:clamp(12px,1vw,16px);pointer-events:none}
+#lives {color:#ff9799}
+#level {color:#88edff}
+#gameOver {position:fixed;inset:0;z-index:400;background:#02041487;backdrop-filter:blur(6px);align-items:center;justify-content:center;text-align:center;overflow:auto}
+#gameOver section {border-top:5px solid var(--red);padding:clamp(20px,5vw,70px);background:white;min-width:min(400px,90vw);margin:auto}
+h2 {font-size:clamp(46px,6vw,104px)}
+#finalScore {margin-bottom:20px;font-size:18px}
+#gameOver a {display:block;margin-top:18px;font-size:15px}
+#penaltyMessage {pointer-events:none}
+@media(any-pointer:coarse),(max-width:768px) {
+ .playing #mobileControls {position:fixed;inset:auto 0 0;height:30%;display:flex;touch-action:none;user-select:none;-webkit-user-select:none}
+ #leftControl,#rightControl {flex:1;display:flex;align-items:flex-end;padding:0 7vw max(22px,env(safe-area-inset-bottom));color:#ffffffaf;font:28px Arial}
+ #rightControl {justify-content:flex-end}
+ #leftControl:after {content:'←'}
+ #rightControl:after {content:'→'}
+}
+@media(max-width:980px) {
+ header .nav-menu a {font-size:10px;margin:0;padding:4px}
+ .loot {flex-direction:column;align-items:start;gap:0}
+ .fleet {gap:14px}
+}
+@media(max-width:740px),(orientation:portrait) {
+ header {height:56px}
+ .bar {height:38px;font-size:11px}
+ .launch {grid-template-columns:100%;align-content:center;gap:1.6svh;padding:1vh 0 2.5vh}
+ .art {grid-row:1;width:min(68vw,31svh)}
+ .brief {text-align:center;padding:0}
+ .brief small {display:none}
+ h1 {font-size:min(16vw,9.5svh);margin:0 auto 1.6vh}
+ p {margin:0 auto 1.6vh;font-size:16px}
+ .instructions {margin:14px auto 0;font-size:14px}
+ footer {flex-direction:column;gap:10px;padding-top:12px}
+ .fleet {width:100%;gap:3px;justify-content:space-around}
+ figure {flex-direction:column;text-align:center;gap:4px}
+ figure img {width:min(12vw,70px)}
+ figcaption {font-size:16px}
+ small {font-size:9px}
+ .loot {flex-direction:row;gap:20px}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .art i {animation:trail 2.6s ease-out infinite}
+ .art img {animation:launch .7s ease-out}
+ figure img {transition:transform .35s}
+ figure:hover img {transform:translateY(-8px) rotate(8deg)}
+ @keyframes launch {from {opacity:0;transform:translate(24px,24px)}}
+ @keyframes trail {from {transform:translateX(-20%);opacity:0} 35% {opacity:1} to {transform:translateX(26%);opacity:0}}
+}

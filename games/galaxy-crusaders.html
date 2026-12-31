@@ -41,178 +41,64 @@
 
         gtag('config', 'G-VS2WHLJQNE');
     </script>
-    <title>Galaxy Crusaders</title>
+
     <link rel="shortcut icon" href="/imgs/galaxy-crusaders-favicon.png" type="image/x-icon" />
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            background: #000;
-            overflow: hidden;
-            font-family: 'Arial', sans-serif;
-            color: white;
-            touch-action: none;
-        }
-
-        #gameCanvas {
-            display: block;
-            background: linear-gradient(to bottom, #000000 0%, #0a0a2a 100%);
-            cursor: none;
-        }
-
-        #gameUI {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            z-index: 100;
-            pointer-events: none;
-        }
-
-        #score,
-        #lives,
-        #level {
-            font-size: 20px;
-            text-shadow: 0 0 5px #00ffff, 0 0 10px #0088ff;
-            margin-bottom: 5px;
-        }
-
-        #gameOver,
-        #gameStart {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            background: rgba(0, 0, 0, 0.7);
-            z-index: 200;
-        }
-
-        #gameOver {
-            display: none;
-        }
-
-        h1 {
-            font-size: 48px;
-            color: #00ffff;
-            text-shadow: 0 0 10px #0088ff;
-            margin-bottom: 20px;
-        }
-
-        button {
-            background: linear-gradient(to bottom, #00aaff 0%, #0066ff 100%);
-            border: none;
-            color: white;
-            padding: 15px 32px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 16px;
-            margin: 10px 2px;
-            cursor: pointer;
-            border-radius: 5px;
-            box-shadow: 0 0 10px #00aaff;
-            transition: all 0.3s;
-        }
-
-        button:hover {
-            transform: scale(1.1);
-            box-shadow: 0 0 20px #00aaff;
-        }
-
-        #mobileControls {
-            display: none;
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 30%;
-            z-index: 150;
-        }
-
-        #leftControl {
-            position: absolute;
-            left: 0;
-            width: 50%;
-            height: 100%;
-        }
-
-        #rightControl {
-            position: absolute;
-            right: 0;
-            width: 50%;
-            height: 100%;
-        }
-
-        #fireControl {
-            display: none;
-        }
-
-        @media (max-width: 768px) {
-            #mobileControls {
-                display: block;
-            }
-
-            h1 {
-                font-size: 28px;
-            }
-
-            p {
-                text-align: center;
-                padding: 0 20px;
-            }
-        }
-
-        #penaltyMessage {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            color: #ff5555;
-            font-size: 24px;
-            text-shadow: 0 0 5px #ff0000;
-            opacity: 0;
-            transition: opacity 0.3s;
-            pointer-events: none;
-            z-index: 300;
-        }
-
-        .instructions {
-            margin-top: 20px;
-            font-size: 14px;
-            color: #aaa;
-            text-align: center;
-        }
-    </style>
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <link rel="stylesheet" href="/css/navbar.css">
+    <link rel="stylesheet" href="/games/fleet/arcade.css">
+    <script type="module" src="/js/onload.js"></script>
+    <script type="module" src="/js/navbar.js"></script>
+    <script type="module" src="/js/sidebar.js"></script>
 </head>
-
 <body>
-    <canvas id="gameCanvas"></canvas>
-
+    <canvas id="gameCanvas" aria-label="Galaxy Crusaders playfield"></canvas>
     <div id="gameUI">
         <div id="score">Score: 0</div>
         <div id="lives">Lives: 3</div>
         <div id="level">Level: 1</div>
     </div>
-
     <div id="gameStart">
-        <h1>GALAXY CRUSADERS</h1>
-        <p>Take command, wield the power of the stars, and become the galaxy's final hope. Defend the cosmos before it's
-            consumed by darkness!</p>
-        <button id="startButton">START GAME</button>
-        <p class="instructions">On mobile: Touch left side to move left, right side to move right. Firing is automatic!
-        </p>
+        <header>
+            <a class="brand" href="/">ravzzy<em>.</em></a>
+            <div id="navbar-container" class="navbar-container"></div>
+            <button class="menu-btn" aria-label="Toggle navigation">☰</button>
+            <div id="sidebar-container" class="sidebar-container"></div>
+        </header>
+        <main>
+            <div class="bar"><a href="/my-projects.html#galaxy">← My Projects</a><span>04 / Arcade</span></div>
+            <section class="launch">
+                <div class="brief">
+                    <small>Single player　/　Space defence</small>
+                    <h1>Galaxy<br>Crusaders<em>.</em></h1>
+                    <p>Break through the alien fleet. Every ship that slips past costs you points.</p>
+                    <button class="primary" id="startButton">Start game <span>↗︎</span></button>
+                    <p class="instructions">Use <kbd>←</kbd> <kbd>→</kbd> or hold a side of the screen to steer. Your ship fires automatically.</p>
+                </div>
+                <div class="art" aria-hidden="true">
+                    <img width="616" height="616" alt="" src="/imgs/projects/galaxy.webp">
+                    <i></i><i></i><i></i>
+                </div>
+            </section>
+        </main>
+        <footer>
+            <div class="fleet">
+                <figure><img alt="" src="/games/fleet/0.webp"><figcaption><small>Your ship</small>Comet</figcaption></figure>
+                <figure><img alt="" src="/games/fleet/1.webp"><figcaption><small>Enemy 01</small>Talon</figcaption></figure>
+                <figure><img alt="" src="/games/fleet/2.webp"><figcaption><small>Enemy 02</small>Viper</figcaption></figure>
+                <figure><img alt="" src="/games/fleet/3.webp"><figcaption><small>Enemy 03</small>Atlas</figcaption></figure>
+            </div>
+            <div class="loot"><span><b>♥</b> Extra life</span><span><b>★</b> Triple shot</span></div>
+        </footer>
     </div>
-
-    <div id="gameOver">
-        <h1>GAME OVER</h1>
-        <div id="finalScore">Score: 0</div>
-        <button id="restartButton">PLAY AGAIN</button>
+    <div id="gameOver" role="dialog" aria-label="Game over">
+        <section>
+            <small>Flight report</small>
+            <h2>Game over<em>.</em></h2>
+            <div id="finalScore"></div>
+            <button class="primary" id="restartButton">Play again <span>↻</span></button>
+            <a href="/my-projects.html#galaxy">← My Projects</a>
+        </section>
     </div>
-
     <div id="mobileControls">
         <div id="leftControl"></div>
         <div id="rightControl"></div>
@@ -259,30 +145,50 @@
             right: false
         };
 
-        // Ship designs
+        // Visuals only. Movement and collisions still use the original game coordinates.
+        const ships = Array.from(document.querySelectorAll('.fleet img'));
         const shipDesigns = {
-            player: {
-                body: [{ x: 0, y: -15 }, { x: -10, y: 10 }, { x: -5, y: 5 }, { x: 0, y: 15 }, { x: 5, y: 5 }, { x: 10, y: 10 }],
-                engine: [{ x: -5, y: 5 }, { x: 0, y: 20 }, { x: 5, y: 5 }],
-                color: '#00ffff',
-                engineColor: '#ff9900'
-            },
-            enemy1: {
-                body: [{ x: 0, y: -12 }, { x: -12, y: 0 }, { x: -8, y: 0 }, { x: 0, y: 12 }, { x: 8, y: 0 }, { x: 12, y: 0 }],
-                color: '#ff5555',
-                engineColor: '#ff0000'
-            },
-            enemy2: {
-                body: [{ x: 0, y: -15 }, { x: -15, y: 15 }, { x: 0, y: 5 }, { x: 15, y: 15 }],
-                color: '#55ff55',
-                engineColor: '#00ff00'
-            },
-            enemy3: {
-                body: [{ x: -10, y: -10 }, { x: 10, y: -10 }, { x: 15, y: 0 }, { x: 10, y: 10 }, { x: -10, y: 10 }, { x: -15, y: 0 }],
-                color: '#5555ff',
-                engineColor: '#0000ff'
-            }
+            enemy1: {color:'#ff5555'}, enemy2: {color:'#55ff55'}, enemy3: {color:'#8585ff'}
         };
+        function drawCraft(unit, type) {
+            const sprite = ships[type];
+            const w = unit.width, h = unit.height;
+            const left = keys.ArrowLeft || touchControls.left;
+            const right = keys.ArrowRight || touchControls.right;
+            const bank = type ? Math.sin(Date.now()/500 + unit.x)*0.07 : (Number(right)-Number(left))*0.13;
+            ctx.save();
+            ctx.translate(unit.x, unit.y);
+            ctx.rotate((type ? Math.PI : 0) + bank);
+            ctx.scale(w/100, h/100);
+            const glow = type ? unit.design.color : '#55e8ff';
+            const jets = [[-14,14],[0],[-18,18],[-28,28]][type];
+            const length = (type ? 17 : 36) + Math.sin(performance.now()/41 + unit.x)*5;
+            for (const x of jets) {
+                const plume = ctx.createLinearGradient(x,39,x,46+length);
+                plume.addColorStop(0,'white');
+                plume.addColorStop(.32,glow);
+                plume.addColorStop(1,'transparent');
+                ctx.fillStyle = plume;
+                ctx.beginPath();
+                ctx.moveTo(x-7,39);
+                ctx.lineTo(x,46+length);
+                ctx.lineTo(x+7,39);
+                ctx.fill();
+            }
+            if (sprite.complete && sprite.naturalWidth) {
+                ctx.drawImage(sprite,-51,-51,102,102);
+            } else {
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.moveTo(0,-50);
+                ctx.lineTo(48,38);
+                ctx.lineTo(0,22);
+                ctx.lineTo(-48,38);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.restore();
+        }
 
         // Player
         const player = {
@@ -298,51 +204,16 @@
             powerUpEnd: 0,
 
             draw: function () {
-                const design = shipDesigns.player;
-                const scale = this.width / 20;
-
-                ctx.save();
-                ctx.translate(this.x, this.y);
-                ctx.scale(scale, scale);
-
-                // Draw ship body
-                ctx.fillStyle = design.color;
-                ctx.beginPath();
-                ctx.moveTo(design.body[0].x, design.body[0].y);
-                for (let i = 1; i < design.body.length; i++) {
-                    ctx.lineTo(design.body[i].x, design.body[i].y);
-                }
-                ctx.closePath();
-                ctx.fill();
-
-                // Draw engine glow
-                if (gameRunning) {
-                    ctx.fillStyle = design.engineColor;
-                    ctx.beginPath();
-                    ctx.moveTo(design.engine[0].x, design.engine[0].y);
-                    for (let i = 1; i < design.engine.length; i++) {
-                        ctx.lineTo(design.engine[i].x, design.engine[i].y);
-                    }
-                    ctx.closePath();
-                    ctx.fill();
-
-                    // Engine glow effect
-                    ctx.shadowColor = design.engineColor;
-                    ctx.shadowBlur = 10;
-                    ctx.fill();
-                    ctx.shadowBlur = 0;
-                }
-
-                // Draw power-up effect if active
+                drawCraft(this, 0);
                 if (this.isPoweredUp) {
-                    ctx.strokeStyle = 'rgba(0, 255, 255, 0.5)';
-                    ctx.lineWidth = 3;
+                    ctx.save();
+                    ctx.strokeStyle = '#66eaff';
+                    ctx.lineWidth = 2;
                     ctx.beginPath();
-                    ctx.arc(0, 0, 15, 0, Math.PI * 2);
+                    ctx.arc(this.x, this.y, 37.5, 0, Math.PI * 2);
                     ctx.stroke();
+                    ctx.restore();
                 }
-
-                ctx.restore();
             },
 
             update: function () {
@@ -486,57 +357,15 @@
             }
 
             draw() {
-                const scale = this.width / 20;
-                this.enginePulse = (this.enginePulse + 0.1) % (Math.PI * 2);
-                const engineSize = 2 + Math.sin(this.enginePulse) * 2;
-
-                ctx.save();
-                ctx.translate(this.x, this.y);
-                ctx.scale(scale, scale);
-
-                // Draw ship body
-                ctx.fillStyle = this.design.color;
-                ctx.beginPath();
-                ctx.moveTo(this.design.body[0].x, this.design.body[0].y);
-                for (let i = 1; i < this.design.body.length; i++) {
-                    ctx.lineTo(this.design.body[i].x, this.design.body[i].y);
-                }
-                ctx.closePath();
-                ctx.fill();
-
-                // Draw engine glow
-                if (this.design.engine) {
-                    ctx.fillStyle = this.design.engineColor;
-                    ctx.beginPath();
-                    ctx.moveTo(this.design.engine[0].x, this.design.engine[0].y);
-                    for (let i = 1; i < this.design.engine.length; i++) {
-                        ctx.lineTo(this.design.engine[i].x, this.design.engine[i].y);
-                    }
-                    ctx.closePath();
-                    ctx.fill();
-                } else {
-                    // Default engine for enemies without specific engine design
-                    ctx.fillStyle = this.design.engineColor;
-                    ctx.beginPath();
-                    ctx.arc(0, 10, engineSize, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                // Engine glow effect
-                ctx.shadowColor = this.design.engineColor;
-                ctx.shadowBlur = 5;
-                ctx.fill();
-                ctx.shadowBlur = 0;
-
-                ctx.restore();
+                drawCraft(this, this.type);
 
                 // Draw health bar
                 const healthPercent = this.health / this.maxHealth;
                 const barWidth = this.width;
                 const barHeight = 3;
-                ctx.fillStyle = 'red';
+                ctx.fillStyle = '#482539';
                 ctx.fillRect(this.x - barWidth / 2, this.y - this.height / 2 - 10, barWidth, barHeight);
-                ctx.fillStyle = 'lime';
+                ctx.fillStyle = '#ff8794';
                 ctx.fillRect(this.x - barWidth / 2, this.y - this.height / 2 - 10, barWidth * healthPercent, barHeight);
 
                 // Draw bullets
@@ -780,6 +609,9 @@
 
         // Game functions
         function startGame() {
+            document.body.classList.add('playing');
+            keys = {};
+            touchControls.left = touchControls.right = false;
             gameRunning = true;
             score = 0;
             lives = 3;
@@ -805,6 +637,7 @@
         }
 
         function endGame() {
+            document.body.classList.remove('playing');
             gameRunning = false;
             finalScoreElement.textContent = `Score: ${score}`;
             gameOverScreen.style.display = 'flex';
@@ -867,8 +700,7 @@
             lastTime = timestamp;
 
             // Clear canvas
-            ctx.fillStyle = 'rgba(0, 0, 20, 0.2)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
 
             // Draw stars
             ctx.fillStyle = 'white';
@@ -1010,7 +842,7 @@
             keys[e.key] = true;
 
             // Prevent spacebar from scrolling page
-            if (e.key === ' ') {
+            if (gameRunning && e.key === ' ') {
                 e.preventDefault();
             }
         });
@@ -1081,6 +913,7 @@
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
             player.x = canvas.width / 2;
+            player.y = canvas.height - 100;
         });
 
         // Initialize game
