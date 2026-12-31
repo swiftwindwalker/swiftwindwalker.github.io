@@ -1,5 +1,35 @@
 (() => {
   const $ = selector => document.querySelector(selector);
+  // Journal pages already include the navbar, so the shared fetch callback never runs.
+  document.querySelectorAll('.nav-menu .shuffle-text > a').forEach(link => {
+    const label = link.textContent;
+    link.setAttribute('aria-label', label);
+    let timer, end;
+    function reset() {
+      clearInterval(timer);
+      clearTimeout(end);
+      link.textContent = label;
+    }
+    function shuffle() {
+      reset();
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      timer = setInterval(() => {
+        link.textContent = label.replace(/\b(\w)(\w+)/g, (_, first, rest) => {
+          const chars = [...rest];
+          for (let i = chars.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [chars[i], chars[j]] = [chars[j], chars[i]];
+          }
+          return first + chars.join('');
+        });
+      }, 50);
+      end = setTimeout(reset, 300);
+    }
+    link.addEventListener('mouseenter', shuffle);
+    link.addEventListener('mouseleave', reset);
+    link.addEventListener('focus', shuffle);
+    link.addEventListener('blur', reset);
+  });
   const theme = $('.theme');
   const root = document.documentElement;
   function setTheme(mode){
