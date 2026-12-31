@@ -7,30 +7,30 @@
   <!-- Basic Meta Tags -->
   <title>Internet Speed Test | Browser-Based Speed Checker</title>
   <meta name="description"
-    content="Run a free internet speed test in your browser to assess your connection's download speed, upload speed and latency.">
+    content="Run a free internet speed test in your browser to assess your connection's download speed, bandwidth and latency.">
   <link rel="canonical" href="https://www.ravzzy.com/app/speedtest/home.html">
 
   <meta name="keywords"
-    content="internet speed test, Ravzzy speed test, broadband speed, ping test, download speed, upload speed, wifi test, network speed check">
+    content="internet speed test, Ravzzy speed test, broadband speed, ping test, download speed, bandwidth, wifi test, network speed check">
   <meta name="author" content="Ravzzy">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- Open Graph / Facebook -->
   <meta property="og:title" content="Internet Speed Test – Fast & Accurate | Ravzzy">
   <meta property="og:description"
-    content="Get instant and reliable internet speed results with Ravzzy Speed Test. No downloads, just quick browser-based testing.">
+    content="Get instant and reliable internet speed results with Ravzzy Speed Test. Run the test directly in your browser.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.ravzzy.com/app/speedtest/home.html">
-  <meta property="og:image" content="https://www.ravzzy.com/imgs/speed-test-icon.webp">
+  <meta property="og:image" content="https://www.ravzzy.com/imgs/projects/speed.webp">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Internet Speed Test – Fast & Accurate | Ravzzy">
   <meta name="twitter:description"
     content="Check your internet speed for free with Ravzzy Speed Test – fast, accurate, and browser-friendly.">
-  <meta name="twitter:image" content="https://www.ravzzy.com/imgs/speed-test-icon.webp">
+  <meta name="twitter:image" content="https://www.ravzzy.com/imgs/projects/speed.webp">
 
-  <link rel="stylesheet" href="/app/speedtest/speed-test.css">
+  <link rel="stylesheet" href="/app/speedtest/speed-test.css?v=race2">
   <link rel="stylesheet" href="/css/sidebar.css">
   <link rel="stylesheet" href="/css/navbar.css">
   <link rel="stylesheet"
@@ -58,55 +58,80 @@
 </head>
 
 <body>
-  <div class="header-text">
-    <h1>Internet Speed Test</h1>
-    <p>Ditch the bloated, ad-ridden speed tests! This lightweight, ultra-fast browser-based tool gives you instant,
-      accurate results without slowing you down. No clutter, no waiting—just pure speed testing, the way it should be!
-      🔥</p>
-  </div>
-  <div id="navbar-container" class="navbar-container"></div> <!-- Navbar will be inserted here via js-->
-  <button class="menu-btn">☰</button>
-  <div id="sidebar-container" class="sidebar-container"></div> <!-- Sidebar will be inserted here via js -->
-  <div class="container">
-    <div class="content-wrapper">
-      <!-- Input Container -->
-      <div class="input-container">
-        <!-- Speedometer Animation -->
-        <div class="speedometer">
-          <div class="speedometer-display">
-            <span id="speedometer-value">0</span>
-            <span id="speedometer-unit">Mbps</span>
-          </div>
+  <header>
+    <a class="brand" href="/">ravzzy<em>.</em></a>
+    <div id="navbar-container" class="navbar-container"></div>
+    <button class="menu-btn" aria-label="Toggle navigation">☰</button>
+    <div id="sidebar-container" class="sidebar-container"></div>
+  </header>
+  <main>
+    <div class="bar">
+      <a href="/my-projects.html#speed">← My Projects</a>
+      <span>01 / Network</span>
+    </div>
+    <section class="track" aria-label="Internet speed test">
+      <div class="dash">
+        <h1>Speed Test<em>.</em></h1>
+        <p>Measure download speed, bandwidth and latency in your browser.</p>
+        <div class="label">Download speed</div>
+        <div class="readout"><span id="speedometer-value">0</span> <span id="speedometer-unit">Mbps</span></div>
+        <div class="meter" aria-hidden="true"><div></div></div>
+        <div class="ticks" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+        <div class="controls">
+          <label for="iterations" id="iterations-label">Runs <small>1–10</small></label>
+          <input type="number" id="iterations" min="1" max="10" value="1" inputmode="numeric">
+          <button id="start-test">Start test</button>
+          <div class="hidden" id="live-speed">Peak speed <strong id="peak-speed">0</strong> <span id="peak-speed-unit">Mbps</span></div>
         </div>
-        <!-- Live Speed and Peak Speed -->
-        <div class="live-speed hidden" id="live-speed">
-          <p><strong>Peak Speed:</strong> <span id="peak-speed">0</span> <span id="peak-speed-unit">Mbps</span></p>
-        </div>
-        <!-- Iterations Row -->
-        <div class="iterations-row">
-          <div class="form-group">
-            <label for="iterations" id="iterations-label">Iterations ( Max 10):</label>
-            <input type="number" id="iterations" min="1" max="10" value="1">
-          </div>
-          <button id="start-test">START</button>
-        </div>
-        <!-- Unit Toggle -->
-        <!--<div class="unit-toggle">
-          <button id="toggle-unit">Switch to MB/s</button>
-        </div>-->
+        <div id="error-box" class="hidden" role="status"></div>
+        <small class="data">Each run downloads 25 MB of test data.</small>
       </div>
-
-      <!-- Progress Bar -->
-      <!-- <div id="iteration-progress" class="iteration-progress hidden"></div>
-      <div class="progress-bar hidden" id="progress-bar">
-        <div class="progress" id="progress"></div>
-      </div>-->
-
-      <!-- Error Box -->
-      <div class="error-box hidden" id="error-box">Patience, have you must. Click on Start more than once, do not</div>
-
-      <!-- Results Container -->
-      <div class="result-container hidden" id="result-container">
+      <div class="race" aria-hidden="true">
+        <div class="lines"></div>
+        <img src="/imgs/projects/speed.webp" width="616" height="616" alt="" fetchpriority="high">
+        <svg class="course" viewBox="0 0 768 768" aria-hidden="true">
+          <defs>
+            <pattern id="blocks" width="384" height="250" patternUnits="userSpaceOnUse">
+              <path fill="#d9d9dd" d="M0 250V105h44V50h8V30h3v20h28v86h26V85h33v47h34V20h20V0h4v20h27v90h33V66h51v80h19V88h54v162Z"/>
+              <path stroke="white" stroke-width="24" stroke-dasharray="4 7" d="M64 63v160M201 30v200M285 83v160M355 101v150"/>
+            </pattern>
+            <pattern id="road" width="384" height="90" patternUnits="userSpaceOnUse">
+              <path d="M0 12h384M0 50h240M274 50h110M100 77h256" stroke="#18181d" stroke-width="6"/>
+              <path d="M20 27h270" stroke="#e61618" stroke-width="5"/>
+            </pattern>
+            <clipPath id="frame">
+              <path d="M59 279Q110 250 159 274L180 269 152 348 137 365 162 382 166 351 187 347 193 391 157 396 108 384 117 333 117 297Z M489 316L648 326 672 345 675 386 655 403 478 393Z"/>
+            </clipPath>
+            <image id="bike" href="/app/speedtest/rider.webp" width="768" height="512"/>
+            <g id="rim">
+              <circle r="104" fill="#17171d" stroke="#36363d" stroke-width="2"/>
+              <circle r="94" fill="none" stroke="#505058" stroke-width="7" stroke-dasharray="38 16 7 49"/>
+              <circle r="83" fill="#08090d" stroke="#ff2226" stroke-width="4"/>
+              <circle r="65" fill="none" stroke="#55545d" stroke-width="34" stroke-dasharray="6 28.034"/>
+              <circle r="53" fill="#27262b" stroke="#ded9d3" stroke-width="12"/>
+              <circle r="53" fill="none" stroke="#25232a" stroke-width="5" stroke-dasharray="3 7"/>
+              <circle r="38" fill="none" stroke="#9e999d" stroke-width="11" stroke-dasharray="4 15.9"/>
+              <path d="M-19 -82H7" stroke="white" stroke-width="5"/>
+            </g>
+          </defs>
+          <circle cx="386" cy="337" r="288" fill="#e61618"/>
+          <g id="city"><rect x="-384" y="250" width="1152" height="250" fill="url(#blocks)"/></g>
+          <g stroke="#19191d" stroke-width="5"><path d="M0 428H768M0 459H768"/></g>
+          <g id="asphalt"><rect x="-384" y="540" width="1152" height="160" fill="url(#road)"/></g>
+          <ellipse cx="382" cy="645" rx="359" ry="12" fill="#19191d"/>
+          <g transform="translate(0 157)">
+            <g id="chassis">
+              <use href="#bike"/>
+              <g transform="translate(123 379)"><use class="spin" href="#rim"/></g>
+              <g transform="translate(637 375) scale(1.05)"><use class="spin" href="#rim"/></g>
+              <use href="#bike" clip-path="url(#frame)"/>
+            </g>
+          </g>
+        </svg>
+        <div class="flag"></div>
+      </div>
+    </section>
+    <div class="result-container hidden" id="result-container">
         <h2>Test Results</h2>
         <div class="network-details"></div>
         <div id="detailed-results"></div>
@@ -121,22 +146,89 @@
         </div>
         <button id="copy-to-clipboard">Copy Results</button>
       </div>
-    </div>
-  </div>
-  <!-- Donate Me Section -->
-  <div class="donate-me">
-    <h3>Support My Work</h3>
-    <p>If you find this tool useful, consider donating to support its development and maintenance. Thank you! ❤️</p>
-    <a href="https://www.paypal.me/erravz" target="_blank">
-      <img src="/imgs/paypal_button.png" alt="Donate with PayPal" />
-    </a>
-  </div>
-  <div class="footer"> &copy;2025 ravzzy</div>
-</body>
+  </main>
+  <footer>
+    <div><strong>Support my work<em>.</em></strong><p>Help keep this speed test free and ad-free.</p></div>
+    <a href="https://www.paypal.me/erravz" target="_blank" rel="noopener"><img src="/imgs/paypal_button.png" alt="Donate with PayPal"></a>
+  </footer>
+  <script>
+    // The meter reads the displayed value without changing the download loop.
+    const readout = document.querySelector('#speedometer-value');
+    const fill = document.querySelector('.meter div');
+    const ticks = document.querySelectorAll('.ticks span');
+    let limit = 100, pending = false;
+    function paintMeter() {
+      pending = false;
+      const speed = Number(readout.textContent);
+      if (!Number.isFinite(speed)) return;
+      if (running) target = pace(speed);
+      while (speed > limit) limit *= 2;
+      ticks.forEach((tick,i) => {
+        const label = String(limit * i / 4);
+        if (tick.textContent !== label) tick.textContent = label;
+      });
+      fill.style.transform = 'scaleX(' + speed / limit + ')';
+      readout.dataset.length = Math.min(9,readout.textContent.length);
+    }
+    new MutationObserver(() => {
+      if (!pending) {
+        pending = true;
+        requestAnimationFrame(paintMeter);
+      }
+    }).observe(readout,{childList:true});
+    const course = document.querySelector('.course');
+    const scene = course.parentElement;
+    const wheels = course.querySelectorAll('.spin');
+    const city = course.querySelector('#city');
+    const road = course.querySelector('#asphalt');
+    const chassis = course.querySelector('#chassis');
+    const live = document.querySelector('#live-speed');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let running = false, target = 0, velocity = 0, distance = 0, previous = 0, frame = 0;
+
+    // Log scaling keeps slow connections visible and fast ones distinguishable.
+    function pace(mbps) {
+      return 180 + 315 * Math.log1p(Math.max(0, mbps));
+    }
+    function race(now) {
+      const dt = Math.min((now - previous) / 1000, .05);
+      previous = now;
+      velocity += (target - velocity) * (1 - Math.exp(-dt * 5));
+      distance += velocity * dt;
+      road.setAttribute('transform', 'translate(' + distance % 384 + ' 0)');
+      city.setAttribute('transform', 'translate(' + (distance * .09) % 384 + ' 0)');
+      wheels.forEach((wheel, i) => {
+        const angle = -distance / (i ? 115 : 110) * 180 / Math.PI;
+        wheel.setAttribute('transform', 'rotate(' + angle % 360 + ')');
+      });
+      chassis.setAttribute('transform', 'translate(0 ' + (1.7 * Math.sin(distance / 73)) + ')');
+      if (running || velocity > 5) frame = requestAnimationFrame(race);
+      else stopRace();
+    }
+    function stopRace() {
+      cancelAnimationFrame(frame);
+      frame = velocity = 0;
+      scene.classList.remove('racing');
+    }
+    function syncRace() {
+      running = !live.classList.contains('hidden');
+      if (reduced.matches || document.hidden) return stopRace();
+      target = running ? pace(0) : 0;
+      if (running && !frame) {
+        scene.classList.add('racing');
+        previous = performance.now();
+        frame = requestAnimationFrame(race);
+      }
+    }
+    new MutationObserver(syncRace).observe(live, {attributes:true, attributeFilter:['class']});
+    reduced.addEventListener('change', syncRace);
+    document.addEventListener('visibilitychange', syncRace);
+    document.querySelector('#start-test').addEventListener('click', () => { limit = 100; });
+  </script>
 <script>
   window.onbeforeunload = function () {
     window.scrollTo(0, 0);
   };
 </script>
 
-</html>
+</body></html>

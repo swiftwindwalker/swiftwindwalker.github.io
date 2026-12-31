@@ -1,464 +1,94 @@
-/* General Styles */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+:root {--red:#e61618;--ink:#15151b;--footer-text-color:var(--ink);--rule:1px solid #15151b30}
+* {box-sizing:border-box}
+body {margin:auto;padding:0 4vw;max-width:1700px;background:white;color:var(--ink);font:500 17px/1.45 Urbanist,Arial,sans-serif;overflow-x:clip}
+.hidden,.network-details:empty {display:none!important}
+a,button,input {color:inherit;font:inherit;text-decoration:none}
+button,a {cursor:pointer}
+a:hover,em {color:var(--red);font-style:normal}
+:focus-visible {outline:3px solid var(--red);outline-offset:4px}
+header,.bar,footer,.controls,.ticks,.readout {display:flex;align-items:center;justify-content:space-between}
+header {height:clamp(62px,9vh,88px);border-bottom:var(--rule)}
+.brand {font-weight:900;font-size:32px;letter-spacing:-.08em}
+header .navbar {position:static;padding:0}
+header .nav-menu {margin:0;opacity:1}
+#sidebar-container {position:absolute}
+.bar,.label,.ticks,#error-box,#iterations-label,.result-container h3 {font:12px/1.4 monospace;text-transform:uppercase;letter-spacing:.07em}
+.bar {height:54px}
+.bar span:before,.label:before {content:'';display:inline-block;background:var(--red);border-radius:50%;width:9px;height:9px;margin-right:10px}
+.track {display:grid;grid-template-columns:48% 52%;align-items:center;min-height:calc(100svh - 244px);padding:3vh 0 5vh}
+.dash {padding:0 2vw;position:relative;z-index:1;min-width:0;container-type:inline-size}
+h1,h2,h3,p {margin:0}
+h1,h2,footer strong {font-weight:900;line-height:.96;letter-spacing:-.075em}
+h1 {font-size:8vw;font-size:19cqw}
+.dash p {max-width:35ch;color:#505058;font-size:clamp(17px,1.4vw,23px);margin:16px 0 clamp(28px,5vh,60px)}
+.readout {justify-content:start;align-items:baseline;gap:14px;line-height:1;margin:8px 0 14px;letter-spacing:-.075em}
+#speedometer-value {font:italic 900 8vw/1 Urbanist,Arial,sans-serif;font-size:21cqw;letter-spacing:-.065em;font-variant-numeric:tabular-nums}
+#speedometer-value:is([data-length="7"],[data-length="8"],[data-length="9"]) {font-size:15cqw}
+#speedometer-unit {font-size:6cqw;font-weight:800;letter-spacing:-.04em;color:var(--red)}
+.meter {background:#e8e8eb;height:26px;transform:skewX(-18deg);mask-image:repeating-linear-gradient(90deg,black 0 1.65%,transparent 1.65% 2%)}
+.meter div {height:100%;background:var(--red);transform:scaleX(0);transform-origin:left}
+.ticks {margin:7px 0 clamp(24px,4vh,44px);color:#54545b;letter-spacing:0}
+.controls {justify-content:start;gap:14px;min-height:58px}
+#iterations-label small {display:block;color:#65656a}
+input {background:white;border:var(--rule);border-radius:12px;text-align:center;padding:10px 4px;font-weight:700;width:72px}
+#start-test,#copy-to-clipboard {border:0;border-radius:44px;background:var(--ink);color:white;padding:16px 28px;font-weight:700;transition:background .2s}
+#start-test {margin-left:auto;min-width:50%}
+#start-test:after {content:' →';padding-left:12px}
+#start-test:hover,#copy-to-clipboard:hover {background:var(--red)}
+.data {display:block;color:#63636a;margin-top:12px}
+#live-speed {font-size:22px}
+#peak-speed {color:var(--red)}
+#error-box {margin-top:12px;color:#b41417;overflow-wrap:anywhere}
+.race {width:min(47vw,68svh,720px);justify-self:center;position:relative;isolation:isolate}
+.race img {display:block;width:100%;height:auto;clip-path:polygon(15% 0,100% 0,85% 100%,0 100%)}
+.race:before,.lines {content:'';position:absolute;inset:2% -7%;z-index:-1;background:radial-gradient(#25252b88 1px,transparent 1.3px) 0 0/6px 6px;clip-path:polygon(0 43%,100% 8%,96% 58%,1% 95%)}
+.lines {inset:0 -8%;background:repeating-linear-gradient(165deg,transparent 0 17px,#1b1b20 17px 19px,transparent 19px 30px);clip-path:polygon(3% 39%,98% 0,100% 63%,1% 98%)}
+.flag {position:absolute;bottom:4%;right:-2%;width:28%;height:36px;background:repeating-conic-gradient(var(--ink) 0 25%,white 0 50%) 0 0/24px 24px;transform:skewX(-18deg);border-right:12px solid var(--red)}
+.result-container {padding:40px 2vw;border-top:var(--rule)}
+h2 {font-size:clamp(44px,6vw,88px)}
+.result-container h3 {margin:28px 0 12px;color:var(--red)}
+.result-container p {display:flex;justify-content:space-between;gap:18px;border-bottom:var(--rule);padding:10px 0;text-align:right;overflow-wrap:anywhere}
+.result-container strong {text-align:left;flex:none}
+#detailed-results>div {display:inline-block;vertical-align:top;width:48%;margin-right:2%}
+.average-result {margin-top:32px;padding:24px;background:#f4f4f5}
+.average-result h3 {margin-top:0}
+.graph-container {height:clamp(250px,36vh,460px);position:relative;margin:32px 0}
+footer {padding:22px 0;border-top:var(--rule);gap:14px}
+footer strong {font-size:26px}
+footer p {font-size:15px;color:#56565c;margin-top:5px}
+footer img {width:clamp(104px,12vw,165px);display:block}
+@media(prefers-reduced-motion:no-preference) {
+  .race img {animation:open .7s ease-out}
+  .meter div {transition:transform .13s linear}
+  .track:has(#live-speed:not(.hidden)) .lines {animation:drive .45s linear infinite}
+  .track:has(#live-speed:not(.hidden)) .flag {animation:flag .8s linear infinite}
+  @keyframes open {from {clip-path:polygon(15% 0,15% 0,0 100%,0 100%)}}
+  @keyframes drive {to {background-position:-116px 0}}
+  @keyframes flag {to {background-position:-48px 0}}
 }
-
-html,
-body {
-  height: 100%;
-  margin: 0;
-  justify-content: center;
-  background: #f1f1f1;
-  font-size: 16px;
-  font-family: 'Noto Sans KR', sans-serif;
-  text-transform: uppercase;
+@media(max-width:850px) {
+  header .nav-menu a {font-size:10px;margin:0;padding:4px}
+  .controls {gap:8px}
+  #start-test {font-size:16px;padding:14px 12px}
+  #detailed-results>div {width:100%;margin:0}
 }
-
-.hidden {
-  display: none;
+@media(max-width:720px),(orientation:portrait) {
+  .track {grid-template-columns:100%;min-height:0;padding:0 0 30px;gap:16px}
+  .race {grid-row:1;width:min(64vw,30svh)}
+  .flag {height:24px}
+  .dash {padding:0;margin:auto;width:min(100%,540px)}
+  h1 {font-size:15cqw}
+  .dash p {font-size:16px;margin:8px 0 20px;max-width:100%}
+  .ticks {margin-bottom:14px}
+  .meter {height:20px}
+  header {height:56px}
+  .bar {height:42px}
+  .bar,.label {font-size:11px}
+  footer strong {font-size:22px}
+  .result-container {padding-inline:0;font-size:15px}
+  .average-result {padding:14px}
 }
-
-.container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100vw;
-  min-height: 100vh;
-  position: relative;
-}
-
-/* Header Text */
-.header-text {
-  width: 70%;
-  margin: 8vh auto 20px auto;
-  /* Auto margin centers block elements */
-  text-align: center;
-  margin-bottom: 20px;
-}
-
-.header-text h1 {
-  font-size: 1.5rem;
-  margin-bottom: 10px;
-}
-
-.header-text p {
-  font-size: 0.8rem;
-  text-transform: none;
-  color: #333;
-}
-
-/* Input Container */
-.input-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;                  /* Take up full width on all devices */
-  max-width: 600px;              /* Set a max-width to avoid stretching too much */
-  margin: 0 auto;                /* Center the container horizontally */
-
-  border-radius: 10px;
-  gap: 10px;
-}
-
-.iterations-row {
-  display: flex;
-  flex-direction: row;
-  font-weight: 500;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  width: 100%;
-}
-
-.progress-bar {
-  width: 100%;
-  height: 20px;
-  border-radius: 10px;
-  margin: 20px 0;
-  overflow: hidden;
-}
-
-.progress {
-  height: 100%;
-  background: hsl(152, 83%, 30%);
-  width: 0;
-  transition: width 0.3s ease;
-}
-
-.error-box {
-  width: 100%;
-  margin-top: 20px;
-  padding: 15px;
-  border-radius: 5px;
-  color: black;
-  font-size: 0.8rem;
-  text-align: center;
-}
-
-.live-speed {
-  margin-top: 20px;
-  text-align: center;
-  font-size: 1.2rem;
-}
-
-.live-speed.hidden {
-  display: none;
-}
-/*
-.unit-toggle {
-  margin-top: 10px;
-}
-
-.unit-toggle button {
-  padding: 5px 10px;
-  background: #e61618;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-}*/
-
-/* Speedometer Animation */
-.speedometer {
-  /*margin-top: 20px;*/
-  display: flex;
-  justify-content: center;    /* Horizontally center */
-  align-items: center;      
-  text-align: center;
-  font-size: 2rem;
-  font-weight: bold;
-  /* color: #00ff88;*/
-  color: lightgray;
-}
-
-.speedometer-display {
-  display: inline-block;
-  /* padding: 10px 20px;*/
-  /*background: rgba(0, 0, 0, 0.8);*/
-  /* border-radius: 10px;*/
-  /* box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);*/
-}
-
-#speedometer-value {
-  font-size: 6.5rem;
-  transition: all 0.3s ease;
-}
-
-#speedometer-unit {
-  text-transform: none !important;
-  font-size: 1.5rem;
-  margin-left: 5px;
-}
-
-/* Result Container */
-/* Result Container */
-.result-container {
-  width: 90%;
-  max-width: 800px;
-  background: white;
-  padding: 20px;
-  border-radius: 10px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  margin: 20px auto;
-  /* Center the container */
-  display: none;
-}
-
-.result-container h2 {
-  font-size: 1.2rem;
-  text-align: center;
-  color: #333;
-}
-
-
-.result-container.visible {
-  display: block;
-}
-
-#copy-to-clipboard {
-  display: block;
-  margin: 20px auto;
-  /* Centers horizontally */
-  text-align: center;
-}
-
-/* Network Details and Average Results */
-
-
-.network-details,
-.average-result {
-  margin-bottom: 20px;
-}
-
-.network-details h3,
-.average-result h3 {
-  font-size: 1.2rem;
-  margin-bottom: 10px;
-  color: #333;
-}
-
-.network-details p,
-.average-result p {
-  font-size: 1rem;
-  margin-bottom: 5px;
-  color: #555;
-}
-
-/* Detailed Results */
-#detailed-results {
-  margin-bottom: 20px;
-}
-
-#detailed-results h3 {
-  font-size: 1.2rem;
-  margin-bottom: 10px;
-  color: #333;
-}
-
-#detailed-results p {
-  text-transform: none !important;
-  font-size: 1rem;
-  margin-bottom: 5px;
-  color: #555;
-}
-
-#average-download-speed, #average-bandwidth, #average-latency, #peak-speed-unit {
-  text-transform: none !important;
-
-}
-
-.result-container.visible {
-  display: block;
-  margin-top: 20px;
-}
-
-
-button {
-  padding: 10px 20px;
-  background: #e61618;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 1rem;
-  transition: background 0.3s ease, transform 0.2s ease;
-}
-
-button:hover {
-  transform: scale(1.05);
-}
-
-/*
-#toggle-unit {
-  background: #00ff88;
-  color: #333;
-}
-
-#toggle-unit:hover {
-  background: #00cc66;
-}*/
-
-.form-group {
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  text-align: center;
-}
-
-
-.social-handle {
-	position: fixed;
-	/* Fix it to the screen */
-	bottom: 20px;
-	/* Distance from the bottom of the page */
-	right: 20px;
-	/* Distance from the right of the page */
-	display: block;
-	/* Hide initially */
-	justify-content: space-around;
-	align-items: center;
-	gap: 4px;
-	z-index: 10;
-	/* Ensure it's on top of other content */
-}
-
-.social-handle a {
-	display: inline-block;
-}
-
-.social-handle i {
-	font-size: 15px;
-	color: #333;
-	/* Default color for icons */
-	border: 0.5px solid #000;
-	border-radius: 50%;
-	padding: 4px;
-	transition: all 0.3s ease;
-}
-
-.social-handle i:hover {
-	color: #ff2759;
-	/* Hover color */
-	border-color: #ff2759;
-	/* Hover border color */
-	transform: scale(1.4);
-	/* Increase the size by 20% */
-	z-index: 20;
-	/* Ensure the hovered icon is on top */
-}
-
-
-/* Specific color for each icon */
-.fa-facebook {
-	color: #3b5998 !important;
-	/* Facebook blue */
-}
-
-.fa-twitter {
-	color: #1da1f2 !important;
-	/* Twitter blue */
-}
-
-.fa-instagram {
-	color: #e4405f !important;
-	/* Instagram pinkish red */
-}
-
-.fa-youtube {
-	color: #ff0000 !important;
-	/* YouTube red */
-}
-
-.fa-linkedin {
-	color: #0077b5 !important;
-	/* LinkedIn blue */
-}
-
-/* Donate Me Section */
-.donate-me {
-  width: 80%;
-  text-align: center;
-  padding-bottom: 2vh;
-  margin: 0 auto; /* Centers it horizontally */
-
-}
-
-.donate-me h3 {
-  font-size: 1.5rem;
-  margin-bottom: 10px;
-  color: #333;
-}
-
-.donate-me p {
-  font-size: 0.8rem;
-  text-transform: none;
-  color: #555;
-  margin-bottom: 20px;
-}
-
-.donate-me img {
-  width: 100px;
-  height: auto;
-  transition: transform 0.3s ease;
-}
-
-.donate-me img:hover {
-  transform: scale(1.1);
-}
-
-.footer {
-  margin-top: 5vh;
-  height: 7vh;
-  font-weight: 400;
-  font-size: 0.7rem;
-  text-align: center;
-}
-
-/* Mobile Layout */
-@media (max-width: 768px) {
-
-  .hidden {
-    display: none;
-  }
-
-  .menu-btn{
-    right: -2rem !important;;
-  }
-
-  .header-text h1 {
-    font-size: 1.5rem;
-  }
-
-  .header-text p {
-    font-size: 1.2rem;
-  }
-
-  .input-container {
-    width: 90vw;
-    padding: 10px;
-  }
-
-  #speedometer-value {
-    font-size: 5rem;
-  }
-
-  .iterations-row {
-    flex-direction: column;
-    width: 55vw;
-    overflow: hidden;
-  }
-
-  .form-class {
-    text-align: center;
-  }
-
-  #iterations {
-    font-size: 2rem;
-    text-align: center;
-  }
-
-  button,
-  input {
-    min-width: 50vw !important;
-    font-size: 1.2rem;
-  }
-
-  h1 {
-    font-size: 1.2rem;
-  }
-
-  .header-text p {
-    font-size: 0.8rem;
-  }
-
-  .error-box {
-    display: block;
-    text-align: center; /* Centers the text inside */
-    margin: 20px auto; /* Centers the div */
-    width: 70%; /* Adjust width to fit content */
-    padding: 10px 20px; /* Add some spacing */
-  }
-  
-  .social-handle {
-    flex-direction: column;
-  }
-
-  .result-container {
-    margin-top: 37vh;
-  }
-
-
-.donate-me h3 {
-  font-size: 1.2rem;
-
-}
-
-.donate-me p {
-  font-size: 1rem;
-}
-
-}
+.course {display:none;width:100%;height:auto;overflow:hidden}
+.race.racing .course {display:block}
+.race.racing > img {display:none}
+.race.racing .flag {bottom:1%}
