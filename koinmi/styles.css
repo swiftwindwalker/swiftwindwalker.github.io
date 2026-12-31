@@ -1714,55 +1714,20 @@ footer small{
 .support-help .text-link{
 	font-size:12px
 }
-.store-badge{
-	display:flex;
-	width:max-content;
+.koinmi-download{
+	display:block;
+	width:198px;
 	max-width:100%;
-	align-items:center;
-	gap:14px;
-	background:#181818;
-	color:white;
-	padding:15px 23px;
-	border:1px solid #ffffff22;
-	border-radius:18px;
-	margin:22px auto 26px;
-	text-align:left;
-	box-shadow:0 10px 25px #18181813;
-	transition:transform .25s,box-shadow .25s
+	margin:22px auto 26px
 }
-.store-icon{
-	width:37px;
-	height:37px;
-	flex-shrink:0
-}
-.store-badge small{
+.koinmi-download img{
 	display:block;
-	font-size:10px;
-	line-height:1.4;
-	letter-spacing:.2px;
-	color:#c7c7bf
+	width:100%;
+	height:auto
 }
-.store-badge strong{
-	display:block;
-	font-size:23px;
-	font-weight:600;
-	line-height:1.2;
-	letter-spacing:-.8px
-}
-.store-arrow{
-	font-size:19px;
-	margin-left:20px
-}
-.store-badge[aria-disabled=true]{
-	opacity:.72;
-	cursor:default
-}
-.store-badge[href]:hover{
-	transform:translateY(-3px);
-	box-shadow:0 15px 30px #18181825
-}
-.store-badge[aria-disabled=true] .store-arrow{
-	display:none
+.koinmi-download:focus-visible{
+	outline:2px solid currentColor;
+	outline-offset:5px
 }
  @media(max-width:900px){
 	.contact-panel{
@@ -1882,9 +1847,6 @@ footer small{
 	}
 	.support-title{
 		margin-bottom:40px
-	}
-	.store-badge strong{
-		font-size:22px
 	}
 }
  @media print{

@@ -62,25 +62,6 @@ copyEmail.addEventListener('click', async () => {
  catch { document.getElementById('copy-status').textContent = 'Please copy the email address shown above.'; }
 });
 
-// LAUNCH CONFIGURATION: paste your public App Store URL between the quotes.
-const APP_STORE_URL = "";
-if (APP_STORE_URL) {
- try {
-  const storeURL = new URL(APP_STORE_URL);
-  if (storeURL.protocol === 'https:' && storeURL.hostname === 'apps.apple.com') {
-   document.querySelectorAll('[data-store-link]').forEach(link => {
-    link.href = storeURL.href;
-    link.removeAttribute('aria-disabled');
-    link.setAttribute('aria-label', 'View Koinmi on the App Store');
-    link.querySelector('[data-store-caption]').textContent = 'Available on';
-   });
-   const status = document.querySelector('.launch-status');
-   if (status) status.innerHTML = '<span class="status-dot"></span> Available for iPhone and iPad';
-   const availabilityNote = document.querySelector('#availability > .fine-print');
-   if (availabilityNote) availabilityNote.textContent = 'Discover Koinmi on the App Store.';
-  }
- } catch { /* Keep the honest coming-soon state if the URL is invalid. */ }
-}
 const policyExpand = document.getElementById('policy-expand');
 policyExpand.addEventListener('click', () => {
  const topics = [...document.querySelectorAll('.policy-topic')];
