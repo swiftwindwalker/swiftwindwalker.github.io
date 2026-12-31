@@ -81,6 +81,7 @@ const tide = main.querySelector('.tide');
 const pen = tide.getContext('2d');
 const motion = main.querySelector('.motion');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const dark = matchMedia('(hover: none) and (pointer: coarse) and (prefers-color-scheme: dark)');
 const compact = matchMedia('(max-width:760px),(orientation:portrait)');
 let paused = reduced.matches, visible = true, frame, lastTime=0, clock=0;
 let width, height, centre, pointer=-1, pulse=-10, origin=.7;
@@ -88,9 +89,10 @@ const weights=apps.map((_,i)=>Number(i===current));
 function fit(){
   const art=apps[current].querySelector('.art').getBoundingClientRect();
   const bounds=main.getBoundingClientRect();
-  height=art.height*1.07;
+  const top=apps[current].querySelector('.show').getBoundingClientRect().top;
+  height=art.height*(compact.matches?1.18:1.07);
   tide.style.height=height+'px';
-  tide.style.top=(art.top-bounds.top+art.height*.04)+'px';
+  tide.style.top=(top-bounds.top+art.height*(compact.matches?-.09:.04))+'px';
   const area=tide.getBoundingClientRect();
   width=area.width;
   centre=(art.left+art.width/2-area.left)/width;
@@ -112,7 +114,7 @@ function render(){
   for(let px=0;px<width+step;px+=step){
     const u=px/width;
     const d=(u-centre)*(compact.matches?1:1.75);
-    const influence=Math.exp(-d*d*3);
+    const influence=Math.exp(-d*d*(compact.matches?1.25:3));
     const ripple=age<2 ? Math.exp(-((Math.abs(u-origin)-age*.52)**2)*150)*(1-age/2):0;
     const lift=pointer<0?0:Math.exp(-((u-pointer)**2)*90);
     samples.push({px,u,d,influence,ripple,lift});
@@ -132,10 +134,15 @@ function render(){
       pen.lineTo(px,y*height);
     }
     pen.lineWidth=2.05;
-    pen.strokeStyle='rgba(31,28,40,'+(.36+.38*Math.sin(v*Math.PI))+')';
+    pen.strokeStyle=dark.matches?'#fff':'#000';
+    pen.globalAlpha=.36+.38*Math.sin(v*Math.PI);
     pen.stroke();
     pen.lineTo(width,height); pen.lineTo(0,height);
-    pen.fillStyle='#fff'; pen.fill();
+    // Erase occluded dots without painting a background into the canvas.
+    pen.globalAlpha=1;
+    pen.globalCompositeOperation='destination-out';
+    pen.fill();
+    pen.globalCompositeOperation='source-over';
   }
   pen.restore();
 }
@@ -162,6 +169,8 @@ main.addEventListener('pointerleave',()=>pointer=-1);
 main.addEventListener('pointerdown',e=>{ if(!paused && !e.target.closest('.topline')) sendPulse(e.clientX/width); });
 motion.hidden=false;
 motion.onclick=()=>{paused=!paused;resume()};
+dark.addEventListener('change',render);
+compact.addEventListener('change',fit);
 reduced.onchange=()=>{paused=reduced.matches;resume()};
 document.addEventListener('visibilitychange',resume);
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;resume()}).observe(tide);
