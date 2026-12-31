@@ -99,7 +99,7 @@ home=f'''<section class="mast">
 </section>
 <section id="stories"><div class="tools" hidden><div class="filters"><button aria-pressed="true">All</button>{topics}</div>
 <input type="search" aria-label="Search stories" placeholder="Search stories…"></div>
-<div class="folio"><small id="count" aria-live="polite">{len(posts)} stories</small><a href="/blog/feed.xml">RSS ↗</a></div>
+<div class="folio"><small id="count" aria-live="polite">{len(posts)} stories</small></div>
 <div class="spread" aria-label="Stories" role="region">
 {''.join(card(p,i) for i,p in enumerate(posts))}</div>
 <p id="empty" hidden>No matching stories. Try another topic or keyword.</p></section>'''
