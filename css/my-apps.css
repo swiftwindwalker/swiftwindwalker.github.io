@@ -33,15 +33,16 @@ em { display:block; font:italic min(3.55vw,59px)/1.15 Georgia,serif; letter-spac
 .art { height:clamp(410px,63svh,51vw); position:relative; perspective:1100px; cursor:grab; user-select:none }
 .art:active { cursor:grabbing }
 .screen {
-  position:absolute; left:50%; top:49%; height:86%; max-width:41%; object-fit:cover;
+  /* Centre on the stage independently of media loading and animation. */
+  position:absolute; inset:0; margin:auto; width:auto; height:86%; max-width:41%; object-fit:cover;
   border:5px solid #141317; border-radius:12% / 5.7%;
   box-shadow:0 0 0 2px #aaa,0 1px 0 3px #363538,0 25px 38px -12px #10071f55;
-  transform:translate(-50%,-50%) rotate(-5deg);
-  transition:transform .65s cubic-bezier(.2,.8,.2,1),filter .4s;
+  transform:rotate(-5deg);
+  transition:left .65s cubic-bezier(.2,.8,.2,1), top .65s cubic-bezier(.2,.8,.2,1), transform .65s cubic-bezier(.2,.8,.2,1),filter .4s;
 }
 .screen[data-place="0"] { z-index:2 }
-.screen[data-place="1"] { transform:translate(12%,-44%) rotate(16deg) scale(.8); filter:brightness(.85) }
-.screen[data-place="2"] { transform:translate(-112%,-44%) rotate(-23deg) scale(.8); filter:brightness(.85) }
+.screen[data-place="1"] { left:44%; top:9%; transform:rotate(16deg) scale(.8); filter:brightness(.85) }
+.screen[data-place="2"] { left:-44%; top:9%; transform:rotate(-23deg) scale(.8); filter:brightness(.85) }
 .views { margin-top:12px }
 .views button { padding:14px 10px; font-size:11px; color:#64616a; border-bottom:2px solid transparent }
 .views button[aria-pressed=true],.views button:hover { color:#17141d; border-color:var(--red) }
