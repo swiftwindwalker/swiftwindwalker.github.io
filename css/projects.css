@@ -76,7 +76,7 @@ h1:before {content:'';display:inline-block;width:9px;height:9px;background:var(-
 .mode {padding:10px 0}
 .mode:before {content:'▦';font-size:17px;margin-right:8px;vertical-align:middle}
 .progress {height:5px;width:min(22vw,300px);background:repeating-linear-gradient(110deg,#ccc 0 1px,transparent 1px 5px)}
-.progress:before {content:'';display:block;width:calc(100% / 7);height:100%;background:var(--red);transform:translateX(var(--x,0%));transition:transform .35s}
+.progress:before {content:'';display:block;width:calc(100% / 8);height:100%;background:var(--red);transform:translateX(var(--x,0%));transition:transform .35s}
 main {overflow:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;position:relative}
 main::-webkit-scrollbar {display:none}
 main:focus-visible {outline-offset:-2px}
@@ -127,8 +127,8 @@ footer {min-height:clamp(78px,11svh,115px);border-top:var(--rule);display:grid;g
   .index .launch {padding:0;background:none;color:var(--red);gap:8px}
   footer {grid-template-columns:1fr auto;gap:8px;padding:9px 0 max(8px,env(safe-area-inset-bottom))}
   .rail {grid-row:1;grid-column:1/-1;justify-content:center}
-  .rail a {width:min(10vw,62px);height:clamp(32px,5svh,60px)}
-  .rail a[aria-current] {width:min(16vw,86px)}
+  .rail a {width:min(8.5vw,62px);height:clamp(32px,5svh,60px)}
+  .rail a[aria-current] {width:min(13vw,86px)}
   .steps small {display:none}
   .steps button {width:34px;height:34px}
   .social-handle {grid-column:2}
@@ -153,3 +153,8 @@ footer {min-height:clamp(78px,11svh,115px);border-top:var(--rule);display:grid;g
   @keyframes race {to {background-position:0 80px}}
 }
 @media(prefers-reduced-motion:reduce) {* {transition:none!important}}
+
+/* Kakizora uses the official release artwork and symbol. */
+.kakizora-category {display:inline-flex;align-items:center;gap:8px}
+.kakizora-category img {width:32px;height:32px;object-fit:contain;border-radius:6px}
+@media (max-width:900px),(orientation:portrait) { .rail {gap:4px} }
