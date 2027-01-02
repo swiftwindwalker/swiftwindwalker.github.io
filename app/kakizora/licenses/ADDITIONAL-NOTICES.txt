@@ -1,0 +1,45 @@
+Additional upstream attribution and licence references
+
+The installed packages listed in THIRD_PARTY_NOTICES.txt that lack a separate
+licence file have the following supplemental notices. The package inventory
+records exact installed versions. MIT-TERMS.txt and APACHE-2.0.txt contain
+the complete standard terms. Embedded notices in the supplied software remain.
+
+Radix UI primitives (@radix-ui/*), MIT
+Copyright (c) 2022 WorkOS
+https://github.com/radix-ui/primitives/blob/main/LICENSE
+
+micromark and micromark-* packages, MIT
+Copyright (c) 2020 Titus Wormer
+https://github.com/micromark/micromark/blob/main/license
+
+dagre-d3-es, MIT
+Original dagre-d3: Copyright (c) 2013 Chris Pettitt
+Original dagre and graphlib: Copyright (c) 2012-2014 Chris Pettitt
+Copyright (c) 2022-2024 Thibaut Lassalle, David Newell, Alois Klink,
+Sidharth Vinod and dagre-es contributors
+https://github.com/tbo47/dagre-es
+Attribution reference: https://docs.atolio.com/credits/
+
+react-remove-scroll-bar, MIT
+Author (installed package metadata): Anton Korzunov (theKashey)
+https://github.com/theKashey/react-remove-scroll-bar
+The upstream README declares MIT; no standalone dated copyright was found.
+
+Firebase and @firebase/*, Apache-2.0
+Copyright Google LLC (years vary by file; embedded original notices retained).
+https://github.com/firebase/firebase-js-sdk/blob/main/LICENSE
+
+WOFF2 and Brotli (font-subsetting WebAssembly), MIT
+Copyright (c) 2013-2017 by the WOFF2 Authors.
+Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.
+https://github.com/google/woff2/blob/master/LICENSE
+https://github.com/google/brotli/blob/master/LICENSE
+
+HarfBuzz (font-subsetting WebAssembly)
+See HARFBUZZ-COPYING.txt and the harfbuzzjs package notice in
+THIRD_PARTY_NOTICES.txt.
+
+The exact individual package release notice for packages without a standalone
+file and all vendored binary component revisions have not been independently
+recovered. Do not treat this inventory as legal certification.
