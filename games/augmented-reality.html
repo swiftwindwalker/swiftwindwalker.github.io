@@ -10,26 +10,30 @@
 <link rel="icon" href="/imgs/favicon.png">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-VS2WHLJQNE"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-VS2WHLJQNE');</script>
-<link rel="stylesheet" href="haloview/haloview.css">
+<link rel="stylesheet" href="/css/navbar.css">
+<link rel="stylesheet" href="/css/sidebar.css">
+<link rel="stylesheet" href="haloview/haloview.css?v=2">
+<script type="module" src="/js/navbar.js"></script>
+<script type="module" src="/js/sidebar.js"></script>
 <script type="module" src="haloview/vendor/model-viewer.min.js"></script>
-<script defer src="haloview/haloview.js"></script>
+<script defer src="haloview/haloview.js?v=2"></script>
 </head>
 <body>
-<header class="site-head"><a class="wordmark" href="/index.html" aria-label="Ravzzy home">ravzzy<span>.</span></a><button type="button" class="nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav"><i></i><i></i><i></i></button><nav id="main-nav" aria-label="Main navigation"><a href="/index.html">Homepage</a><a href="/social.html">Social</a><a class="current" href="/my-projects.html">My Projects</a><a href="/my-apps.html">My Apps</a><a href="/blogs.html">Blogs</a></nav></header>
+<header class="site-head"><a class="wordmark" href="/index.html" aria-label="Ravzzy home">ravzzy<span>.</span></a><div id="navbar-container" class="navbar-container"></div><button type="button" class="menu-btn" aria-label="Toggle navigation">☰</button><div id="sidebar-container" class="sidebar-container"></div></header>
 <main>
-<div class="title-row"><div><a class="back" href="/my-projects.html">← My Projects</a><h1>HaloView<span>.</span></h1></div><p>Augmented reality / Interactive 3D</p></div>
+<div class="title-row"><div><a class="back" href="/my-projects.html">← My Projects</a><h1>HaloView<span>.</span></h1></div><div class="model-meta"><div class="selected-info"><p class="eyebrow"><span class="red-dot"></span><span id="category">ANIME / VRoid</span></p><h2 id="model-title">Vita<span>.</span></h2><p class="japanese" id="model-japanese" lang="ja">ヴィータ</p><p id="model-description">Silver hair, a teal bodysuit and a quiet, futuristic presence.</p></div>
+</div><p>Augmented reality / Interactive 3D</p></div>
 <section class="studio" aria-label="Interactive character studio">
 <div class="content-panel">
-<div class="selected-info"><p class="eyebrow"><span class="red-dot"></span><span id="category">ANIME / VRoid</span></p><h2 id="model-title">Vita<span>.</span></h2><p class="japanese" id="model-japanese" lang="ja">ヴィータ</p><p id="model-description">Silver hair, a teal bodysuit and a quiet, futuristic presence.</p></div>
 <div class="catalogue"><h3>Choose a model</h3><div id="model-list" class="model-list" role="group" aria-label="Choose a model"></div></div>
 </div>
-<div class="stage-panel"><div class="stage">
+<div class="stage-panel"><button id="ar-button" type="button" class="ar-button" disabled><span aria-hidden="true">⌗</span> View in AR <span aria-hidden="true">↗</span></button><div class="stage">
 <div class="stage-grid" aria-hidden="true"></div><div class="orbit orbit-a" aria-hidden="true"></div><div class="orbit orbit-b" aria-hidden="true"></div><div class="orbit orbit-c" aria-hidden="true"></div><div class="stage-floor" aria-hidden="true"></div><div class="stage-heading"><span><b class="red-dot"></b> <span id="stage-status" role="status">Loading Vita</span></span><span class="format" id="format">GLB / USDZ</span></div>
-<model-viewer id="hologram" src="haloview/models/vita.glb" ios-src="haloview/models/vita.usdz" alt="Vita anime character" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" camera-controls auto-rotate auto-rotate-delay="2500" rotation-per-second="12deg" camera-orbit="180deg 80deg auto" field-of-view="28deg" min-field-of-view="15deg" max-field-of-view="45deg" environment-image="neutral" exposure="1" shadow-intensity="0.7" interaction-prompt="none" touch-action="pan-y" loading="eager" animation-name="Idle" autoplay><div slot="ar-button" hidden></div></model-viewer>
+<model-viewer id="hologram" src="haloview/models/vita.glb" ios-src="haloview/models/vita-v2.usdz" alt="Vita anime character" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" camera-controls auto-rotate auto-rotate-delay="1800" rotation-per-second="10deg" camera-orbit="180deg 90deg auto" field-of-view="28deg" min-field-of-view="15deg" max-field-of-view="45deg" environment-image="neutral" exposure="1" shadow-intensity="0.7" interaction-prompt="none" touch-action="pan-y" loading="eager" animation-name="Idle" autoplay><div slot="ar-button" hidden></div></model-viewer>
 <div id="progress" class="progress"><span></span></div><div id="error" class="error" hidden><p>Could not load this model.</p><button id="retry" type="button">Try again</button></div><div class="stage-label" aria-hidden="true"><span>＋</span><span>＋</span></div>
 <div class="stage-hint">Drag to orbit · Scroll or pinch to zoom</div>
 </div>
-<div class="controls"><div class="view-actions"><button id="animate" type="button" disabled><span class="control-icon" aria-hidden="true">Ⅱ</span><span id="animation-label">Pause</span></button><button id="rotate" type="button" aria-pressed="true"><span class="control-icon" aria-hidden="true">⟳</span> Rotate</button><button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button><button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button><button id="reset" type="button" title="Reset view">Reset</button></div><button id="ar-button" type="button" class="ar-button" disabled><span aria-hidden="true">⌗</span> View in AR <span aria-hidden="true">↗</span></button></div>
+<div class="controls"><div class="view-actions"><button id="animate" type="button" disabled><span class="control-icon" aria-hidden="true">Ⅱ</span><span id="animation-label">Pause</span></button><button id="rotate" type="button" aria-pressed="true"><span class="control-icon" aria-hidden="true">⟳</span> <span class="rotation-label">Stop rotation</span></button><button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button><button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button><button id="reset" type="button" title="Reset view">Reset</button></div></div>
 <div class="under-stage"><p id="ar-note" role="status">Checking AR availability…</p><a id="credit" href="https://handy.moe/3d/vita/" target="_blank" rel="noopener">VRoid Project (pixiv Inc.) ↗</a></div>
 </div></section>
 <footer><span>© 2027 Ravzzy</span><a href="haloview/credits.html">Model credits &amp; licences</a></footer>
