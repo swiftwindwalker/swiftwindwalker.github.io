@@ -1,272 +1,37 @@
-<!DOCTYPE html>
-<html>
-<!-- Add lang="en" to the existing opening html tag -->
+<!doctype html>
+<html lang="en">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>HaloView AR | Interactive 3D & Augmented Reality Viewer</title>
-    <meta name="description"
-        content="Explore 3D models with HaloView AR, an interactive browser-based viewer with augmented reality capabilities on compatible devices.">
-
-    <link rel="canonical" href="https://www.ravzzy.com/games/augmented-reality.html">
-    <link rel="stylesheet" href="/css/sidebar.css">
-    <link rel="stylesheet" href="/css/navbar.css">
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-VS2WHLJQNE"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-
-        gtag('config', 'G-VS2WHLJQNE');
-    </script>
-    <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-        integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
-        crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <script type="module" src="/js/onload.js"></script>
-    <script type="module" src="/js/navbar.js"></script>
-    <script type="module" src="/js/sidebar.js"></script>
-    <link rel="shortcut icon" href="/imgs/favicon.png" type="image/x-icon" />
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100;300;400;500;700;900&family=Urbanist:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
-
-
-        /* Prevent any scrolling on the page */
-        html,
-        body {
-            overflow: hidden;
-            width: 100%;
-            height: 100%;
-            position: fixed;
-
-            /* This completely prevents scrolling */
-        }
-
-        body {
-            margin: 0;
-            font-size: 16px;
-            font-family: 'Noto Sans KR', sans-serif;
-            background: #000;
-        }
-
-        /* Ensure model viewer stays properly sized */
-
-        model-viewer {
-            width: 100vw;
-            height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            --poster-color: transparent;
-        }
-
-        .controls {
-            position: absolute;
-            bottom: 30px;
-            left: 0;
-            right: 0;
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            z-index: 10;
-        }
-
-        .controls button {
-            padding: 12px 20px;
-            font-size: 1rem;
-            background: rgba(0, 150, 255, 0.7);
-            color: white;
-            border: none;
-            border-radius: 20px;
-            cursor: pointer;
-            backdrop-filter: blur(5px);
-            transition: all 0.3s;
-        }
-
-        .controls button:hover {
-            background: rgba(0, 150, 255, 1);
-            transform: scale(1.05);
-        }
-
-        .holographic-effect {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at center,
-                    rgba(0, 255, 255, 0.2) 0%,
-                    transparent 70%);
-            pointer-events: none;
-            mix-blend-mode: screen;
-            animation: pulse 8s infinite alternate;
-        }
-
-        @keyframes pulse {
-            0% {
-                opacity: 0.3;
-            }
-
-            100% {
-                opacity: 0.7;
-            }
-        }
-
-
-        .footer {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            margin-top: 0;
-            text-transform: uppercase;
-            color: white;
-            height: 3vh;
-            font-weight: 400;
-            font-size: 0.7rem;
-            text-align: center;
-        }
-
-        .nav-menu a {
-            color: white;
-        }
-
-        @media (orientation: portrait) {
-
-            /* Larger buttons for mobile */
-            .controls button {
-                font-size: 3rem;
-                margin-bottom: 3rem;
-            }
-
-            .menu-btn {
-                font-size: 4rem;
-            }
-
-            .menu-link {
-                font-size: 4rem;
-
-            }
-
-            /* Adjust control spacing for mobile */
-            .controls {
-                bottom: 30px;
-                gap: 15px;
-            }
-
-            /* Make sure model viewer takes full mobile viewport */
-            model-viewer {
-                height: calc(100vh - 60px);
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HaloView AR | Anime &amp; Interactive 3D Viewer | Ravzzy</title>
+<meta name="description" content="Meet anime characters and explore 3D models in HaloView AR. Rotate, zoom, animate and place them in your surroundings on compatible devices.">
+<link rel="canonical" href="https://www.ravzzy.com/games/augmented-reality.html">
+<meta property="og:type" content="website"><meta property="og:title" content="HaloView AR | Ravzzy"><meta property="og:description" content="An anime and 3D character gallery with augmented reality."><meta property="og:url" content="https://www.ravzzy.com/games/augmented-reality.html"><meta property="og:image" content="https://www.ravzzy.com/imgs/haloview-ar.jpg">
+<link rel="icon" href="/imgs/favicon.png">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-VS2WHLJQNE"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-VS2WHLJQNE');</script>
+<link rel="stylesheet" href="haloview/haloview.css">
+<script type="module" src="haloview/vendor/model-viewer.min.js"></script>
+<script defer src="haloview/haloview.js"></script>
 </head>
-
 <body>
-    <div id="navbar-container" class="navbar-container"></div> <!-- Navbar will be inserted here via js-->
-    <button class="menu-btn">☰</button>
-    <div id="sidebar-container" class="sidebar-container"></div> <!-- Sidebar will be inserted here via js -->
-
-    <!-- Holographic effect overlay -->
-    <div class="holographic-effect"></div>
-
-    <!-- Interactive 3D model with animation controls -->
-    <model-viewer id="hologram" src="https://modelviewer.dev/shared-assets/models/Astronaut.glb"
-        alt="A 3D model of an astronaut" ar ar-modes="webxr scene-viewer quick-look" environment-image="neutral"
-        auto-rotate camera-controls shadow-intensity="1" exposure="1.2" animation-name="Take 001" autoplay>
-    </model-viewer>
-
-    <div class="controls">
-        <button id="ar-button">View in AR</button>
-        <button id="animate-button">Toggle Animation</button>
-        <button id="change-model">Change Model</button>
-    </div>
-
-    <div class="footer"> &copy;2025 ravzzy</div>
-
-    <script>
-        // Prevent touch scrolling
-        document.addEventListener('touchmove', function (e) {
-            e.preventDefault();
-        }, { passive: false });
-
-        const modelViewer = document.querySelector('#hologram');
-        const arButton = document.getElementById('ar-button');
-        const animateButton = document.getElementById('animate-button');
-        const changeModelButton = document.getElementById('change-model');
-
-        // Available models (all from modelviewer.dev)
-        const models = [
-            { url: 'https://modelviewer.dev/shared-assets/models/Astronaut.glb', name: 'Astronaut' },
-            { url: 'https://modelviewer.dev/shared-assets/models/RobotExpressive.glb', name: 'Robot' },
-            { url: 'https://modelviewer.dev/shared-assets/models/NeilArmstrong.glb', name: 'Neil Armstrong' }
-        ];
-
-        let currentModelIndex = 0;
-
-        // AR button functionality
-        arButton.addEventListener('click', () => {
-            modelViewer.activateAR();
-        });
-
-        // Animation toggle
-        animateButton.addEventListener('click', () => {
-            const animations = modelViewer.availableAnimations;
-            if (animations.length > 0) {
-                if (modelViewer.paused) {
-                    modelViewer.play();
-                    animateButton.textContent = 'Pause';
-                } else {
-                    modelViewer.pause();
-                    animateButton.textContent = 'Play';
-                }
-            }
-        });
-
-        // Model switcher
-        changeModelButton.addEventListener('click', () => {
-            currentModelIndex = (currentModelIndex + 1) % models.length;
-            modelViewer.src = models[currentModelIndex].url;
-            document.title = `3D Hologram: ${models[currentModelIndex].name}`;
-
-            // Reset animation state when changing models
-            setTimeout(() => {
-                modelViewer.play();
-                animateButton.textContent = 'Pause';
-            }, 1000);
-        });
-
-        // cool lighting effect when model is loaded
-        modelViewer.addEventListener('load', () => {
-            // Create dynamic lighting
-            const lighting = document.createElement('div');
-            lighting.style.position = 'fixed'; // Changed from absolute to fixed
-            lighting.style.width = '100vw';
-            lighting.style.height = '100vh';
-            lighting.style.background = 'radial-gradient(circle at center, rgba(0,255,255,0.1) 0%, transparent 60%)';
-            lighting.style.pointerEvents = 'none';
-            // lighting.style.animation = 'rotate 20s linear infinite';
-            document.body.appendChild(lighting);
-
-            // CSS for lighting animation
-            const style = document.createElement('style');
-            style.textContent = `
-            @keyframes rotate {
-                from { transform: rotate(0deg); }
-                to { transform: rotate(360deg); }
-            }
-        `;
-            document.head.appendChild(style);
-        });
-
-        // Handle mobile viewport height issues
-        function setViewportHeight() {
-            let vh = window.innerHeight * 0.01;
-            document.documentElement.style.setProperty('--vh', `${vh}px`);
-        }
-
-        setViewportHeight();
-        window.addEventListener('resize', setViewportHeight);
-    </script>
-</body>
-
-</html>
+<header class="site-head"><a class="wordmark" href="/index.html" aria-label="Ravzzy home">ravzzy<span>.</span></a><button type="button" class="nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav"><i></i><i></i><i></i></button><nav id="main-nav" aria-label="Main navigation"><a href="/index.html">Homepage</a><a href="/social.html">Social</a><a class="current" href="/my-projects.html">My Projects</a><a href="/my-apps.html">My Apps</a><a href="/blogs.html">Blogs</a></nav></header>
+<main>
+<div class="title-row"><div><a class="back" href="/my-projects.html">← My Projects</a><h1>HaloView<span>.</span></h1></div><p>Augmented reality / Interactive 3D</p></div>
+<section class="studio" aria-label="Interactive character studio">
+<div class="content-panel">
+<div class="selected-info"><p class="eyebrow"><span class="red-dot"></span><span id="category">ANIME / VRoid</span></p><h2 id="model-title">Vita<span>.</span></h2><p class="japanese" id="model-japanese" lang="ja">ヴィータ</p><p id="model-description">Silver hair, a teal bodysuit and a quiet, futuristic presence.</p></div>
+<div class="catalogue"><h3>Choose a model</h3><div id="model-list" class="model-list" role="group" aria-label="Choose a model"></div></div>
+</div>
+<div class="stage-panel"><div class="stage">
+<div class="stage-grid" aria-hidden="true"></div><div class="orbit orbit-a" aria-hidden="true"></div><div class="orbit orbit-b" aria-hidden="true"></div><div class="orbit orbit-c" aria-hidden="true"></div><div class="stage-floor" aria-hidden="true"></div><div class="stage-heading"><span><b class="red-dot"></b> <span id="stage-status" role="status">Loading Vita</span></span><span class="format" id="format">GLB / USDZ</span></div>
+<model-viewer id="hologram" src="haloview/models/vita.glb" ios-src="haloview/models/vita.usdz" alt="Vita anime character" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" camera-controls auto-rotate auto-rotate-delay="2500" rotation-per-second="12deg" camera-orbit="180deg 80deg auto" field-of-view="28deg" min-field-of-view="15deg" max-field-of-view="45deg" environment-image="neutral" exposure="1" shadow-intensity="0.7" interaction-prompt="none" touch-action="pan-y" loading="eager" animation-name="Idle" autoplay><div slot="ar-button" hidden></div></model-viewer>
+<div id="progress" class="progress"><span></span></div><div id="error" class="error" hidden><p>Could not load this model.</p><button id="retry" type="button">Try again</button></div><div class="stage-label" aria-hidden="true"><span>＋</span><span>＋</span></div>
+<div class="stage-hint">Drag to orbit · Scroll or pinch to zoom</div>
+</div>
+<div class="controls"><div class="view-actions"><button id="animate" type="button" disabled><span class="control-icon" aria-hidden="true">Ⅱ</span><span id="animation-label">Pause</span></button><button id="rotate" type="button" aria-pressed="true"><span class="control-icon" aria-hidden="true">⟳</span> Rotate</button><button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button><button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button><button id="reset" type="button" title="Reset view">Reset</button></div><button id="ar-button" type="button" class="ar-button" disabled><span aria-hidden="true">⌗</span> View in AR <span aria-hidden="true">↗</span></button></div>
+<div class="under-stage"><p id="ar-note" role="status">Checking AR availability…</p><a id="credit" href="https://handy.moe/3d/vita/" target="_blank" rel="noopener">VRoid Project (pixiv Inc.) ↗</a></div>
+</div></section>
+<footer><span>© 2027 Ravzzy</span><a href="haloview/credits.html">Model credits &amp; licences</a></footer>
+</main>
+</body></html>
